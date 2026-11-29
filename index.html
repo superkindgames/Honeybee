@@ -1199,6 +1199,11 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .pg-check .acts button{width:88px;min-height:0;padding:0;border:0;border-radius:0;justify-content:center;color:#fff;font-size:16px;font-weight:900}
 .pg-check .pgadd{border:2px dashed color-mix(in srgb,var(--diaper) 55%,var(--line));color:var(--fg);justify-content:center;background:transparent}
 .pg-check .amtrow{margin:0}
+.bx-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bx-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:6px 10px;border-radius:18px;background:var(--card);border:2px solid var(--line);color:var(--fg);font-weight:900;font-size:16px;line-height:1.15;text-align:center}
+.bx-btn svg{width:22px;height:22px;flex:none}.bx-btn.go{background:var(--gold,#F5A524);border-color:var(--gold,#F5A524);color:#2A2340}.bx-btn:disabled{opacity:.5}
+.tl-box{align-self:center;width:min(100%,300px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#1A1420;display:grid;place-items:center}
+.tl-media{width:100%;height:100%;object-fit:cover;display:block}
 .pg-back{align-self:center;font-weight:800;font-size:14px;color:var(--muted);padding:10px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
 .pg-names{display:flex;flex-direction:column;gap:8px}
 .pg-name{display:flex;flex-direction:column;gap:8px;padding:8px 8px 8px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
@@ -3209,7 +3214,7 @@ function patchKids(a,b){
     if(!x){a.appendChild(y);continue}
     if(!sameNode(x,y)){a.replaceChild(y,x);continue}
     if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}
-    syncAttrs(x,y);patchKids(x,y);
+    syncAttrs(x,y);if(x.hasAttribute&&x.hasAttribute('data-keep'))continue;patchKids(x,y);
   }
   while(a.childNodes.length>bn.length)a.removeChild(a.lastChild);
 }
@@ -4864,7 +4869,7 @@ function bagGroups(P){const x=store.p_bagx||{};
 function pregBag(P){const d=store.p_bag||{};let n=0,done=0;bagGroups(P).forEach(G=>G.it.forEach(o=>{n++;if(d[o.k])done++}));return {n,done}}
 // a brand-new family (nothing logged, no baby, nothing planned) gets one question first; only once the server has answered
 function needOb(){return !!(S.me&&!S.join&&store.api&&store.synced&&store.pregIn&&store.babyIn&&!store.preg&&!(store.baby&&(store.baby.born||store.baby.name))&&!store.events.length&&!lsGet('bl.ob'))}
-const PREG_ONLY=['pweek','plog','kicks','appts','bump','bag','names'],PREG_OK=PREG_ONLY.concat(['home','settings','who','sos']);
+const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names'],PREG_OK=PREG_ONLY.concat(['home','settings','who','sos']);
 function pregRoute(){
   if(pregOn()){const m={baby:'pweek',log:'plog'}[S.view];if(m)S.view=m;else if(PREG_OK.indexOf(S.view)<0)S.view='home'}
   else if(PREG_ONLY.indexOf(S.view)>=0)S.view='home';
@@ -4938,7 +4943,60 @@ function bumpView(){
   h+='<div class="lbl">'+(B.length?pl(B.length,'photo'):'Photos')+'</div><div class="pgrid pg-bumps c-feeding"><button class="padd" data-a="bumpAdd">'+ICON.camera+(has?'Add another':'Week '+I.wk)+'</button>'+
     B.map(p=>'<button data-a="pview" data-v="'+esc(p.id)+'" aria-label="'+esc(p.caption||'Week '+pregWeekAt(p.at))+'"><img src="'+esc(p.thumb||'')+'" alt="" loading="lazy"><b>Week '+pregWeekAt(p.at)+'</b>'+(p.pending?'<span class="tag up">Uploading…</span>':'')+'</button>').join('')+'</div>';
   if(!B.length)h+='<p class="fine" style="margin:0">One photo a week, same spot, same pose: it’s lovely to see the bump grow.</p>';
+  else{const R=S.bumpFiles&&S.bumpFiles.length;   // BUMPEXP-A: save all + timelapse
+    h+='<div class="bx-row"><button class="bx-btn'+(R?' go':'')+'" data-a="bumpSaveAll"'+(S.bumpPrep?' disabled':'')+'>'+BX_DL+(S.bumpPrep?'Getting photos ready…':R?'Save '+pl(R,'photo'):'Save all to Photos')+'</button>'+
+      '<button class="bx-btn go" data-a="bumpTl">'+BX_PLAY+'Make timelapse</button></div>'}
   return h;
+}
+/* ---------- BUMPEXP-A: every bump photo to the camera roll, and a timelapse video of the weeks in order.
+   Both are made on this phone (nothing is uploaded) and saved through iPhone's share sheet (Save Images / Save Video). ---------- */
+const BX_DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',BX_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const bumpList=()=>store.photos.filter(p=>p.type==='bump'&&!p.pending).sort((a,b)=>a.at-b.at);
+async function bumpFull(p){S.fullCache=S.fullCache||{};if(S.fullCache[p.id])return S.fullCache[p.id];let img=null;try{img=await store.api.photoFull(p.id)}catch(e){}img=img||p.thumb;if(img)S.fullCache[p.id]=img;return img}
+async function srcFile(src,name){const b=await (await fetch(src)).blob();return new File([b],name,{type:b.type||'image/jpeg'})}
+async function shareFiles(files,title){
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title});return 'ok'}}catch(e){return e&&e.name==='AbortError'?'cancel':'retry'}
+  const app=(()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}})();
+  if(!app){files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.hidden=true;setTimeout(()=>URL.revokeObjectURL(a.href),4000)});return 'ok'}
+  toast('Saving isn’t available on this phone.',null,true);return 'cancel'}
+function bumpTlView(){
+  const T=S.tl||{},sp=S.tlSpeed||'normal';
+  let h=header()+'<div class="cathead c-feeding"><button class="back" data-a="go" data-v="bump" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+ICON.camera+'</span><h1>Timelapse</h1></div>';
+  h+='<div class="tl-box" id="tl-box" data-keep></div>';
+  h+='<p class="pg-count" id="tl-pct" style="text-align:center;margin:0">'+(T.state==='make'?'Making your timelapse… '+(T.pct||0)+'%':T.state==='ready'?pl(T.n,'photo')+' · '+T.secs+' seconds':T.state==='err'?esc(T.err):'')+'</p>';
+  h+='<div class="lbl">Speed</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">'+[['slow','Slow'],['normal','Normal'],['fast','Fast']].map(([v,l])=>opt(l,sp===v,'tlSpeed',v)).join('')+'</div>';
+  return h+'<button class="bx-btn go" data-a="tlSave"'+(T.state==='ready'?'':' disabled')+'>'+BX_DL+'Save video</button>';
+}
+async function tlMake(){
+  const run=(S.tl&&S.tl.run||0)+1;if(S.tl&&S.tl.url)URL.revokeObjectURL(S.tl.url);
+  const T=S.tl={state:'make',pct:0,run,n:0};render();
+  const fail=m=>{if(S.tl.run!==run)return;T.state='err';T.err=m;render()};
+  const c=document.createElement('canvas');
+  if(!window.MediaRecorder||!c.captureStream)return fail('This phone can’t make videos here.');
+  const imgs=[];for(const p of bumpList()){const src=await bumpFull(p);if(!src)continue;const im=new Image();im.src=src;try{await im.decode()}catch(e){continue}imgs.push({im,wk:pregWeekAt(p.at)})}
+  if(S.tl.run!==run)return;if(!imgs.length)return fail('Add a bump photo first.');
+  T.n=imgs.length;
+  const W=720,H=1280;c.width=W;c.height=H;c.className='tl-media';
+  const box=document.getElementById('tl-box');if(!box)return;box.replaceChildren(c);
+  const x=c.getContext('2d'),hold={slow:1600,normal:1000,fast:550}[S.tlSpeed||'normal'],fade=Math.min(420,hold*.45),total=imgs.length*hold+1400;
+  const cover=(im,a)=>{const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;x.globalAlpha=a;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);x.globalAlpha=1};
+  const pill=(t,cx,cy,fs,pad)=>{x.font='900 '+fs+'px Nunito,system-ui,sans-serif';const tw=x.measureText(t).width,w=tw+pad*2,h=fs*1.7;x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.roundRect?x.roundRect(cx-w/2,cy-h/2,w,h,h/2):x.rect(cx-w/2,cy-h/2,w,h);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,cx,cy+1)};
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  let rec;try{rec=new MediaRecorder(c.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:4e6}:undefined)}catch(e){return fail('This phone can’t make videos here.')}
+  const parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  const frame=t=>{const i=Math.min(imgs.length-1,Math.floor(t/hold)),into=t-i*hold;x.fillStyle='#1A1420';x.fillRect(0,0,W,H);
+    if(i>0&&into<fade){cover(imgs[i-1].im,1);cover(imgs[i].im,into/fade)}else cover(imgs[i].im,1);
+    pill('Week '+imgs[i].wk,W/2,H-120,54,30);pill('Goldfox',W-110,70,26,16)};
+  frame(0);rec.start(250);const t0=performance.now();
+  const ok=await new Promise(res=>{const step=()=>{if(S.tl.run!==run||S.view!=='bumptl')return res(false);const t=performance.now()-t0;frame(Math.min(t,total-1));
+    const pc=Math.min(99,Math.round(t/total*100));if(pc!==T.pct){T.pct=pc;const el=document.getElementById('tl-pct');if(el)el.textContent='Making your timelapse… '+pc+'%'}
+    if(t>=total)return res(true);requestAnimationFrame(step)};requestAnimationFrame(step)});
+  await new Promise(r=>{rec.onstop=r;try{rec.stop()}catch(e){r()}});
+  if(!ok||S.tl.run!==run)return;
+  const blob=new Blob(parts,{type:(mt||'video/webm').split(';')[0]});
+  T.file=new File([blob],'bump-timelapse.'+(/mp4/.test(mt)?'mp4':'webm'),{type:blob.type});T.url=URL.createObjectURL(blob);T.secs=Math.round(total/1000);T.state='ready';
+  const v=document.createElement('video');v.src=T.url;v.className='tl-media';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');
+  const b2=document.getElementById('tl-box');if(b2)b2.replaceChildren(v);v.play().catch(()=>{});render();
 }
 function bagView(){
   const P=pregData();let h=header()+pHead('Hospital bag',PIC.bag,'diaper');if(!P)return h+pLoad();
@@ -4992,7 +5050,7 @@ function pregSetCard(card,row,link){
   if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
   return '';
 }
-Object.assign(VIEWS,{myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bag:bagView,names:namesView});
+Object.assign(VIEWS,{myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,names:namesView});
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
 Object.assign(ACT,{
   copyId(){const u=window.__mem&&window.__mem.uid;if(!u)return;try{navigator.clipboard.writeText(u).then(()=>toast('Copied this phone’s ID'),()=>toast(u))}catch(e){toast(u)}},
@@ -5056,6 +5114,15 @@ Object.assign(ACT,{
   apAdd(){pHarvest();const at=new Date((S.apD||'')+'T'+(S.apTm||'09:00')).getTime();if(!S.apD||isNaN(at))return toast('Pick a day.',null,true);
     const id=store.api.newId();safe(store.api.mergeMeta('pappts',{[id]:{t:S.apT||'Check-up',at,by:S.me}}));S.apD=null;S.apTm=null;toast((S.apT||'Check-up')+' added for '+dayLabel(at)+' '+clock(at))},
   apDel(v){if(S.apDel!==v){S.apDel=v;render();return}S.apDel=null;safe(store.api.mergeMeta('pappts',{[v]:null}))},
+  async bumpSaveAll(){
+    if(S.bumpFiles&&S.bumpFiles.length){const r=await shareFiles(S.bumpFiles,'Bump diary');if(r!=='retry'){S.bumpFiles=null;render()}return}
+    const L=bumpList();if(!L.length)return;S.bumpPrep=true;render();
+    const files=[];for(const p of L){const src=await bumpFull(p);if(src)try{files.push(await srcFile(src,'bump-week-'+String(pregWeekAt(p.at)).padStart(2,'0')+'-'+(files.length+1)+'.jpg'))}catch(e){}}
+    S.bumpPrep=false;if(!files.length){render();return toast('Couldn’t load the photos. Check your internet.',null,true)}
+    const r=await shareFiles(files,'Bump diary');S.bumpFiles=r==='retry'?files:null;render()},   // if iPhone wants a fresh tap, the button turns gold: "Save 6 photos"
+  bumpTl(){S.tl=null;go('bumptl');setTimeout(tlMake,60)},
+  tlSpeed(v){S.tlSpeed=v;tlMake()},
+  async tlSave(){const T=S.tl;if(!T||!T.file)return;await shareFiles([T.file],'Bump timelapse')},
   bumpAdd(){if(store.mode!=='shared'&&!SBX)return toast('Photos need the shared log. Check your internet connection.',null,true);document.getElementById('ph-in').click()},
   bagTick(v){const on=!!(store.p_bag||{})[v];safe(store.api.mergeMeta('pbag',{[v]:!on}))},
   bagEdit(v){closeSwipes();S.bagEdit=v;S.bagAdd=null;lsSet('bl.bagTip','1');render();setTimeout(()=>{const el=document.getElementById('bag-ed');if(el){el.focus();el.select()}},50)},
@@ -5316,7 +5383,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='268';
+const VERSION='269';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
