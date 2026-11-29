@@ -10,6 +10,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Suggest a commit message for every change.
 - COSTS: when the owner asks about costs, money, plans or billing, read `docs/COSTS.md` first (Firebase Blaze, Apple, GitHub, estimates) and update it whenever a service, plan or price changes.
 - Whenever the owner has to do something in a website or console (Firebase, App Store Connect, GitHub…), start with the **direct link** to the exact page (e.g. https://console.firebase.google.com/project/honeybee-33b2d/authentication/providers), then at most one short line of what to tap. Never give menu-by-menu directions when a link exists, and never guess menu names: if unsure, ask for a screenshot.
+- Bundle owner steps: when several things need switching on (e.g. Google APIs), give one link that does them all at once (e.g. `https://console.cloud.google.com/flows/enableapi?apiid=a,b,c&project=honeybee-33b2d`), never one at a time.
 - Phone builds (TestFlight + Android test APK) no longer run on every push: they run nightly at about 03:00 SGT when main changed, or on demand when the owner says "ship it now" (Actions → App build → Run workflow).
 - For any visual or design change, show mockups first and wait for the owner's pick before building it.
 - Apply every design or feature change consistently across the whole product: app screens (light and dark), lock screen / Live Activity, widgets, website and mockups. Never leave one place on the old look.
