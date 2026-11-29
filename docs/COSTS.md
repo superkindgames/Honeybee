@@ -15,6 +15,7 @@ Everything this project costs (or could cost), in one place. Update this file wh
 - **Budget alert:** $1 USD with emails at 50 / 90 / 100 % — https://console.cloud.google.com/billing/budgets?project=honeybee-33b2d
 - **Service spend caps** (Firebase console → Usage and billing → Details & settings): a cap **pauses that service for the rest of the month** at 100 %. Suggested: Cloud Run Functions (partner notifications) **SGD 5**; Gemini Developer API, Agent Platform API, Cloud Run (App Hosting) **SGD 1** each (not used by Goldfox). If the Functions cap is hit, only partner pings pause; logging and sync keep working.
 - **The database (Firestore) can't be capped** — only the budget alert above covers it. That's where most cost would be if Goldfox grows.
+- **When users grow:** keep each cap at about **2× that service's real monthly cost**, and the budget alert at about **expected monthly bill + 50 %** (e.g. ≈ $50 at 1,000 users). The Functions cap (SGD 5) is fine until roughly 1,000 users. Check the real bill monthly.
 - Card: Google charges from overseas; DBS cards need overseas/online payments allowed in the digibank app.
 
 ## Free allowances that matter (Firestore / Functions)
