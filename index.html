@@ -1103,6 +1103,22 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .ob-big .em svg{width:34px;height:34px;color:var(--on-c)}
 .sbx-t{display:flex;align-items:center;gap:6px}.sbx-t svg{width:17px;height:17px;flex:none;color:var(--gold-deep,var(--gold))}
 .pg-heart{display:grid;place-items:center}.pg-heart svg{width:26px;height:26px}.pg-heart.on svg{fill:currentColor}
+.selbar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:18px;background:color-mix(in srgb,var(--gold) 26%,var(--card));border:1.5px solid var(--gold);font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pgrid.msel .padd,.fgrid.dim{opacity:.45;pointer-events:none}
+.selbar span{font-size:13px;color:var(--muted);font-weight:800}
+.pgrid img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pgrid{-webkit-user-select:none;user-select:none}
+.pgrid .ck{position:absolute;top:7px;right:7px;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;background:rgba(0,0,0,.28);display:grid;place-items:center;font-weight:900;font-size:16px;color:#2A2340}
+.pgrid .on .ck{background:var(--gold);border-color:var(--gold)}.pgrid .on img{opacity:.72}.pgrid button.on{outline:3px solid var(--gold);outline-offset:-3px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcard{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;color:var(--fg)}
+.fcard .col{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:3px;border-radius:14px;overflow:hidden;aspect-ratio:1/1;background:var(--cs)}.fcard .col img{width:100%;height:100%;object-fit:cover;display:block}
+.fcard .nm{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px}.fcard b{font-size:15.5px;line-height:1.2;overflow-wrap:anywhere}.fcard small{display:block;color:var(--muted);font-weight:800;font-size:12.5px}.fcard i{font-style:normal;font-weight:900;font-size:20px;color:var(--c)}
+.fopt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 14px 8px 8px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);text-align:left;font-weight:900;font-size:17px;color:var(--fg)}
+.fopt img,.fopt .fph{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--cs);color:var(--c)}.fopt .fph svg{width:24px;height:24px}
+.fopt>span{flex:1}.fopt small{display:block;color:var(--muted);font-weight:800;font-size:13px}.fopt i{font-style:normal;font-size:22px}
+.fopt.new{background:var(--sel);border-color:var(--sel);color:var(--sel-fg);justify-content:center;min-height:62px}
+.fhead{display:flex;gap:8px}.fhead .btn{flex:1;min-height:52px;font-size:15.5px}
+.shthumbs{display:flex;gap:4px;align-items:center}.shthumbs img{width:44px;height:44px;border-radius:10px;object-fit:cover}.shthumbs b{font-weight:900;color:var(--muted);padding-left:4px}
 /* practice copy banner */
 .sbx-ban{display:flex;align-items:center;gap:8px;padding:9px 9px 9px 14px;border-radius:18px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 28%,var(--card)),color-mix(in srgb,var(--hub-ms) 20%,var(--card)));border:1.5px solid var(--gold);font-weight:900;font-size:14.5px}
 .sbx-ban span{flex:1;line-height:1.25;min-width:0}.sbx-ban small{display:block;font-weight:800;font-size:12.5px;color:var(--muted)}
@@ -1523,7 +1539,7 @@ function startLocal(){
     store.baby=data.meta.baby||(FAMILY?store.baby:null)||null;
     store.profile=data.meta.profile||(FAMILY?store.profile:null)||{};store.babyPhoto=lsGet('bl.bphoto.local')||(data.meta.babyphoto&&data.meta.babyphoto.img)||(FAMILY?store.babyPhoto:null)||null;   // on a family phone keep the remembered baby until the family data arrives
     store.presetsAt=data.meta.presets?data.meta.presets.at:null;if(!store.synced)store.synced=Date.now();
-    store.preg=data.meta.preg||null;store.p_kicks=data.meta.pkicks||{};store.p_appts=data.meta.pappts||{};store.p_names=data.meta.pnames||{};store.p_bag=data.meta.pbag||{};store.pregIn=store.babyIn=true;
+    store.mfolders=data.meta.mfolders||{};store.preg=data.meta.preg||null;store.p_kicks=data.meta.pkicks||{};store.p_appts=data.meta.pappts||{};store.p_names=data.meta.pnames||{};store.p_bag=data.meta.pbag||{};store.pregIn=store.babyIn=true;
     data.growth=data.growth||{};
     store.growth=Object.keys(data.growth).map(id=>Object.assign({id},data.growth[id]));
     changed();
@@ -3551,19 +3567,24 @@ function amountScreen(k,typeLabel,TYPES,cur,act){
       '<button class="addamt" data-a="addAmt" id="amt-btn">Add</button></div></div>';
 }
 function memView(kind){
-  let h=header()+'<div class="cathead h-mo"><button class="back" data-a="go" data-v="baby" aria-label="Back">'+BACK+'</button><span class="ic">'+ICON.moment+'</span><h1>Moments</h1></div>';
+  const f=S.pfilter==='medical'?'medical':'family',fo=S.folder&&mFolder(S.folder);if(S.folder&&!fo)S.folder=null;
+  let h=header()+'<div class="cathead h-mo"><button class="back" data-a="'+(fo?'folderClose':'go')+'" data-v="baby" aria-label="Back">'+BACK+'</button><span class="ic">'+ICON.moment+'</span><h1>'+(fo?esc(fo.name):'Moments')+'</h1></div>';
   h+='<div class="h-mo" style="display:flex;flex-direction:column;gap:12px">';
-  const ms=false;
-  if(!ms){
-    const f=S.pfilter==='medical'?'medical':'family',ph=store.photos.filter(x=>phKind(x)===f);
-    h+='<div class="lbl">Photos</div>'+
-      '<div class="seg">'+opt('Family',f==='family','pfilter','family')+opt('Medical',f==='medical','pfilter','medical')+'</div>'+
-      '<div class="pgrid"><button class="padd" data-a="padd">'+ICON.camera+'Add photo</button>'+
-      ph.map(x=>'<button data-a="pview" data-v="'+esc(x.id)+'" aria-label="'+esc(x.caption||'Photo')+'"><img src="'+x.thumb+'" alt="" loading="lazy">'+(x.pending?'<span class="tag up">Uploading…</span>':'')+'</button>').join('')+'</div>'+
-      (store.mode!=='shared'&&!SBX?'<p class="fine">Photos need the shared log, which isn’t connected right now.</p>':'')+
-      '<p class="fine">Tip: a photo of a rash, a skin change or an unusual poop colour can help when you talk to a nurse or doctor. Tag it <b>Medical</b> to find it quickly.</p>'+
-      '';
-  }
+  const sel=S.msel,tile=x=>{const on=sel&&sel.has(x.id);return '<button data-a="pview" data-v="'+esc(x.id)+'" class="'+(on?'on':'')+'" aria-label="'+esc(x.caption||'Photo')+'"><img src="'+x.thumb+'" alt="" loading="lazy" draggable="false">'+(x.pending?'<span class="tag up">Uploading…</span>':'')+(sel?'<span class="ck" aria-hidden="true">'+(on?'✓':'')+'</span>':'')+'</button>'};
+  const add='<button class="padd" data-a="padd">'+ICON.camera+'Add photo</button>',grid=L=>'<div class="pgrid'+(sel?' msel':'')+'" data-msel>'+add+L.map(tile).join('')+'</div>';
+  if(sel)h+='<div class="selbar" role="status"><b>'+sel.size+' selected</b><span>Keep dragging to add more</span></div>';
+  if(fo){const L=momList();
+    h+='<div class="fhead"><button class="btn" data-a="folderRen">Rename</button><button class="btn'+(S.fDelAsk?' danger':'')+'" data-a="folderDel">'+(S.fDelAsk?'Tap again to remove':'Remove folder')+'</button></div>'+
+      '<p class="fine" style="margin:0">'+pl(L.length,'photo')+' · removing the folder keeps the photos</p>'+grid(L);
+    return h+'</div>'}
+  const F=mFolders(f),L=momList();
+  h+='<div class="lbl">Photos</div><div class="seg">'+opt('Family',f==='family','pfilter','family')+opt('Medical',f==='medical','pfilter','medical')+'</div>';
+  if(F.length)h+='<div class="lbl">Folders</div><div class="fgrid'+(sel?' dim':'')+'">'+F.map(x=>{const P=mFolderPhotos(x.id),c=P.slice(0,4);
+    return '<button class="fcard" data-a="folderOpen" data-v="'+esc(x.id)+'"><span class="col">'+c.map(y=>'<img src="'+y.thumb+'" alt="" loading="lazy">').join('')+'</span><span class="nm"><span><b>'+esc(x.name)+'</b><small>'+pl(P.length,'photo')+'</small></span><i aria-hidden="true">›</i></span></button>'}).join('')+'</div>'+(L.length||1?'<div class="lbl">Other photos</div>':'');
+  h+=grid(L)+
+    (store.mode!=='shared'&&!SBX?'<p class="fine">Photos need the shared log, which isn’t connected right now.</p>':'')+
+    (sel||F.length?'':'<p class="fine">Tip: hold a photo and drag over others to put them in a folder, e.g. “Surgery wound”.</p>')+
+    (f==='medical'&&!sel?'<p class="fine">Tip: a photo of a rash, a skin change or an unusual poop colour can help when you talk to a nurse or doctor. Tag it <b>Medical</b> to find it quickly.</p>':'');
   return h+'</div>';
 }
 function photoSheet(){
@@ -3842,7 +3863,7 @@ function askRemovePhoto(pid){
   sheetEl.hidden=false;
 }
 function toEditor(){const g=document.querySelector('.gform');if(g)g.scrollIntoView({block:'center'});else scroller.scrollTo(0,0)}
-function go(v){S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v)S.pfilter='family';   // Moments always opens on Family photos
+function go(v){S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
   if((v==='moments'||v==='milestones')&&S.view!==v){S.mEdit=null;S.mDel=false;S.stage=null;S.wk=null;S.wkSrc=false;S.wkScroll=1}if(v==='growth'&&S.view!=='growth'){S.gBack=S.view==='who'?'home':S.view;S.gDate=null;S.gPick=null;S.gDel=null}S.view=v;S.sel=null;S.multi=[];S.selTpl=null;S.newAmt='';S.adding=false;S.newLabel='';S.editList=false;scroller.scrollTo(0,0);render()}
 function focusNew(){const el=document.getElementById('new-label');if(!el)return;el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
   setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350)}   // keep it clear of the keyboard
@@ -4302,7 +4323,7 @@ const ACT={
   histOpen(v,el){if(!S.hist)return;v=+v;S.hist.open=S.hist.open===v?null:v;if(el&&el.classList.contains('hbar'))S.hist.scrollTo=v;histSheet()},
   histGo(v){S.hist=null;histSheet();S.goalDay=+v;if(S.view!=='goals')go('goals');else render()},
   stage(v){const d=ageDays((store.baby||{}).born),cur=d!=null?stageFor(Math.max(0,d)):0;S.stage=Math.max(0,Math.min(STAGES.length-1,(S.stage!=null?S.stage:cur)+(+v)));render();scroller.scrollTo(0,0)},
-  pfilter(v){S.pfilter=v;render()},
+  pfilter(v){S.pfilter=v;S.folder=null;render()},
   camShot(){if(store.mode!=='shared'&&!SBX)return toast('Photos need the shared log. Check your internet connection.',null,true);document.getElementById('cam-in').click()},
   padd(){if(store.mode!=='shared'&&!SBX)return toast('Photos need the shared log. Check your internet connection.',null,true);document.getElementById('ph-in').click()},
   ptype(v){const c=document.getElementById('p-cap');if(c)S.photo.caption=c.value;S.photo.type=v;photoSheet()},
@@ -4313,6 +4334,7 @@ const ACT={
     S.uploading=S.uploading||{};S.uploading[id]=true;S.fullCache=S.fullCache||{};S.fullCache[id]=P.full;   // keep it so it opens instantly
     if(meta.type==='family')safe(store.api.set('ph-'+id,{cat:'photo',at:meta.at,by:S.me,pid:id,caption}));
     toast(SBX?'Photo added.':'Photo added. It finishes uploading in the background.');
+    if(S.view==='moments'&&S.folder&&mFolder(S.folder))safe(mFolderPut(S.folder,[id]));
     store.api.photoAdd(id,meta,P.full)
       .then(()=>{delete S.uploading[id];const ph=store.photos.find(x=>x.id===id);if(ph){ph.pending=false;changed()}})
       .catch(e=>{console.error(e);delete S.uploading[id];toast('A photo couldn’t upload. Check your connection; it will retry when you’re back online.',null,true)});
@@ -4320,7 +4342,7 @@ const ACT={
   async pview(id,list,dir){
     // the photos you can swipe through: the gallery as filtered on Moments, or family photos when opened from the Event log
     if(!Array.isArray(list))list=null;if(typeof dir!=='number')dir=0;
-    if(!list){const f=S.view==='moments'&&S.pfilter==='medical'?'medical':'family';list=store.photos.filter(x=>S.view==='bump'?x.type==='bump':phKind(x)===f).map(x=>x.id);if(list.indexOf(id)<0)list=[id]}
+    if(!list){const f=S.view==='moments'&&S.pfilter==='medical'?'medical':'family';list=momList().map(x=>x.id);if(list.indexOf(id)<0)list=[id]}
     S.fullCache=S.fullCache||{};
     S.photo={mode:'view',id,list,dir:dir||0,full:S.fullCache[id]||null,confirm:false};photoSheet();
     const k=list.indexOf(id);[list[k-1],list[k+1],list[k-2],list[k+2]].forEach(n=>{if(n&&!S.fullCache[n])loadFull(n)});   // get the neighbours ready
@@ -4561,6 +4583,54 @@ function endSwipe(){
 document.addEventListener('pointerup',endSwipe);document.addEventListener('pointercancel',endSwipe);
 const PIC={you:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4.5" r="2.2"/><path d="M9.6 8.6C8 9.8 7.6 12 8.2 14.4l.6 2.6V21"/><path d="M11 8.8c2 .3 2.9 1.7 2.6 3.2 2.5.5 4 2.3 3.5 4.4-.5 1.9-2.6 2.8-5.1 2.4"/><path d="M12.2 18.8V21"/></svg>',steth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a4 4 0 0 0 8 0V3"/><path d="M9 12v2.5a5.5 5.5 0 0 0 11 0V12"/><circle cx="20" cy="10" r="2"/></svg>',heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.5c0 5.8-7.5 10.4-7.5 10.4z"/></svg>',ruler:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.6"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/></svg>',scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M7.5 20h9M5 7.5h14"/><path d="M5 7.5 2.5 13a2.6 2.6 0 0 0 5 0zM19 7.5 16.5 13a2.6 2.6 0 0 0 5 0z"/></svg>',feet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.8c1.9 0 3 2.1 3 4.9S9.9 12.6 8 12.6 5 10.5 5 7.7s1.1-4.9 3-4.9z"/><path d="M5.6 15h4.8v1.6a2.4 2.4 0 0 1-4.8 0z"/><path d="M16 6.8c1.9 0 3 2.1 3 4.9s-1.1 4.9-3 4.9-3-2.1-3-4.9 1.1-4.9 3-4.9z"/><path d="M13.6 19h4.8v.2a2.4 2.4 0 0 1-4.8 0z"/></svg>',bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="13" rx="3"/><path d="M9 7.5V5.6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.9"/><path d="M12 11.2v5.6M9.2 14h5.6"/></svg>',flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.2L5.2 17.6A2.2 2.2 0 0 0 7.1 21h9.8a2.2 2.2 0 0 0 1.9-3.4L14 9.2V3"/><path d="M7.4 15h9.2"/></svg>',smile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.3a4.6 4.6 0 0 0 7 0"/><path d="M9 9.6h.01M15 9.6h.01"/></svg>',talk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6a2 2 0 0 1-2 2H8.4L4 20.6V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>',bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',body:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'};
 /* small line icons for the planner, same style as the app's own icons (no emoji except the fruit of the week) */
+/* ---------- Moments folders: hold a photo and drag over others, let go, then make a folder or add to one ---------- */
+const mFolder=id=>{const x=(store.mfolders||{})[id];return x&&typeof x==='object'&&x.name?Object.assign({id},x):null};
+const mFolders=k=>Object.keys(store.mfolders||{}).map(mFolder).filter(x=>x&&x.kind===k).sort((a,b)=>(b.at||0)-(a.at||0));
+const mFolderOf=pid=>{const d=store.mfolders||{};for(const k in d){const x=d[k];if(x&&x.name&&x.ids&&x.ids[pid])return k}return null};
+const mFolderPhotos=fid=>store.photos.filter(p=>mFolderOf(p.id)===fid);
+function momList(){const f=S.pfilter==='medical'?'medical':'family';
+  if(S.view==='bump')return store.photos.filter(x=>x.type==='bump');
+  if(S.folder)return mFolderPhotos(S.folder);
+  return store.photos.filter(x=>phKind(x)===f&&!mFolderOf(x.id))}
+// put photos in one folder (taking them out of any other), writing each changed folder whole
+function mFolderPut(fid,ids,extra){const d=store.mfolders||{},out={};
+  Object.keys(d).forEach(k=>{const x=d[k];if(!x||!x.name||k===fid||!x.ids)return;if(ids.some(i=>x.ids[i])){const n=Object.assign({},x,{ids:Object.assign({},x.ids)});ids.forEach(i=>{delete n.ids[i]});out[k]=n}});
+  const t=Object.assign({},d[fid]||{},extra||{});t.ids=Object.assign({},t.ids||{});ids.forEach(i=>{t.ids[i]=true});out[fid]=t;
+  store.mfolders=Object.assign({},d,out);return store.api.mergeMeta('mfolders',out)}
+let msg=null;
+function msStart(b,x,y){if(!b||S.msel||!b.dataset.v)return;msg={x,y,b,on:false,t:setTimeout(()=>{if(!msg)return;msg.on=true;S.msel=new Set([b.dataset.v]);toastEl.hidden=true;try{buzz(12)}catch(e){}render()},420)}}
+function msMove(x,y){if(!msg)return;if(!msg.on){if(Math.hypot(x-msg.x,y-msg.y)>10){clearTimeout(msg.t);msg=null}return}
+  const el=document.elementFromPoint(x,y),b=el&&el.closest('[data-msel] [data-a="pview"]');if(b&&!S.msel.has(b.dataset.v)){S.msel.add(b.dataset.v);try{buzz(6)}catch(e){}render()}
+  const H=scroller.clientHeight;if(y>H-90)scroller.scrollBy(0,14);else if(y<140)scroller.scrollBy(0,-14)}
+function msEnd(){if(!msg)return;clearTimeout(msg.t);const on=msg.on;msg=null;if(!on)return;swallowClick=true;setTimeout(()=>{swallowClick=false},200);S.fsheet={step:'pick'};folderSheet()}
+document.addEventListener('touchstart',e=>{const b=e.target.closest('[data-msel] [data-a="pview"]');if(b&&e.touches.length===1)msStart(b,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+document.addEventListener('touchmove',e=>{if(!msg)return;if(msg.on)e.preventDefault();msMove(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+document.addEventListener('touchend',msEnd);document.addEventListener('touchcancel',msEnd);
+document.addEventListener('mousedown',e=>{if(Date.now()-lastTouch<800||e.button!==0)return;const b=e.target.closest('[data-msel] [data-a="pview"]');if(b)msStart(b,e.clientX,e.clientY)});
+document.addEventListener('mousemove',e=>{if(msg&&Date.now()-lastTouch>800)msMove(e.clientX,e.clientY)});
+document.addEventListener('mouseup',()=>{if(Date.now()-lastTouch>800)msEnd()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-msel]'))e.preventDefault()});
+const FOLDER_IDEAS=['Rash','Surgery wound','Belly button','Skin','Poop colour'];
+function folderSheet(){
+  const F=S.fsheet;if(!F){sheetEl.hidden=true;sheetEl.innerHTML='';return}
+  const ids=[...(S.msel||[])],ph=ids.map(i=>store.photos.find(p=>p.id===i)).filter(Boolean),f=S.pfilter==='medical'?'medical':'family',cur=S.folder||null;
+  const th='<div class="shthumbs">'+ph.slice(0,6).map(p=>'<img src="'+p.thumb+'" alt="">').join('')+(ph.length>6?'<b>+'+(ph.length-6)+'</b>':'')+'</div>';
+  let body='';
+  if(F.step==='name'||F.step==='rename'){const ren=F.step==='rename',fo=ren&&mFolder(cur);
+    body='<h2>'+(ren?'Rename folder':'New folder')+'</h2>'+(ren?'':th)+'<input class="txt" id="fs-name" type="text" maxlength="30" placeholder="Folder name, e.g. Surgery wound" value="'+esc(F.name!=null?F.name:ren&&fo?fo.name:'')+'" autocomplete="off">'+
+      (ren?'':'<div class="chips">'+FOLDER_IDEAS.filter(n=>!mFolders(f).some(x=>x.name===n)).slice(0,4).map(n=>opt(n,F.name===n,'fsIdea',n)).join('')+'</div>')+
+      '<div class="actions"><button class="btn" data-a="'+(ren?'fsClose':'fsBack')+'">Back</button><button class="btn save" data-a="'+(ren?'fsRename':'fsMake')+'">'+(ren?'Save':'Make folder')+'</button></div>';
+  }else{
+    const others=mFolders(f).filter(x=>x.id!==cur);
+    body='<h2>'+pl(ph.length,'photo')+'</h2>'+th+'<button class="fopt new" data-a="fsNew">＋ Add to new folder</button>'+
+      (others.length?'<div class="lbl">Or add to a folder</div>'+others.map(x=>{const P=mFolderPhotos(x.id);return '<button class="fopt" data-a="fsAdd" data-v="'+esc(x.id)+'">'+(P[0]?'<img src="'+P[0].thumb+'" alt="">':'<span class="fph">'+ICON.moment+'</span>')+'<span>'+esc(x.name)+'<small>'+pl(P.length,'photo')+'</small></span><i aria-hidden="true">›</i></button>'}).join(''):'')+
+      (cur?'<button class="fopt" data-a="fsOut"><span>Take out of this folder<small>Back to '+(f==='medical'?'Medical':'Family')+' photos</small></span></button>':'')+
+      '<button class="btn" data-a="fsClose" style="width:100%">Back</button>';
+  }
+  sheetEl.innerHTML='<div class="sheet-bg" data-a="fsClose"></div><div class="sheet anim h-mo" role="dialog" aria-label="Folder">'+body+'</div>';sheetEl.hidden=false;
+  if(F.step==='name'||F.step==='rename')setTimeout(()=>{const el=document.getElementById('fs-name');if(el&&!el.value)el.focus()},60);
+}
+const fsDone=msg2=>{S.fsheet=null;S.msel=null;folderSheet();render();if(msg2)toast(msg2)};
 /* ---------- Practice copy: try the app without touching the real family ----------
    SBX ('preg' or 'baby') is read once when the app opens. In a practice copy the app never connects to the family
    database at all (nothing can be sent), keeps its pretend data and its per-phone memory under its own keys
@@ -4610,7 +4680,7 @@ const cmTxt=c=>c<1?Math.round(c*10)+' mm':fmtN(c,c<10?1:0).replace(/,0$/,'')+' c
 const gTxt=g=>g<1?'under 1 g':g>=1000?kgTxt(g/1000):g+' g';
 const pDate=s=>new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 const dueFromWeeks=w=>dayStr(Date.now()+(280-7*w)*864e5);
-function pregWeekAt(ms){const lmp=new Date(store.preg.due+'T12:00').getTime()-280*864e5;return Math.max(0,Math.floor((ms-lmp)/864e5/7))}
+function pregWeekAt(ms){const lmp=new Date(store.preg.due+'T00:00').getTime()-280*864e5;return Math.max(0,Math.floor(Math.round((dayStartMs(ms)-lmp)/864e5)/7))}   // whole days, like the week shown on Home
 const pMap=k=>{const d=store[k]||{};return Object.keys(d).filter(id=>d[id]&&typeof d[id]==='object').map(id=>Object.assign({id},d[id]))};
 const pregKicks=()=>pMap('p_kicks').sort((a,b)=>b.at-a.at);
 const pregAppts=()=>pMap('p_appts').sort((a,b)=>a.at-b.at);
@@ -4747,6 +4817,23 @@ function pregSetCard(card,row,link){
 Object.assign(VIEWS,{pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bag:bagView,names:namesView});
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
 Object.assign(ACT,{
+  folderOpen(v){S.folder=v;S.fDelAsk=false;render();scroller.scrollTo(0,0)},
+  folderClose(){S.folder=null;S.fDelAsk=false;render()},
+  folderRen(){S.msel=null;S.fsheet={step:'rename'};folderSheet()},
+  folderDel(){const fo=mFolder(S.folder);if(!fo)return;if(!S.fDelAsk){S.fDelAsk=true;render();return}
+    S.fDelAsk=false;const id=S.folder;S.folder=null;const d=Object.assign({},store.mfolders);d[id]=null;store.mfolders=d;safe(store.api.mergeMeta('mfolders',{[id]:null}));render();toast('Folder removed. The photos are back in the gallery.')},
+  fsClose(){fsDone()},
+  fsBack(){const el=document.getElementById('fs-name');S.fsheet={step:'pick'};folderSheet()},
+  fsNew(){S.fsheet={step:'name',name:''};folderSheet()},
+  fsIdea(v){S.fsheet.name=v;folderSheet()},
+  fsMake(){const el=document.getElementById('fs-name'),n=(el&&el.value||'').trim().slice(0,30);if(!n)return toast('Give the folder a name.',null,true);
+    const f=S.pfilter==='medical'?'medical':'family';if(mFolders(f).some(x=>x.name.toLowerCase()===n.toLowerCase()))return toast('There’s already a folder called '+n+'.',null,true);
+    const ids=[...(S.msel||[])],fid=store.api.newId();safe(mFolderPut(fid,ids,{name:n,kind:f,at:Date.now(),by:S.me}));fsDone(pl(ids.length,'photo')+' moved to '+n)},
+  fsAdd(v){const fo=mFolder(v);if(!fo)return;const ids=[...(S.msel||[])];safe(mFolderPut(v,ids));fsDone(pl(ids.length,'photo')+' moved to '+fo.name)},
+  fsOut(){const fid=S.folder,fo=mFolder(fid);if(!fo)return fsDone();const ids=[...(S.msel||[])],n=Object.assign({},(store.mfolders||{})[fid]);n.ids=Object.assign({},n.ids);ids.forEach(i=>{delete n.ids[i]});
+    store.mfolders=Object.assign({},store.mfolders,{[fid]:n});safe(store.api.mergeMeta('mfolders',{[fid]:n}));fsDone(pl(ids.length,'photo')+' taken out of '+fo.name)},
+  fsRename(){const el=document.getElementById('fs-name'),n=(el&&el.value||'').trim().slice(0,30),fo=mFolder(S.folder);if(!n||!fo)return;
+    const x=Object.assign({},(store.mfolders||{})[fo.id],{name:n});store.mfolders=Object.assign({},store.mfolders,{[fo.id]:x});safe(store.api.mergeMeta('mfolders',{[fo.id]:x}));fsDone('Renamed to '+n)},
   sbxEnter(v){if(SBX||(v!=='preg'&&v!=='baby'))return;try{localStorage.setItem('bl.sbx',v)}catch(e){return toast('Couldn’t open a practice copy on this phone.',null,true)}location.reload()},
   sbxExit(){try{localStorage.removeItem('bl.sbx')}catch(e){}location.reload()},
   sbxReset(){if(!SBX)return;if(!S.sbxAsk){S.sbxAsk=true;render();return}const p='bl.sbx.'+SBX+'.';try{Object.keys(localStorage).filter(k=>k.indexOf(p)===0).forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -4807,6 +4894,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='pf-vax')ACT.vaxAdd();
   if(e.target.id==='join-name')ACT.joinName();
   if(e.target.id==='nm-in')ACT.nmAdd();
+  if(e.target.id==='fs-name'){e.target.blur();S.fsheet&&S.fsheet.step==='rename'?ACT.fsRename():ACT.fsMake()}
   if(e.target.id==='ren-in')ACT.renYes();
   if(e.target.id==='amt-in'&&S.newAmt){e.target.blur();ACT.addAmt()}
   if(e.target.id==='amt-edit'){e.target.blur();ACT.amtSave()}
@@ -4978,6 +5066,7 @@ async function startFirebase(){
   meta('sos',d=>{store.sos=d||{}});
   meta('foods',d=>{store.foods=d||{}});
   meta('moments',d=>{store.moments=(d&&d.items)||[]});
+  meta('mfolders',d=>{store.mfolders=d||{}});
   const phSync=liveCol(F,F.collection(fs,base+'/photos'),500,list=>{store.photos=list.map(x=>Object.assign({},x,{pending:!!(x._pw||(S.uploading&&S.uploading[x.id]))}));changed()},null,e=>console.error(e),'ph');
   const pAdd=store.api.photoAdd,pDel=store.api.photoDel;
   store.api.photoAdd=(id,meta,full)=>{phSync.put(id,Object.assign({_pw:1},meta));return pAdd(id,meta,full)};
@@ -4993,7 +5082,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='254';
+const VERSION='255';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
