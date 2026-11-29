@@ -3,7 +3,7 @@
   "private": true,
   "description": "Goldfox partner notifications (Firebase Cloud Function)",
   "main": "index.js",
-  "engines": { "node": "20" },
+  "engines": { "node": "22" },
   "scripts": { "test": "GOLDFOX_TEST=1 node test.js" },
   "dependencies": {
     "firebase-admin": "^12.7.0",
