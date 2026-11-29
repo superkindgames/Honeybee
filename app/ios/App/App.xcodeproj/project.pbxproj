@@ -338,6 +338,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.honeybeebaby.app.widgets;
+				CODE_SIGN_ENTITLEMENTS = HoneyWidgets/HoneyWidgets.entitlements;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -532,6 +533,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.honeybeebaby.app.widgets;
+				CODE_SIGN_ENTITLEMENTS = HoneyWidgets/HoneyWidgets.entitlements;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

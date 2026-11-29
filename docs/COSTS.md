@@ -26,6 +26,11 @@ Everything this project costs (or could cost), in one place. Update this file wh
 ## Feedback pings (FBPING-A)
 - One small Cloud Functions run plus 2 database reads per feedback report. Effectively **$0**.
 
+## Both lock screens + widgets (LIVE-B, WIDGET-A/B)
+- Per entry: one small Cloud Functions run, about 3 database reads + 1 write, and a few Apple pushes (free).
+- Widgets: about one small read per widget per hour on each iPhone (≈ 70 reads a day per phone).
+- At one family: **$0** (well inside the free allowance). At 1,000 users: roughly **$1–2/month** extra.
+
 ## Free allowances that matter (Firestore / Functions)
 - 50,000 database reads/day, 20,000 writes/day, 1 GB stored — free.
 - 2 million Cloud Functions calls/month — free.

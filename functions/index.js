@@ -76,12 +76,16 @@ function apnsJwt(keyPem, keyId, teamId, now) {
   jwtCache = { at: now, t: head + '.' + body + '.' + sig };
   return jwtCache.t;
 }
-function apnsSend(host, jwt, token, body, opts) {
+function apnsSend(host, jwt, token, body, opts, kind) {
+  // kind: undefined = a normal notification, 'liveactivity' = the lock-screen card, 'background' = a silent widget refresh
+  const type = kind || 'alert';
+  const topic = type === 'liveactivity' ? BUNDLE + '.push-type.liveactivity' : BUNDLE;
+  const prio = type === 'background' ? '5' : type === 'liveactivity' ? '10' : (body.aps.sound ? '10' : '5');
   return new Promise(resolve => {
     const c = http2.connect('https://' + host, opts || {});
     c.on('error', err => resolve({ status: 0, err: String(err) }));
     const r = c.request({ ':method': 'POST', ':path': '/3/device/' + token, authorization: 'bearer ' + jwt,
-      'apns-topic': BUNDLE, 'apns-push-type': 'alert', 'apns-priority': body.aps.sound ? '10' : '5', 'content-type': 'application/json' });
+      'apns-topic': topic, 'apns-push-type': type, 'apns-priority': prio, 'content-type': 'application/json' });
     let status = 0, data = '';
     r.on('response', h => { status = h[':status'] });
     r.on('data', d => { data += d });
@@ -91,7 +95,72 @@ function apnsSend(host, jwt, token, body, opts) {
   });
 }
 
-module.exports = { describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, apnsJwt, apnsSend };
+/* ---------- LIVE-B + WIDGET-B: both phones' lock-screen card and widgets follow every new entry ----------
+   families/<code>/meta/now keeps the family's latest times (written only here). Each phone keeps its own card's
+   labels and amounts in its devices/<id> doc (laHub), plus the card's push address (laToken) and, on iOS 17.2+,
+   an address that can switch the card on (lsToken). */
+const APPLE_EPOCH = 978307200;                        // iPhone counts dates in seconds from 1 Jan 2001
+const apple = ms => ms / 1000 - APPLE_EPOCH;
+const START_GAP = 8 * 3600e3;                         // switch a card on by itself at most once per 8 h per phone
+const num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
+/* what an entry changes in meta/now (null = nothing to send) */
+function nowPatch(before, after, now) {
+  if (!after || !after.cat) return null;
+  if (!before) {
+    if (!shouldNotify(after, now)) return null;
+    const at = num(after.at);
+    switch (after.cat) {
+      case 'feeding': return { patch: { feedAt: at }, kind: 'feed', start: true };
+      case 'diaper': return { patch: { diaperAt: at }, kind: 'diaper' };
+      case 'pump': return { patch: { pumpAt: at }, kind: 'pump' };
+      case 'nap': return after.end ? { patch: { sleepStart: at, wakeAt: num(after.end) }, kind: 'sleep' } : { patch: { sleepStart: at }, kind: 'sleep', start: true };
+      default: return null;
+    }
+  }
+  if (after.cat === 'nap' && !before.end && after.end && Math.abs(now - num(after.end)) <= FRESH_MS)
+    return { patch: { wakeAt: num(after.end) }, kind: 'sleep', woke: true };
+  return null;
+}
+const mergeNow = (cur, patch) => { const o = Object.assign({}, cur || {}); for (const k in patch) o[k] = Math.max(num(o[k]), num(patch[k])); return o };
+function flashText(e, p) {
+  if (p.woke) return '✓ Woke up · slept ' + dur((num(e.end) - num(e.at)) / 6e4);
+  return '✓ ' + (e.by || 'Logged') + ' · ' + describe(e)[1];
+}
+const STATIC = ['feedLbl', 'diaperLbl', 'pumpLbl', 'oneTap', 'lastFeed', 'lastDiaper', 'lastPump', 'feedMl', 'feedLbls', 'pumpMl', 'pumpLbls', 'pumpSide', 'feedType'];
+/* the card for one phone: its own labels and amounts + the family's latest times + "✓ Mama Fox · Formula · 50 ml" */
+function cardHub(la, nowDoc, flash, kind, now) {
+  la = la || {}; nowDoc = nowDoc || {};
+  const h = {};
+  for (const k of STATIC) if (la[k] != null) h[k] = la[k];
+  h.feedLbl = typeof h.feedLbl === 'string' ? h.feedLbl : 'Feed';
+  h.diaperLbl = typeof h.diaperLbl === 'string' ? h.diaperLbl : 'Diaper';
+  h.pumpLbl = typeof h.pumpLbl === 'string' ? h.pumpLbl : 'Pump';
+  for (const k of ['feedAt', 'diaperAt', 'pumpAt']) { const v = Math.max(num(la[k]), num(nowDoc[k])); if (v) h[k] = apple(v) }
+  const S = Math.max(num(la.sleepAt), num(nowDoc.sleepStart)), W = Math.max(num(la.wakeAt), num(nowDoc.wakeAt));
+  const sleeping = S > W;
+  if (sleeping) h.sleepAt = apple(S);
+  if (W) h.wakeAt = apple(W);
+  // this phone's next-nap window, while it's still ahead and nothing changed the sleep since
+  if (!sleeping && num(la.napTo) > now && W <= num(la.at)) { h.napFrom = apple(num(la.napFrom)); h.napTo = apple(num(la.napTo)); h.napNow = now >= num(la.napFrom) }
+  if (flash) { h.flash = flash; h.flashKind = kind }
+  return h;
+}
+function livePayload(hub, now, start, baby) {
+  const aps = { timestamp: Math.floor(now / 1000), event: start ? 'start' : 'update', 'content-state': { title: '', startedAt: apple(now), hub } };
+  if (start) { aps['attributes-type'] = 'HoneyActivityAttributes'; aps.attributes = { kind: 'hub', babyName: baby || '' } }
+  return { aps };
+}
+/* which phones get what: the card update (laToken), the card switched on (lsToken, B1) and the widget refresh (token) */
+function livePlan(devs, e, p, now) {
+  const others = devs.filter(d => d.platform === 'ios' && !(e.dev && d.id === e.dev && !p.woke));
+  return {
+    update: others.filter(d => d.laToken),
+    start: p.start ? others.filter(d => !d.laToken && d.lsToken && d.laOn !== false && now - num(d.laStartAt) > START_GAP) : [],
+    widgets: others.filter(d => d.token),
+  };
+}
+
+module.exports = { describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend };
 
 /* ---------- the Firebase trigger (only loaded when deployed) ---------- */
 if (!process.env.GOLDFOX_TEST) {
@@ -112,6 +181,40 @@ if (!process.env.GOLDFOX_TEST) {
       if (res.status === 410 || /BadDeviceToken|Unregistered/.test(res.data || '')) await snap.docs.find(x => x.id === d.id).ref.update({ token: admin.firestore.FieldValue.delete() });
       else if (res.status !== 200) console.warn('apns', d.id, res.status, res.data || res.err);
     }));
+  });
+
+  /* LIVE-B + WIDGET-B: a new entry (or a sleep ending) updates the family's latest times, then every other iPhone's
+     lock-screen card and widgets. About 3 small reads per entry. */
+  const { onDocumentWritten } = require('firebase-functions/v2/firestore');
+  exports.liveFollow = onDocumentWritten({ document: 'families/{fam}/events/{id}', region: REGION, secrets: [APNS_KEY, APNS_KEY_ID, APPLE_TEAM_ID], memory: '256MiB', maxInstances: 3 }, async ev => {
+    const before = ev.data.before.exists ? ev.data.before.data() : null, after = ev.data.after.exists ? ev.data.after.data() : null, now = Date.now();
+    const p = nowPatch(before, after, now);
+    if (!p) return;
+    const db = admin.firestore(), base = 'families/' + ev.params.fam;
+    const nowRef = db.doc(base + '/meta/now');
+    const nowDoc = await db.runTransaction(async t => { const s = await t.get(nowRef); const n = mergeNow(s.exists ? s.data() : {}, p.patch); n.at = now; t.set(nowRef, n); return n });
+    const snap = await db.collection(base + '/devices').get();
+    const devs = snap.docs.map(d => Object.assign({ id: d.id, ref: d.ref }, d.data()));
+    const plan = livePlan(devs, after, p, now);
+    if (!plan.update.length && !plan.start.length && !plan.widgets.length) return;
+    const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
+    const flash = flashText(after, p);
+    const gone = r => r.status === 410 || /BadDeviceToken|Unregistered|ExpiredToken/.test(r.data || '');
+    await Promise.all([
+      ...plan.update.map(async d => {
+        const r = await apnsSend('api.push.apple.com', jwt, d.laToken, livePayload(cardHub(d.laHub, nowDoc, flash, p.kind, now), now, false), null, 'liveactivity');
+        if (gone(r)) await d.ref.update({ laToken: admin.firestore.FieldValue.delete() }); else if (r.status !== 200) console.warn('live', d.id, r.status, r.data || r.err);
+      }),
+      ...plan.start.map(async d => {
+        const r = await apnsSend('api.push.apple.com', jwt, d.lsToken, livePayload(cardHub(d.laHub, nowDoc, flash, p.kind, now), now, true, (d.laHub && d.laHub.baby) || ''), null, 'liveactivity');
+        if (gone(r)) await d.ref.update({ lsToken: admin.firestore.FieldValue.delete() });
+        else if (r.status === 200) await d.ref.update({ laStartAt: now }); else console.warn('live start', d.id, r.status, r.data || r.err);
+      }),
+      ...plan.widgets.map(async d => {
+        const r = await apnsSend('api.push.apple.com', jwt, d.token, { aps: { 'content-available': 1 }, gf: { now: nowDoc } }, null, 'background');
+        if (r.status !== 200 && !gone(r)) console.warn('widgets', d.id, r.status, r.data || r.err);
+      }),
+    ]);
   });
 
   /* FBPING-A: new feedback → the owner's phones (listed by sign-in ID in admin/owners). One small search per report. */

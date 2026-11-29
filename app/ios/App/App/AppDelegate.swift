@@ -7,7 +7,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // LIVE-B: keep track of the lock-screen card's push address (also when the other phone switched it on)
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *) { GFLive.watch() }
+        #endif
         return true
     }
 
@@ -40,6 +43,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+
+    // WIDGET-B: a silent push from the family program ("gf": the family's latest times) refreshes the widgets
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+                     fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        if let gf = userInfo["gf"] as? [String: Any], let now = gf["now"] as? [String: Any] {
+            GFShare.mergeNow(now)
+            completionHandler(.newData)
+        } else {
+            completionHandler(.noData)
+        }
     }
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {

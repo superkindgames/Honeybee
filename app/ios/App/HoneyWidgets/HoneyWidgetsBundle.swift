@@ -5,5 +5,8 @@ import SwiftUI
 struct HoneyWidgetsBundle: WidgetBundle {
     var body: some Widget {
         HoneyLiveActivity()
+        GFSinceWidget()
+        GFLogWidget()
+        GFLockWidget()
     }
 }

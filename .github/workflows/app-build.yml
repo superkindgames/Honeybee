@@ -109,6 +109,15 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 25
           test -d "$RUNNER_TEMP/App.xcarchive" || { echo "::error::The app did not build (no archive)."; exit 1; }
+          # 1b) attach the app's permissions (push, shared keychain for the widgets) with a temporary signature, so the
+          #     App Store signing in step 2 keeps them (an unsigned build carries none)
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          sed "s/\$(AppIdentifierPrefix)/$APPLE_TEAM_ID./g" ios/App/App/App.entitlements > "$RUNNER_TEMP/app.ent"
+          sed "s/\$(AppIdentifierPrefix)/$APPLE_TEAM_ID./g" ios/App/HoneyWidgets/HoneyWidgets.entitlements > "$RUNNER_TEMP/wid.ent"
+          if [ -d "$APP/Frameworks" ]; then find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \; ; fi
+          for X in "$APP"/PlugIns/*.appex; do if [ -d "$X" ]; then codesign --force --sign - --entitlements "$RUNNER_TEMP/wid.ent" "$X"; fi; done
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/app.ent" "$APP"
+          echo "Permissions in the app:"; codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -p - || true
           # 2) sign it for the App Store (no devices needed) and upload to TestFlight in one go
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>

@@ -13,6 +13,7 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "liveSupported", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "liveSync", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widgetSync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "takeAction", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise)
     ]
@@ -44,6 +45,28 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// WIDGET-A/B: {quick, hub, baby} from the web app, the same data as the lock-screen card. Kept for the
+    /// home-screen widgets (and their + buttons), then the widgets are redrawn if anything changed.
+    @objc func widgetSync(_ call: CAPPluginCall) {
+        let quick = (call.getObject("quick") ?? [:]) as [String: Any]
+        let hub = (call.getObject("hub") ?? [:]) as [String: Any]
+        let baby = call.getString("baby") ?? ""
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *) {
+            if !quick.isEmpty {
+                var c = HoneyQuick.config()
+                for (k, v) in quick { c[k] = v }
+                if !hub.isEmpty { c["hub"] = hub }
+                HoneyQuick.save(c)
+            }
+            GFLive.watch()
+            if !HoneyQuick.pendingDev.isEmpty { Task { await HoneyQuick.patchDevice([:]) } }
+        }
+        #endif
+        GFShare.put(quick: quick.isEmpty ? nil : quick, hub: hub.isEmpty ? nil : hub, baby: baby)
+        call.resolve(["ok": true, "shared": GFShare.group != nil])
+    }
+
     @objc func liveSupported(_ call: CAPPluginCall) {
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
@@ -67,6 +90,7 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 if let h = hub["hub"] as? JSObject { c["hub"] = h as [String: Any] }
                 HoneyQuick.save(c)
             }
+            GFLive.watch()
             Task {
                 for activity in Activity<HoneyActivityAttributes>.activities {
                     // swiped away or timed out (iPhone ends them after ~8 h): clear it so a fresh one starts
@@ -97,11 +121,21 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 for kind in kinds {
                     guard let w = wanted[kind] else { continue }
                     let attrs = HoneyActivityAttributes(kind: kind, babyName: (w["baby"] as? String) ?? "")
+                    let content = ActivityContent(state: HoneyNativePlugin.state(w), staleDate: nil)
+                    // LIVE-B: hub cards get a push address so the other phone's entries can update them;
+                    // if this phone can't get one, start it the old way (it still works, just not from the other phone)
                     do {
-                        _ = try Activity.request(attributes: attrs, content: ActivityContent(state: HoneyNativePlugin.state(w), staleDate: nil), pushType: nil)
+                        let pt: PushType? = kind.hasPrefix("hub") ? PushType.token : nil
+                        let a = try Activity.request(attributes: attrs, content: content, pushType: pt)
+                        GFLive.observe(a)
                         started += 1
                     } catch {
-                        errors.append(String(describing: error))
+                        do {
+                            _ = try Activity.request(attributes: attrs, content: content, pushType: nil)
+                            started += 1
+                        } catch {
+                            errors.append(String(describing: error))
+                        }
                     }
                 }
                 call.resolve(["started": started, "running": Activity<HoneyActivityAttributes>.activities.count,

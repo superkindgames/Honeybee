@@ -1,5 +1,86 @@
 // Shared by the app and the widget extension: what the lock screen shows, and the one-tap quick add.
 import Foundation
+import Security
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
+
+/// WIDGET-A/B: what the home-screen widgets show, shared between the app and the widgets through this phone's
+/// keychain (team-only, readable after the first unlock). Layout: {"q": save settings, "hub": latest times + labels, "baby": name}.
+enum GFShare {
+    static let service = "goldfox.widget", account = "shared"
+    /// "TEAMID." — read once from a throwaway keychain item (the same for the app and its widgets)
+    static let prefix: String? = {
+        let probe: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "goldfox.probe",
+                                    kSecAttrAccount as String: "probe", kSecReturnAttributes as String: true]
+        var out: CFTypeRef?
+        var st = SecItemCopyMatching(probe as CFDictionary, &out)
+        if st == errSecItemNotFound {
+            var add = probe; add[kSecValueData as String] = Data([1]); add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            st = SecItemAdd(add as CFDictionary, &out)
+        }
+        guard st == errSecSuccess, let a = out as? [String: Any], let g = a[kSecAttrAccessGroup as String] as? String,
+              let dot = g.firstIndex(of: ".") else { return nil }
+        return String(g[...dot])
+    }()
+    static var group: String? { prefix.map { $0 + "com.honeybeebaby.shared" } }
+    static func base() -> [String: Any] {
+        var q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
+        if let g = group { q[kSecAttrAccessGroup as String] = g }
+        return q
+    }
+    static func load() -> [String: Any] {
+        var q = base(); q[kSecReturnData as String] = true; q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data,
+              let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return [:] }
+        return o
+    }
+    static func save(_ o: [String: Any]) {
+        guard let d = try? JSONSerialization.data(withJSONObject: o) else { return }
+        let q = base()
+        let upd: [String: Any] = [kSecValueData as String: d, kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
+        if SecItemUpdate(q as CFDictionary, upd as CFDictionary) == errSecItemNotFound {
+            var add = q; add.merge(upd) { _, b in b }
+            SecItemAdd(add as CFDictionary, nil)
+        }
+    }
+    static var lastSig = ""
+    /// called by the app: keep the widgets' copy current and redraw them (only when something changed)
+    static func put(quick: [String: Any]?, hub: [String: Any]?, baby: String?) {
+        var o = load()
+        if let q = quick { var k = q; k["hub"] = nil; o["q"] = k }
+        if var h = hub { h["cfg"] = nil; h["flash"] = nil; h["flashKind"] = nil; h["pick"] = nil; h["chosen"] = nil; o["hub"] = h }
+        if let b = baby { o["baby"] = b }
+        let sig = (try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? ""
+        if sig == lastSig { return }
+        lastSig = sig
+        save(o)
+        reload()
+    }
+    /// the family's latest times (from meta/now or a silent push) folded into the widgets' copy: only ever moves forward
+    static func merged(_ hub: [String: Any], now: [String: Any]) -> [String: Any] {
+        func n(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
+        var h = hub
+        for k in ["feedAt", "diaperAt", "pumpAt"] { let v = max(n(h[k]), n(now[k])); if v > 0 { h[k] = NSNumber(value: v) } }
+        let s = max(n(h["sleepAt"]), n(now["sleepStart"])), w = max(n(h["wakeAt"]), n(now["wakeAt"]))
+        if s > w { h["sleepAt"] = NSNumber(value: s) } else { h["sleepAt"] = nil }
+        if w > 0 { h["wakeAt"] = NSNumber(value: w) }
+        if s > n(hub["sleepAt"]) || w > n(hub["wakeAt"]) { h["napFrom"] = nil; h["napTo"] = nil }   // sleep changed elsewhere: old nap window no longer fits
+        return h
+    }
+    static func mergeNow(_ now: [String: Any]) {
+        var o = load()
+        o["hub"] = merged(o["hub"] as? [String: Any] ?? [:], now: now)
+        save(o); lastSig = ""
+        reload()
+    }
+    static func reload() {
+        #if canImport(WidgetKit)
+        if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
+        #endif
+    }
+}
 #if canImport(ActivityKit)
 import ActivityKit
 
@@ -266,6 +347,30 @@ enum HoneyQuick {
         await refresh(hub)
     }
 
+    /// LIVE-B: tell the family database this phone's lock-screen card address (devices/<this phone>), so the
+    /// other phone's entries can update the card. Kept until the settings (family, phone id) are known.
+    static var pendingDev: [String: Any] = [:]
+    static func patchDevice(_ fields: [String: Any]) async {
+        let c = config()
+        pendingDev.merge(fields) { _, b in b }
+        guard let p = c["project"] as? String, let fam = c["family"] as? String, !fam.isEmpty,
+              let dev = c["dev"] as? String, !dev.isEmpty else { return }
+        let send = pendingDev; pendingDev = [:]
+        var comp = URLComponents(string: "https://firestore.googleapis.com/v1/projects/\(p)/databases/(default)/documents/families/\(fam)/devices/\(dev)")!
+        var q: [URLQueryItem] = []
+        if let k = c["apiKey"] as? String { q.append(URLQueryItem(name: "key", value: k)) }
+        for m in send.keys { q.append(URLQueryItem(name: "updateMask.fieldPaths", value: m)) }
+        comp.queryItems = q
+        var req = URLRequest(url: comp.url!)
+        req.httpMethod = "PATCH"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let t = await idToken(c) { req.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
+        // a cleared value (NSNull) is left out of the body, so the update mask removes it
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["fields": send.filter { !($0.value is NSNull) }.mapValues { value($0) }])
+        let ok = ((try? await URLSession.shared.data(for: req))?.1 as? HTTPURLResponse).map { $0.statusCode < 300 } ?? false
+        if !ok { pendingDev.merge(send) { a, _ in a } }
+    }
+
     static func hubState(_ h: [String: Any]) -> HoneyActivityAttributes.Hub {
         func d(_ k: String) -> Date? { (h[k] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) } }
         return HoneyActivityAttributes.Hub(feedAt: d("feedAt"), diaperAt: d("diaperAt"), pumpAt: d("pumpAt"),
@@ -290,9 +395,38 @@ enum HoneyQuick {
     }
 
     static func refresh(_ h: [String: Any]) async {
+        GFShare.put(quick: nil, hub: h, baby: nil)   // widgets follow the lock-screen card
         for a in Activity<HoneyActivityAttributes>.activities where a.attributes.kind.hasPrefix("hub") {
             let st = HoneyActivityAttributes.ContentState(title: "", startedAt: Date(), side: nil, hub: hubState(h))
             await a.update(ActivityContent(state: st, staleDate: nil))
+        }
+    }
+}
+
+/// LIVE-B: watch this phone's lock-screen cards and hand their push addresses to the family database
+/// (laToken: update this card; lsToken, iOS 17.2+: switch a card on). Runs in the app only.
+@available(iOS 16.2, *)
+enum GFLive {
+    static var started = false
+    static var seen = Set<String>()
+    static func hex(_ d: Data) -> String { d.map { String(format: "%02x", $0) }.joined() }
+    static func watch() {
+        if started { return }
+        started = true
+        for a in Activity<HoneyActivityAttributes>.activities { observe(a) }
+        Task { for await a in Activity<HoneyActivityAttributes>.activityUpdates { observe(a) } }
+        if #available(iOS 17.2, *) {
+            Task { for await t in Activity<HoneyActivityAttributes>.pushToStartTokenUpdates { await HoneyQuick.patchDevice(["lsToken": hex(t)]) } }
+        }
+    }
+    static func observe(_ a: Activity<HoneyActivityAttributes>) {
+        guard a.attributes.kind.hasPrefix("hub"), !seen.contains(a.id) else { return }
+        seen.insert(a.id)
+        Task { for await t in a.pushTokenUpdates { await HoneyQuick.patchDevice(["laToken": hex(t)]) } }
+        Task {
+            for await st in a.activityStateUpdates where st == .ended || st == .dismissed {
+                await HoneyQuick.patchDevice(["laToken": NSNull()]); break
+            }
         }
     }
 }

@@ -3025,7 +3025,7 @@ function quickHub(nap,baby){
   {const st=!nap&&!activeBF()&&napState();if(st){hub.napFrom=st.from;hub.napTo=st.to;hub.napNow=!!(st.now||st.late);hub.napLate=!!(st.late||st.due)}}
   const bf=activeBF();if(bf){hub.bfSide=bf.side||'L';hub.bfL=+bf.l||0;hub.bfR=+bf.r||0;hub.bfSeg=bf.segAt||bf.at;hub.bfAt=bf.at}
   Object.keys(hub).forEach(k=>{if(hub[k]==null)delete hub[k]});
-  const quick={project:FIREBASE_CONFIG.projectId,apiKey:FIREBASE_CONFIG.apiKey,family:FAMILY,me:S.me||'',tpl:t,napId:nap?nap.id:''};
+  const quick={project:FIREBASE_CONFIG.projectId,apiKey:FIREBASE_CONFIG.apiKey,family:FAMILY,me:S.me||'',tpl:t,napId:nap?nap.id:'',dev:DEV_ID};
   if(bf)quick.bf={id:bf.id,side:bf.side||'L',l:+bf.l||0,r:+bf.r||0,segAt:bf.segAt||bf.at,at:bf.at};
   hub.cfg=JSON.stringify(quick);   // each lock-screen button carries this, so it can save on its own
   if(window.__mem&&window.__mem.user&&window.__mem.user.refreshToken)quick.refresh=window.__mem.user.refreshToken;   // kept in the phone's private storage only (not in the card), so lock-screen saves count as this phone
@@ -3056,9 +3056,25 @@ function liveOffBar(){
   return '<div class="liveoff" role="status"><b>Lock-screen timer is blocked</b><span>'+(IS_ANDROID?'Android has notifications switched off for Goldfox, so the lock-screen card can’t show.':'iPhone has Live Activities switched off for Goldfox (easy to tap by accident).')+'</span>'+
     '<div class="lo-btns"><button class="btn" data-a="liveOffHide">Not now</button><button class="btn save" data-a="liveFix">Turn it back on</button></div></div>';
 }
+/* WIDGET-A/B + LIVE-B (iPhone app): the home-screen widgets get the same data as the lock-screen card, and this phone's
+   card labels and amounts go to its devices/<id> doc, so the other phone's entries can update this card. Only sent when changed. */
+let widSig='',laSig='';
+function widgetTick(baby){
+  if(!PUSH_OK||!HN||!FIREBASE_CONFIG||!FAMILY||SBX||document.hidden)return;
+  // at most once every 2 s (render runs often); a late call catches the last change
+  const t=Date.now();if(t-(widgetTick.t||0)<2000){if(!widgetTick.p)widgetTick.p=setTimeout(()=>{widgetTick.p=0;widgetTick(baby)},2000);return}widgetTick.t=t;
+  let q;try{q=quickHub(activeNap(),baby)}catch(e){return}
+  const hub=Object.assign({},q.hub);delete hub.cfg;
+  const sig=JSON.stringify([q.quick,hub,baby]);
+  if(sig!==widSig){widSig=sig;try{HN.widgetSync({quick:q.quick,hub,baby}).catch(()=>{})}catch(e){}}
+  const la={baby,at:Date.now()};['feedLbl','diaperLbl','pumpLbl','oneTap','lastFeed','lastDiaper','lastPump','feedMl','feedLbls','pumpMl','pumpLbls','pumpSide','feedType','feedAt','diaperAt','pumpAt','sleepAt','wakeAt','napFrom','napTo'].forEach(k=>{if(hub[k]!=null)la[k]=hub[k]});
+  const lsig=JSON.stringify(Object.assign({},la,{at:0}))+(SET.live!=='off'&&SET.quick!=='off');
+  if(lsig!==laSig&&pushDB){laSig=lsig;pushSave({laHub:la,laOn:SET.live!=='off'&&SET.quick!=='off'})}
+}
 function liveTick(){
   if(!HN||store.mode==='connecting')return;
   const items=[],baby=(store.baby&&store.baby.name)||'';
+  widgetTick(baby);
   if(SET.live!=='off'){
     const a=activeNap();
     const f=activeBF();
@@ -5265,7 +5281,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='266';
+const VERSION='267';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

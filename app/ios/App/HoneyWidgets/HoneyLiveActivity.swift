@@ -537,3 +537,329 @@ struct HoneyLiveActivity: Widget {
         }
     }
 }
+
+// ---------- WIDGET-A: home-screen and lock-screen widgets (WIDGET-B keeps them fresh) ----------
+// Data: the app's copy in the shared keychain (GFShare), topped up with the family's latest times (meta/now, one
+// small read about once an hour, or right away after a silent push). Text is redrawn every minute ("1h 14m").
+
+struct GFSnap {
+    var feedAt: Date?, diaperAt: Date?, pumpAt: Date?, sleepAt: Date?, wakeAt: Date?
+    var napFrom: Date?, napTo: Date?
+    var feedNote = "Feed", diaperNote = "Diaper", pumpNote = "Pump"
+    var ok = false
+    static func from(_ o: [String: Any]) -> GFSnap {
+        let h = o["hub"] as? [String: Any] ?? [:]
+        func d(_ k: String) -> Date? { (h[k] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) } }
+        var s = GFSnap()
+        s.feedAt = d("feedAt"); s.diaperAt = d("diaperAt"); s.pumpAt = d("pumpAt"); s.sleepAt = d("sleepAt"); s.wakeAt = d("wakeAt")
+        s.napFrom = d("napFrom"); s.napTo = d("napTo")
+        s.feedNote = (h["feedLbl"] as? String) ?? "Feed"
+        s.diaperNote = (h["diaperLbl"] as? String) ?? "Diaper"
+        s.pumpNote = (h["pumpLbl"] as? String) ?? "Pump"
+        s.ok = !h.isEmpty
+        return s
+    }
+    static var sample: GFSnap {
+        let n = Date()
+        var s = GFSnap()
+        s.feedAt = n.addingTimeInterval(-74 * 60); s.diaperAt = n.addingTimeInterval(-32 * 60); s.pumpAt = n.addingTimeInterval(-125 * 60)
+        s.wakeAt = n.addingTimeInterval(-48 * 60); s.feedNote = "Formula 70 ml"; s.diaperNote = "Pee"; s.ok = true
+        return s
+    }
+}
+
+struct GFEntry: TimelineEntry { let date: Date; let s: GFSnap }
+
+struct GFProvider: TimelineProvider {
+    func placeholder(in context: Context) -> GFEntry { GFEntry(date: Date(), s: .sample) }
+    func getSnapshot(in context: Context, completion: @escaping (GFEntry) -> Void) {
+        let s = GFSnap.from(GFShare.load())
+        completion(GFEntry(date: Date(), s: s.ok ? s : .sample))
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<GFEntry>) -> Void) {
+        Task {
+            var o = GFShare.load()
+            if let now = await GFProvider.fetchNow(o["q"] as? [String: Any] ?? [:]) {
+                o["hub"] = GFShare.merged(o["hub"] as? [String: Any] ?? [:], now: now)
+                GFShare.save(o)
+            }
+            let s = GFSnap.from(o), start = Date()
+            let entries = (0..<60).map { GFEntry(date: start.addingTimeInterval(Double($0) * 60), s: s) }
+            completion(Timeline(entries: entries, policy: .atEnd))
+        }
+    }
+    /// the family's latest times (families/<code>/meta/now, kept by the family program): one small read
+    static func fetchNow(_ c: [String: Any]) async -> [String: Any]? {
+        guard let p = c["project"] as? String, let fam = c["family"] as? String, !fam.isEmpty,
+              var comp = URLComponents(string: "https://firestore.googleapis.com/v1/projects/\(p)/databases/(default)/documents/families/\(fam)/meta/now") else { return nil }
+        if let k = c["apiKey"] as? String { comp.queryItems = [URLQueryItem(name: "key", value: k)] }
+        guard let url = comp.url else { return nil }
+        var req = URLRequest(url: url)
+        req.timeoutInterval = 8
+        if let t = await HoneyQuick.idToken(c) { req.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
+        guard let (d, r) = try? await URLSession.shared.data(for: req), (r as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let f = o["fields"] as? [String: Any] else { return nil }
+        var out: [String: Any] = [:]
+        for (k, v) in f {
+            guard let x = v as? [String: Any] else { continue }
+            if let i = x["integerValue"] as? String, let n = Double(i) { out[k] = NSNumber(value: n) }
+            else if let n = x["doubleValue"] as? Double { out[k] = NSNumber(value: n) }
+        }
+        return out
+    }
+}
+
+/// "1h 14m" / "32m" / "–"
+private func gfSince(_ d: Date?, _ now: Date) -> String {
+    guard let d = d else { return "–" }
+    let m = max(0, Int(now.timeIntervalSince(d) / 60)), h = m / 60
+    return h > 0 ? "\(h)h \(String(format: "%02d", m % 60))m" : "\(m)m"
+}
+/// "0:42" for a running sleep
+private func gfClock(_ d: Date, _ now: Date) -> String {
+    let m = max(0, Int(now.timeIntervalSince(d) / 60))
+    return "\(m / 60):\(String(format: "%02d", m % 60))"
+}
+private func gfTime(_ d: Date) -> String { let f = DateFormatter(); f.timeStyle = .short; f.dateStyle = .none; return f.string(from: d) }
+
+private struct GFTheme {
+    let dark: Bool
+    var bg: Color { dark ? Color(red: 0x1F/255, green: 0x28/255, blue: 0x36/255) : Color(red: 1, green: 0xF6/255, blue: 0xE9/255) }
+    var fg: Color { dark ? Color(red: 1, green: 0xF6/255, blue: 0xE9/255) : Color(red: 0x2A/255, green: 0x23/255, blue: 0x40/255) }
+    func tile(_ k: String) -> Color {
+        switch k {
+        case "feed": return dark ? feedSoft : Color(red: 1, green: 0xE0/255, blue: 0xE8/255)
+        case "diaper": return dark ? diaperSoft : Color(red: 1, green: 0xF0/255, blue: 0xD2/255)
+        case "pump": return dark ? pumpSoft : Color(red: 0xD7/255, green: 0xF6/255, blue: 0xFB/255)
+        default: return dark ? napSoft : Color(red: 0xEC/255, green: 0xE6/255, blue: 0xFF/255)
+        }
+    }
+}
+
+private struct GFDot: View {
+    let symbol: String, tint: Color
+    var size: CGFloat = 26
+    var body: some View {
+        ZStack {
+            Circle().fill(tint).frame(width: size, height: size)
+            Image(systemName: symbol).font(.system(size: size * 0.5, weight: .bold)).foregroundColor(ink)
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder func gfBackground(_ c: Color, pad: Bool = true) -> some View {
+        if #available(iOSApplicationExtension 17.0, *) { self.containerBackground(c, for: .widget) }
+        else if pad { self.padding(12).background(c) }
+        else { self.background(c) }
+    }
+}
+
+/// running sleep: purple tile with the golden edge (widgets can't animate, so no moving shine here)
+private struct GFSleepTile: View {
+    let at: Date, now: Date
+    var compact = false
+    var body: some View {
+        HStack(spacing: 8) {
+            GFDot(symbol: "moon.zzz.fill", tint: .white.opacity(0.9), size: compact ? 24 : 30)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("SLEEPING NOW").font(.system(size: compact ? 9 : 10.5, weight: .black, design: .rounded)).foregroundColor(.white.opacity(0.9))
+                Text(gfClock(at, now)).font(.system(size: compact ? 20 : 26, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(LinearGradient(colors: [sleepBlue, sleepDeep], startPoint: .topLeading, endPoint: .bottomTrailing)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(goldGlow, lineWidth: 2.5))
+    }
+}
+
+private struct GFRow: View {
+    let symbol: String, tint: Color, big: String, small: String, fg: Color
+    var body: some View {
+        HStack(spacing: 7) {
+            GFDot(symbol: symbol, tint: tint)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(big).font(.system(size: 17, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(fg).lineLimit(1).minimumScaleFactor(0.7)
+                Text(small).font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(fg.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+/// WIDGET-A1 · small "Since last"
+struct GFSinceView: View {
+    let e: GFEntry
+    @Environment(\.colorScheme) var cs
+    var body: some View {
+        let t = GFTheme(dark: cs == .dark), s = e.s, now = e.date
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(s.sleepAt != nil ? "SLEEPING" : "SINCE LAST").font(.system(size: 10, weight: .black, design: .rounded)).foregroundColor(t.fg.opacity(0.65))
+                Spacer()
+                Image(systemName: "chevron.right").font(.system(size: 10, weight: .black)).foregroundColor(t.fg.opacity(0.5))
+            }
+            if !s.ok {
+                Spacer()
+                Text("Open Goldfox once to start.").font(.system(size: 14, weight: .heavy, design: .rounded)).foregroundColor(t.fg)
+                Spacer()
+            } else if let sl = s.sleepAt {
+                GFSleepTile(at: sl, now: now)
+                GFRow(symbol: "drop.fill", tint: feedRose, big: gfSince(s.feedAt, now), small: "Feed", fg: t.fg)
+            } else {
+                GFRow(symbol: "drop.fill", tint: feedRose, big: gfSince(s.feedAt, now), small: s.feedNote, fg: t.fg)
+                GFRow(symbol: "sun.max.fill", tint: sleepBlue, big: gfSince(s.wakeAt, now), small: "Awake", fg: t.fg)
+                GFRow(symbol: "sparkles", tint: diaperGold, big: gfSince(s.diaperAt, now), small: s.diaperNote, fg: t.fg)
+                Spacer(minLength: 0)
+            }
+        }
+        .gfBackground(t.bg)
+        .widgetURL(URL(string: "honeybee://log"))
+    }
+}
+
+/// one tile on the wide widget: the whole tile is the button (logs straight away, like the lock screen)
+private struct GFLogTile: View {
+    let kind: String, symbol: String, tint: Color, big: String, small: String, t: GFTheme
+    var body: some View {
+        GFTap(kind: kind) {
+            HStack(spacing: 7) {
+                GFDot(symbol: symbol, tint: tint)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(big).font(.system(size: 16, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(t.fg).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(small).font(.system(size: 10.5, weight: .bold, design: .rounded)).foregroundColor(t.fg.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 2)
+                ZStack {
+                    Circle().fill(t.fg.opacity(t.dark ? 0.16 : 0.09)).frame(width: 24, height: 24)
+                    Image(systemName: "plus").font(.system(size: 12, weight: .black)).foregroundColor(t.fg)
+                }
+            }
+            .padding(.horizontal, 7)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(t.tile(kind)))
+        }
+    }
+}
+
+private struct GFTap<Label: View>: View {
+    let kind: String
+    @ViewBuilder let label: () -> Label
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            Button(intent: QuickAddIntent(kind: kind, cfg: "")) { label() }.buttonStyle(.plain)
+        } else {
+            Link(destination: URL(string: "honeybee://add/\(kind)")!) { label() }
+        }
+    }
+}
+
+/// WIDGET-A2 · wide "Tap + to log"
+struct GFLogView: View {
+    let e: GFEntry
+    @Environment(\.colorScheme) var cs
+    var body: some View {
+        let t = GFTheme(dark: cs == .dark), s = e.s, now = e.date
+        VStack(spacing: 5) {
+            HStack {
+                Text("TAP + TO LOG").font(.system(size: 10, weight: .black, design: .rounded)).foregroundColor(t.fg.opacity(0.65))
+                Spacer()
+                Link(destination: URL(string: "honeybee://log")!) {
+                    Text("Open ›").font(.system(size: 10, weight: .black, design: .rounded)).foregroundColor(t.fg.opacity(0.65))
+                }
+            }
+            if s.sleepAt == nil, let f = s.napFrom, let to = s.napTo, to > now {
+                Text(now >= f ? "Sleepy window now · until \(gfTime(to))" : "Sleepy window \(gfTime(f)) – \(gfTime(to))")
+                    .font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundColor(ink).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 18)
+                    .background(LinearGradient(colors: [honey, Color(red: 1, green: 0xD6/255, blue: 0x6B/255), honey], startPoint: .leading, endPoint: .trailing), in: Capsule())
+            }
+            HStack(spacing: 5) {
+                GFLogTile(kind: "feed", symbol: "drop.fill", tint: feedRose, big: gfSince(s.feedAt, now), small: "Feed", t: t)
+                GFLogTile(kind: "diaper", symbol: "sparkles", tint: diaperGold, big: gfSince(s.diaperAt, now), small: "Diaper", t: t)
+            }
+            HStack(spacing: 5) {
+                GFLogTile(kind: "pump", symbol: "bolt.heart.fill", tint: pumpPink, big: gfSince(s.pumpAt, now), small: "Pump", t: t)
+                if let sl = s.sleepAt {
+                    GFTap(kind: "sleep") {
+                        HStack(spacing: 6) {
+                            GFSleepTile(at: sl, now: now, compact: true)
+                        }
+                    }
+                } else {
+                    GFLogTile(kind: "sleep", symbol: "sun.max.fill", tint: sleepBlue, big: gfSince(s.wakeAt, now), small: "Awake · start sleep", t: t)
+                }
+            }
+        }
+        .gfBackground(t.bg)
+    }
+}
+
+/// WIDGET-A3 · under the clock (iPhone draws these in one colour)
+struct GFLockView: View {
+    let e: GFEntry
+    @Environment(\.widgetFamily) var family
+    var body: some View {
+        let s = e.s, now = e.date
+        Group {
+            if family == .accessoryCircular {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    if let sl = s.sleepAt {
+                        VStack(spacing: 0) {
+                            Image(systemName: "moon.zzz.fill").font(.system(size: 11, weight: .bold))
+                            Text(gfClock(sl, now)).font(.system(size: 14, weight: .black, design: .rounded)).monospacedDigit()
+                        }
+                    } else {
+                        let p = s.feedAt.map { min(1, max(0, now.timeIntervalSince($0) / (3 * 3600))) } ?? 0
+                        Circle().trim(from: 0, to: p).stroke(style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90)).padding(3)
+                        VStack(spacing: 0) {
+                            Text(s.feedAt.map { gfClock($0, now) } ?? "–").font(.system(size: 14, weight: .black, design: .rounded)).monospacedDigit()
+                            Text("feed").font(.system(size: 9, weight: .bold, design: .rounded))
+                        }
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 1) {
+                    if let sl = s.sleepAt {
+                        Text("Asleep \(gfClock(sl, now))").font(.system(size: 15, weight: .black, design: .rounded))
+                        Text("Feed \(gfSince(s.feedAt, now)) ago").font(.system(size: 13, weight: .bold, design: .rounded))
+                    } else {
+                        Text("Feed \(gfSince(s.feedAt, now)) ago").font(.system(size: 15, weight: .black, design: .rounded))
+                        Text("Diaper \(gfSince(s.diaperAt, now)) · Awake \(gfSince(s.wakeAt, now))").font(.system(size: 13, weight: .bold, design: .rounded))
+                    }
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .gfBackground(.clear, pad: false)
+        .widgetURL(URL(string: "honeybee://log"))
+    }
+}
+
+struct GFSinceWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "gf.since", provider: GFProvider()) { GFSinceView(e: $0) }
+            .configurationDisplayName("Since last")
+            .description("Feed, sleep and diaper at a glance.")
+            .supportedFamilies([.systemSmall])
+    }
+}
+struct GFLogWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "gf.log", provider: GFProvider()) { GFLogView(e: $0) }
+            .configurationDisplayName("Tap + to log")
+            .description("Log a feed, diaper, pump or sleep without opening the app.")
+            .supportedFamilies([.systemMedium])
+    }
+}
+struct GFLockWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "gf.lock", provider: GFProvider()) { GFLockView(e: $0) }
+            .configurationDisplayName("Goldfox")
+            .description("Time since the last feed, under the clock.")
+            .supportedFamilies([.accessoryCircular, .accessoryRectangular])
+    }
+}
