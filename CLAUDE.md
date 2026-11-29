@@ -26,11 +26,9 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Changes over time compare the baby only with their own past, in kind words; drops are shown calmly, not in alarm colours.
 - Use she/he from the chosen gender (fall back to "your baby"/"their"); never hard-code a name.
 
-## Tests (the safety net) — keep it light
-- Browser checks live in `tests/e2e/*.js` (each prints `PASS …` / `FAIL …`). The runner serves the app itself: `cd tests && npm install && node run.js name1 name2`.
-- For a change, run **only the checks it touches** (1–3 files, about a minute). Never run the whole set locally unless the owner asks; GitHub runs all of it on every push (Actions → Tests). Don't wait for that run; glance at it later and fix only if it's red.
-- A new feature or a real bug fix gets one small check file; small text or style tweaks don't need one. Never test against the real family database (phone-only copy or practice copy, Firebase blocked).
-- Spend effort on moving the app forward, not on repeated checking.
+## Tests (the safety net) — paused by the owner
+- AGENT-1 is paused: GitHub no longer runs the checks on each push, and don't run the browser checks (`tests/e2e`) routinely. The files stay in the repo; run them only if the owner asks (`cd tests && npm install && node run.js name…`, or Actions → Tests → Run workflow).
+- Before every push, do the quick syntax check of index.html's scripts (a few seconds) and look at the changed screen once if it's a visual change. Never test against the real family database.
 
 ## Performance (battery, data, cost) — from the start, on every change
 - Build every feature light from the start, without lowering quality, visuals or feel:
@@ -39,4 +37,4 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
   - Timers and animations do nothing while the app is in the background (`document.hidden`, `html.bg`).
   - Download only what's needed: Firestore reads are the main cost. Use the live 3-day window plus the phone's saved copy (`liveCol`); no new full-collection listeners.
   - Lock-screen and native code update only when something changes.
-- After a change that could affect speed (new screens, animations, data loading), run `node tools/perf-check.js HEAD 20` once. It must say "Performance check passed". Report the before/after numbers in one short line. Skip it for small text tweaks; GitHub runs it on every push anyway.
+- After a change that could affect speed (new screens, animations, data loading), run `node tools/perf-check.js HEAD 20` once. It must say "Performance check passed". Report the before/after numbers in one short line. Skip it for small text tweaks.

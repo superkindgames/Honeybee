@@ -1,12 +1,9 @@
-# The safety net: on every change, runs all the app's checks in a real browser (tests/e2e).
+# The safety net (paused by the owner): runs all the app's checks in a real browser (tests/e2e) when started by hand.
 # A red ✗ on a commit means something that used to work broke; the nightly phone build should wait for a fix.
 name: Tests
 
 on:
-  push:
-    paths-ignore: ['**.md', 'mockups/**', 'site/**']
-  pull_request:
-  workflow_dispatch:
+  workflow_dispatch:   # paused: runs only when started by hand (Actions → Tests → Run workflow)
 
 permissions:
   contents: read
