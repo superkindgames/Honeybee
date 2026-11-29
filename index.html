@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Goldfox</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -78,7 +78,7 @@ html{color-scheme:light}
 body{margin:0}
 [hidden]{display:none!important}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:15}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
 /* faint pattern behind every page (dark mode): strongest at the top, fading towards the bottom */
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bgcomb) center top;-webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.45));mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.45))}
 body{background:var(--bg) var(--glow,none) no-repeat;color:var(--fg);font-family:var(--font);font-size:16px;font-weight:700;-webkit-tap-highlight-color:transparent}
@@ -1138,7 +1138,7 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .ans img{width:30px;height:30px;border-radius:50%;flex:none}.ans small{display:block;font-weight:900;color:var(--muted);font-size:12px}.ans.new{border-color:var(--gold);border-width:2px}
 .own{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--hub-ms) 22%,var(--card));font-weight:900;font-size:13px}.own svg{width:16px;height:16px;flex:none}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{padding:10px 4px;border-radius:12px;border:1.5px solid var(--line);font-weight:900;font-size:13.5px;background:var(--card);color:var(--fg)}.seg3 .on{background:var(--gold);color:#2A2340;border-color:var(--gold)}
-.ibtext{min-height:84px;font-size:15px;font-weight:700;font-family:inherit;resize:none}
+.ibtext{min-height:84px;font-size:16px;font-weight:700;font-family:inherit;resize:none}
 .ibshot{align-self:flex-start;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:none}.ibshot img{display:block;width:72px;height:72px;object-fit:cover}.ibshot.big img{width:100%;height:auto;max-height:70vh;object-fit:contain}.ibshot.big{align-self:stretch}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.kpi b{display:block;font-size:28px;font-family:var(--head,var(--font));line-height:1}.kpi span{font-size:12.5px;color:var(--muted);font-weight:800}
 .ubars{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--line);padding-top:6px}.ubars i{flex:1;min-height:2px;background:var(--gold);border-radius:4px 4px 0 0}
@@ -3244,6 +3244,7 @@ function fitTiles(){app.querySelectorAll('.tiles .tile .tt small').forEach(el=>{
   if(over()&&!el.children.length)el.textContent=el.textContent.replace(/\s?[AP]\.?M\.?\b/gi,'');   // last resort: 7:17 instead of 7:17 AM
   step(11)})}
 try{document.fonts&&document.fonts.ready.then(()=>{if(S.view==='home')fitTiles()})}catch(e){}
+document.addEventListener('gesturestart',e=>{e.preventDefault()},{passive:false});
 function changed(){
   try{achCheck()}catch(e){console.warn(e)}
   try{medSchedule()}catch(e){console.warn(e)}
@@ -5257,7 +5258,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='261';
+const VERSION='262';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
