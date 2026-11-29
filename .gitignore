@@ -7,3 +7,4 @@ tests/e2e/splvid-*/
 tests/e2e/*.webm
 tests/rules/node_modules
 tests/rules/current.rules
+tests/rules/*.log
