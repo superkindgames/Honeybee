@@ -1193,6 +1193,13 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .pg-check button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:16px;text-align:left;color:var(--fg)}
 .pg-check i{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid color-mix(in srgb,var(--diaper) 70%,transparent);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:17px;color:#2A2340}
 .pg-check .on{background:color-mix(in srgb,var(--diaper) 14%,var(--card))}.pg-check .on i{background:var(--diaper);border-color:var(--diaper)}
+/* hospital bag: swipe a row left for Edit / Delete; + Add your own at the end of each group */
+.pg-check .swipe{border-radius:16px}.pg-check .swipe>.pgr{position:relative;z-index:1;touch-action:pan-y;transition:transform .2s ease-out}
+.pg-check .swipe.open>.pgr{transform:translateX(-176px)}
+.pg-check .acts button{width:88px;min-height:0;padding:0;border:0;border-radius:0;justify-content:center;color:#fff;font-size:16px;font-weight:900}
+.pg-check .pgadd{border:2px dashed color-mix(in srgb,var(--diaper) 55%,var(--line));color:var(--fg);justify-content:center;background:transparent}
+.pg-check .amtrow{margin:0}
+.pg-back{align-self:center;font-weight:800;font-size:14px;color:var(--muted);padding:10px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
 .pg-names{display:flex;flex-direction:column;gap:8px}
 .pg-name{display:flex;flex-direction:column;gap:8px;padding:8px 8px 8px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .pg-name.both{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
@@ -1568,7 +1575,7 @@ function startLocal(){
     store.baby=data.meta.baby||(FAMILY?store.baby:null)||null;
     store.profile=data.meta.profile||(FAMILY?store.profile:null)||{};store.babyPhoto=lsGet('bl.bphoto.local')||(data.meta.babyphoto&&data.meta.babyphoto.img)||(FAMILY?store.babyPhoto:null)||null;   // on a family phone keep the remembered baby until the family data arrives
     store.presetsAt=data.meta.presets?data.meta.presets.at:null;if(!store.synced)store.synced=Date.now();
-    store.mfolders=data.meta.mfolders||{};store.preg=data.meta.preg||null;store.p_kicks=data.meta.pkicks||{};store.p_appts=data.meta.pappts||{};store.p_names=data.meta.pnames||{};store.p_bag=data.meta.pbag||{};store.pregIn=store.babyIn=true;
+    store.mfolders=data.meta.mfolders||{};store.preg=data.meta.preg||null;store.p_kicks=data.meta.pkicks||{};store.p_appts=data.meta.pappts||{};store.p_names=data.meta.pnames||{};store.p_bag=data.meta.pbag||{};store.p_bagx=data.meta.pbagx||{};store.pregIn=store.babyIn=true;
     data.growth=data.growth||{};
     store.growth=Object.keys(data.growth).map(id=>Object.assign({id},data.growth[id]));
     changed();
@@ -4628,7 +4635,7 @@ document.addEventListener('touchmove',e=>{if(scr&&scr.on)e.preventDefault()},{pa
 const swW=el=>+(el.dataset.w||SW);
 function closeSwipes(except){document.querySelectorAll('.swipe.open').forEach(x=>{if(x!==except)x.classList.remove('open')});if(!except)S.swipeOpen=null}
 document.addEventListener('pointerdown',e=>{
-  const row=e.target.closest('.swipe > .row,.swipe > .crow,.swipe > .opt');
+  const row=e.target.closest('.swipe > .row,.swipe > .crow,.swipe > .opt,.swipe > .pgr');
   if(!row){if(!e.target.closest('.swipe .acts'))closeSwipes();return}
   const el=row.parentNode;sw={el,row,x:e.clientX,y:e.clientY,base:el.classList.contains('open')?-swW(el):0,drag:false,dx:0};row.style.willChange='transform';
 });
@@ -4848,7 +4855,13 @@ const P_ORDER=['kicks','appts','bump','names','bag'];
 function pregOrder(){let o=null;try{o=JSON.parse(lsGet('bl.pOrder')||'null')}catch(e){}
   o=(Array.isArray(o)?o:[]).filter((c,i,a)=>P_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);P_ORDER.forEach(c=>{if(o.indexOf(c)<0)o.push(c)});return o}
 const bagKey=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);
-function pregBag(P){const d=store.p_bag||{};let n=0,done=0;Object.keys(P.bag).forEach(g=>P.bag[g].forEach(t=>{n++;if(d[bagKey(t)])done++}));return {n,done}}
+/* the bag list: the standard items (minus removed ones, with your own wording) + your own items, per group.
+   meta/pbagx: h_<key> removed · r_<key> renamed · c_<id> {t,g,at} your own item. Ticks stay in meta/pbag. */
+function bagGroups(P){const x=store.p_bagx||{};
+  return Object.keys(P.bag).map(g=>{const it=P.bag[g].map(t=>({k:bagKey(t),t:x['r_'+bagKey(t)]||t})).filter(o=>!x['h_'+o.k]);
+    Object.keys(x).filter(k=>k.indexOf('c_')===0&&x[k]&&x[k].g===g).sort((a,b)=>(x[a].at||0)-(x[b].at||0)).forEach(k=>it.push({k,t:x[k].t,own:true}));
+    return {g,it}})}
+function pregBag(P){const d=store.p_bag||{};let n=0,done=0;bagGroups(P).forEach(G=>G.it.forEach(o=>{n++;if(d[o.k])done++}));return {n,done}}
 // a brand-new family (nothing logged, no baby, nothing planned) gets one question first; only once the server has answered
 function needOb(){return !!(S.me&&!S.join&&store.api&&store.synced&&store.pregIn&&store.babyIn&&!store.preg&&!(store.baby&&(store.baby.born||store.baby.name))&&!store.events.length&&!lsGet('bl.ob'))}
 const PREG_ONLY=['pweek','plog','kicks','appts','bump','bag','names'],PREG_OK=PREG_ONLY.concat(['home','settings','who','sos']);
@@ -4929,9 +4942,16 @@ function bumpView(){
 }
 function bagView(){
   const P=pregData();let h=header()+pHead('Hospital bag',PIC.bag,'diaper');if(!P)return h+pLoad();
-  const d=store.p_bag||{},b=pregBag(P);h+='<p class="pg-count"><b>'+b.done+' of '+b.n+'</b> packed</p>';
-  Object.keys(P.bag).forEach(g=>{h+='<div class="lbl">'+esc(g)+'</div><div class="pg-check">'+P.bag[g].map(t=>{const k=bagKey(t),on=!!d[k];
-    return '<button class="'+(on?'on':'')+'" data-a="bagTick" data-v="'+k+'" role="checkbox" aria-checked="'+on+'"><i aria-hidden="true">'+(on?'✓':'')+'</i>'+esc(t)+'</button>'}).join('')+'</div>'});
+  const d=store.p_bag||{},b=pregBag(P),x=store.p_bagx||{};h+='<p class="pg-count"><b>'+b.done+' of '+b.n+'</b> packed</p>';
+  bagGroups(P).forEach((G,gi)=>{h+='<div class="lbl">'+esc(G.g)+'</div><div class="pg-check">'+G.it.map(o=>{const on=!!d[o.k];
+    if(S.bagEdit===o.k)return '<div class="amtrow"><input class="txt" id="bag-ed" type="text" maxlength="40" value="'+esc(o.t)+'" autocomplete="off"><button class="addamt" data-a="bagSave" data-v="'+o.k+'">Save</button></div>';
+    return '<div class="swipe two'+(S.swipeOpen==='bag:'+o.k?' open':'')+'" data-id="bag:'+o.k+'" data-w="176"><div class="acts"><button class="act-edit" data-a="bagEdit" data-v="'+o.k+'">Edit</button><button class="act-del" data-a="bagDel" data-v="'+o.k+'">Delete</button></div>'+
+      '<button class="pgr'+(on?' on':'')+'" data-a="bagTick" data-v="'+o.k+'" role="checkbox" aria-checked="'+on+'"><i aria-hidden="true">'+(on?'✓':'')+'</i>'+esc(o.t)+'</button></div>'}).join('')+
+    (S.bagAdd===gi?'<div class="amtrow"><input class="txt" id="bag-new" type="text" maxlength="40" placeholder="Add your own" autocomplete="off"><button class="addamt" data-a="bagAddSave" data-v="'+gi+'">Add</button></div>'
+      :'<button class="pgr pgadd" data-a="bagAddOpen" data-v="'+gi+'">+ Add your own</button>')+'</div>'});
+  if(!lsGet('bl.bagTip'))h+='<p class="fine" style="margin:0">Swipe left to edit or delete.</p>';
+  const gone=Object.keys(x).filter(k=>k.indexOf('h_')===0&&x[k]).length;
+  if(gone)h+='<button class="pg-back" data-a="bagBack">Bring back '+pl(gone,'removed item')+'</button>';
   return h+'<p class="fine" style="margin:0">Source: NHS, Pack your bag for labour.</p>';
 }
 function namesView(){
@@ -5038,6 +5058,19 @@ Object.assign(ACT,{
   apDel(v){if(S.apDel!==v){S.apDel=v;render();return}S.apDel=null;safe(store.api.mergeMeta('pappts',{[v]:null}))},
   bumpAdd(){if(store.mode!=='shared'&&!SBX)return toast('Photos need the shared log. Check your internet connection.',null,true);document.getElementById('ph-in').click()},
   bagTick(v){const on=!!(store.p_bag||{})[v];safe(store.api.mergeMeta('pbag',{[v]:!on}))},
+  bagEdit(v){closeSwipes();S.bagEdit=v;S.bagAdd=null;lsSet('bl.bagTip','1');render();setTimeout(()=>{const el=document.getElementById('bag-ed');if(el){el.focus();el.select()}},50)},
+  bagSave(v){const el=document.getElementById('bag-ed'),t=(el&&el.value||'').trim().slice(0,40);S.bagEdit=null;
+    if(t){const x=store.p_bagx||{};safe(store.api.mergeMeta('pbagx',v.indexOf('c_')===0?{[v]:Object.assign({},x[v],{t})}:{['r_'+v]:t}))}render()},
+  bagDel(v){closeSwipes();lsSet('bl.bagTip','1');const x=store.p_bagx||{},own=v.indexOf('c_')===0,old=x[v];
+    const P=pregData(),it=P&&bagGroups(P).flatMap(G=>G.it).find(o=>o.k===v);
+    safe(store.api.mergeMeta('pbagx',own?{[v]:null}:{['h_'+v]:true}));
+    toast((it?it.t:'Item')+' removed',()=>store.api.mergeMeta('pbagx',own?{[v]:old}:{['h_'+v]:null}))},
+  bagAddOpen(v){closeSwipes();S.bagAdd=+v;S.bagEdit=null;render();setTimeout(()=>{const el=document.getElementById('bag-new');if(el)el.focus()},50)},
+  bagAddSave(v){const P=pregData(),el=document.getElementById('bag-new'),t=(el&&el.value||'').trim().slice(0,40);if(!P)return;
+    const G=bagGroups(P)[+v];if(!t||!G){S.bagAdd=null;render();return}
+    if(G.it.some(o=>o.t.toLowerCase()===t.toLowerCase()))return toast(t+' is already on the list.',null,true);
+    safe(store.api.mergeMeta('pbagx',{['c_'+store.api.newId()]:{t,g:G.g,by:S.me,at:Date.now()}}));el.value='';el.focus()},
+  bagBack(){const x=store.p_bagx||{},o={};Object.keys(x).forEach(k=>{if(k.indexOf('h_')===0&&x[k])o[k]=null});safe(store.api.mergeMeta('pbagx',o))},
   nmAdd(){const el=document.getElementById('nm-in'),n=(el&&el.value||'').trim().slice(0,30);if(!n)return;
     if(pregNames().some(x=>x.n.toLowerCase()===n.toLowerCase()))return toast(n+' is already on the list.',null,true);
     const id=store.api.newId();safe(store.api.mergeMeta('pnames',{[id]:{n,by:S.me,at:Date.now(),love:{}}}));el.value=''},
@@ -5081,6 +5114,8 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='pf-vax')ACT.vaxAdd();
   if(e.target.id==='join-name')ACT.joinName();
   if(e.target.id==='nm-in')ACT.nmAdd();
+  if(e.target.id==='bag-new')ACT.bagAddSave(String(S.bagAdd));
+  if(e.target.id==='bag-ed'){e.target.blur();ACT.bagSave(S.bagEdit)}
   if(e.target.id==='fs-name'){e.target.blur();S.fsheet&&S.fsheet.step==='rename'?ACT.fsRename():ACT.fsMake()}
   if(e.target.id==='ren-in')ACT.renYes();
   if(e.target.id==='amt-in'&&S.newAmt){e.target.blur();ACT.addAmt()}
@@ -5274,14 +5309,14 @@ async function startFirebase(){
   meta('babyphoto',d=>{store.babyPhoto=(d&&d.img)||null;if(FAMILY)lsSet('bl.bphoto.'+FAMILY,store.babyPhoto||'')});
   // baby + pregnancy: also note when the server (not just this phone's copy) has answered, so a new family's first question never flashes up by mistake
   const metaS=(n,fn)=>F.onSnapshot(F.doc(fs,base+'/meta/'+n),{includeMetadataChanges:true},s=>{fn(s.exists()?s.data():null,!s.metadata.fromCache);changed()},e=>console.error(e));
-  let pregL=false;store.pregListen=()=>{if(pregL)return;pregL=true;[['pkicks','p_kicks'],['pappts','p_appts'],['pnames','p_names'],['pbag','p_bag']].forEach(([n,k])=>meta(n,d=>{store[k]=d||{}}))};
+  let pregL=false;store.pregListen=()=>{if(pregL)return;pregL=true;[['pkicks','p_kicks'],['pappts','p_appts'],['pnames','p_names'],['pbag','p_bag'],['pbagx','p_bagx']].forEach(([n,k])=>meta(n,d=>{store[k]=d||{}}))};
   metaS('preg',(d,srv)=>{store.preg=d;if(srv)store.pregIn=true;if(d)store.pregListen()});
   metaS('baby',(d,srv)=>{store.baby=d;if(srv)store.babyIn=true;try{const j=JSON.stringify(d);if(j.length<4000)lsSet('bl.baby.'+FAMILY,j)}catch(e){}});
   F.onSnapshot(F.collection(fs,base+'/growth'),s=>{store.growth=s.docs.map(d=>Object.assign({id:d.id},d.data()));changed()},e=>console.error(e));
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='267';
+const VERSION='268';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
