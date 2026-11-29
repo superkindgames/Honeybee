@@ -3194,6 +3194,7 @@ function render(){
   freshN=0;if(S.view==='log')freshScan();
   {const bars=S.join?'':nurseBar()+sleepBar()+liveOffBar(),v=S.join?joinView():(VIEWS[S.view]||VIEWS.home)(),sb=SBX?v.indexOf('<div class="sbx-ban"'):-1,i=sb>=0?v.indexOf('</div>',sb)-3:v.indexOf('</header>');   // practice banner stays right under the header   // bars sit under the header so they never cover it
   patchHTML(app,i>=0?v.slice(0,i+9)+bars+v.slice(i+9):bars+v);}
+  if(S.view==='home')fitTiles();
   if(S.view==='log'){clearTimeout(render.lt);render.lt=setTimeout(loveCheck,450)}
   if(!nudgeDone&&S.view==='home')INTRO_DONE.then(()=>setTimeout(nudgeCheck,700));
   if(!render.ach){render.ach=1;INTRO_DONE.then(()=>setTimeout(achPop,2600))}
@@ -3211,6 +3212,15 @@ function render(){
   if(pendingRem&&store.api&&store.mode!=='connecting'){const n=pendingRem;pendingRem=null;remLog(n)}
   liveTick();if(pendingNA&&store.api&&store.mode!=='connecting'){const a=pendingNA;pendingNA=null;nativeAction(a)}
 }
+/* a Home tile's second line always fits: if it would be cut off (small phone, large text, 12-hour clock), its text steps down a little */
+function fitTiles(){app.querySelectorAll('.tiles .tile .tt small').forEach(el=>{if(el.style.fontSize)el.style.fontSize='';
+  const over=()=>el.scrollWidth>el.clientWidth+1;if(!over())return;
+  let fs=parseFloat(getComputedStyle(el).fontSize)||15;const step=min=>{while(over()&&fs>min){fs-=0.5;el.style.fontSize=fs+'px'}};
+  step(13);                                                  // a little smaller first
+  if(over()&&!el.children.length){const parts=el.textContent.split(' · ');while(over()&&parts.length>1){parts.pop();el.textContent=parts.join(' · ')}}   // then drop the last detail
+  if(over()&&!el.children.length)el.textContent=el.textContent.replace(/^[^A-Za-z0-9]+\s/,'');   // and the leading emoji
+  step(11)})}
+try{document.fonts&&document.fonts.ready.then(()=>{if(S.view==='home')fitTiles()})}catch(e){}
 function changed(){
   try{achCheck()}catch(e){console.warn(e)}
   try{medSchedule()}catch(e){console.warn(e)}
@@ -5145,7 +5155,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='257';
+const VERSION='258';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
