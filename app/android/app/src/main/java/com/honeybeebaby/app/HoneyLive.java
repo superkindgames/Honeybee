@@ -350,6 +350,18 @@ public class HoneyLive {
         finally { if (con != null) con.disconnect(); }
     }
 
+    /** One quick add per kind at a time: a second tap on the same kind within 20 s (sleep: 6 s) is not logged again.
+     *  run() is synchronized, so taps that arrive together are checked one after the other. */
+    static boolean isRepeat(Context ctx, String key, long ms, JSONObject c) {
+        try {
+            JSONObject last = c.optJSONObject("lastQ"); if (last == null) last = new JSONObject();
+            long prev = last.optLong(key, 0), gap = ms - prev;
+            if (gap >= 0 && gap < (key.equals("sleep") ? 6000 : 20000)) return true;
+            last.put(key, ms); c.put("lastQ", last); save(ctx, c);
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     static JSONObject copy(JSONObject o) { try { return new JSONObject(o.toString()); } catch (Exception e) { return new JSONObject(); } }
 
     /** a tap on the card: show the result straight away, then save in the background (put it back and say why if that fails) */
@@ -407,6 +419,13 @@ public class HoneyLive {
 
             String key = part[0];
             if (!key.equals("sleep") && !key.equals("feed") && !key.equals("diaper") && !key.equals("pump")) key = "diaper";
+            // a second tap on the same kind within a few seconds (slow lock screen, double tap) never logs it twice
+            if (isRepeat(ctx, key, ms, c)) {
+                hub.remove("chosen"); hub.remove("pick");
+                hub.put("flash", "✓ Already logged · tap to edit"); hub.put("flashKind", key);
+                c.put("hub", hub); save(ctx, c); show(ctx, hub);
+                return;
+            }
             JSONObject before = copy(hub);
             String napId = c.optString("napId", "");
             boolean napOpen = !napId.isEmpty();

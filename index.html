@@ -3014,6 +3014,10 @@ async function quickAdd(k){
   if(k.indexOf('pick:')===0){const v={feed:'feeding',diaper:'diaper',pump:'pump'}[k.slice(5)];if(v)go(v);return}
   if(k.indexOf('ftype:')===0){go('feeding');return}   // Formula/Breastmilk tab tapped on an older iPhone: open Feed
   const now=Date.now(),api=store.api,t=quickTpl();
+  // a second lock-screen tap on the same kind within a few seconds is never logged twice
+  {const cat=k==='feed'?'feeding':k==='sleep'?'nap':k,gap=k==='sleep'?6000:20000;quickAdd.last=quickAdd.last||{};
+   if(now-(quickAdd.last[cat]||0)<gap||store.events.some(e=>e.cat===cat&&e.quick&&Math.abs(now-(k==='sleep'&&e.end?e.end:e.at))<gap)){toast('Already logged a moment ago');go('log');return}
+   quickAdd.last[cat]=now}
   if(k==='sleep'){const n=activeNap();if(n){await safe(api.update(n.id,{end:now}));toast('Woke up · slept '+dur((now-n.at)/60000))}
     else{const id=api.newId();await safe(api.set(id,{cat:'nap',at:now,by:S.me,end:null,quick:true}));toast('Sleep started',()=>api.remove(id))}return}
   const cat=k==='feed'?'feeding':k,id=api.newId();
@@ -5156,7 +5160,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='259';
+const VERSION='260';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

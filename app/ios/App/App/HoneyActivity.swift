@@ -117,6 +117,20 @@ enum HoneyQuick {
         return code < 300
     }
 
+    /// One quick add per kind at a time: remembers when each kind was last tapped (checked and saved under a lock,
+    /// so taps that arrive together can't both get through). Feeds, diapers and pumping: 20 s; sleep start/stop: 6 s.
+    static let tapLock = NSLock()
+    static func isRepeat(_ key: String, ms: Int64, into c: inout [String: Any]) -> Bool {
+        tapLock.lock(); defer { tapLock.unlock() }
+        var saved = config()
+        var last = saved["lastQ"] as? [String: Any] ?? [:]
+        let prev = (last[key] as? NSNumber)?.int64Value ?? 0
+        if ms - prev >= 0 && ms - prev < (key == "sleep" ? 6000 : 20000) { return true }
+        last[key] = NSNumber(value: ms); saved["lastQ"] = last; save(saved)
+        c["lastQ"] = last
+        return false
+    }
+
     static func clock(_ d: Date) -> String {
         let f = DateFormatter(); f.timeStyle = .short; f.dateStyle = .none
         return f.string(from: d)
@@ -183,6 +197,13 @@ enum HoneyQuick {
         }
         var key = part.first ?? kind
         if !["sleep", "feed", "diaper", "pump"].contains(key) { key = "diaper" }
+        // a second tap on the same kind within a few seconds (slow lock screen, double tap) never logs it twice
+        if isRepeat(key, ms: ms, into: &c) {
+            hub["chosen"] = nil; hub["pick"] = nil
+            hub["flash"] = "✓ Already logged · tap to edit"; hub["flashKind"] = key
+            c["hub"] = hub; save(c); await refresh(hub)
+            return
+        }
         let before = hub
         let napOpen = !((c["napId"] as? String) ?? "").isEmpty
         // 1) show it on the lock screen straight away (feels instant), then save in the background
