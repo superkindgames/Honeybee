@@ -4355,16 +4355,17 @@ const ACT={
   async save(){
     harvest();const d=S.edit.draft,id=S.edit.id;
     if(d.cat==='nap'&&d.end&&d.end<d.at)return toast('Woke-up time is before fell-asleep time.',null,true);
-    if(d.cat==='nap'&&d.end&&d.end>Date.now()+60000)return toast('Woke-up time is in the future.',null,true);
+    let reopen=false;
+    if(d.cat==='nap'&&d.end&&d.end>Date.now()&&(S.edit.orig.end||S.edit.setEnd)){const a=activeNap();if(a&&a.id!==id)return toast('Another sleep is already running. Finish that one first.',null,true);reopen=true}
     const p={at:d.at};
     if(d.cat==='feeding'&&d.type==='breastfeed'){p.l=d.l||0;p.r=d.r||0;if(S.edit.orig.end)p.end=d.at+p.l+p.r;if(!(p.l+p.r)&&S.edit.orig.end)return toast('Add the minutes for at least one side.',null,true)}
     else if(d.cat==='feeding'){p.type=d.type;p.ml=d.ml}
     if(d.cat==='pump'){p.side=d.side;p.ml=d.ml}
     if(d.cat==='diaper'){p.kind=d.kind;p.size=DSIZE[d.size]?d.size:null}
-    if(d.cat==='nap'&&(S.edit.orig.end||S.edit.setEnd))p.end=d.end||Date.now();
+    if(d.cat==='nap'&&(S.edit.orig.end||S.edit.setEnd))p.end=reopen?null:(d.end||Date.now());
     if(d.cat==='custom'){const l=(d.label||'').trim();if(!l)return toast('Type what it was.',null,true);p.label=l;if(S.edit.orig.temp!=null)p.temp=d.temp}
     S.edit=null;renderSheet();
-    if(await safe(store.api.update(id,p)))toast('Saved');
+    if(await safe(store.api.update(id,p)))toast(reopen?'Still sleeping: the sleep is running again':'Saved');
   },
   async del(){
     if(!S.edit.confirm){S.edit.confirm=true;renderSheet();return}
@@ -5082,7 +5083,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='255';
+const VERSION='256';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
