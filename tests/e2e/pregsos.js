@@ -11,7 +11,7 @@ for(const dark of [true,false]){const tag=dark?'[dark] ':'[light] ';
  await p.click('[data-a="wkSrc"]');await p.waitForTimeout(200);ok(/Sizes are rounded/.test(await p.textContent('.wk-srclist')),tag+'size note now sits inside Sources');
  await p.$eval('.wk-strip',e=>e.scrollIntoView({block:'end'}));await p.waitForTimeout(150);if(dark)await p.screenshot({path:__dirname+'/../sosm/pg-week-clean.png'});
  await p.click('#bar [data-v="home"]');await p.waitForTimeout(300);await p.click('.tile[data-k="kicks"]');await p.waitForTimeout(300);
- ok(!(await p.$('.wk-sec.doc'))&&/No counting needed/.test(await p.textContent('#app')),tag+'kicks: one friendly line instead of a red box');
+ ok(!(await p.$('.wk-sec.doc'))&&/Get to know your baby’s pattern/.test(await p.textContent('#app')),tag+'kicks: one short line instead of a red box');
  await p.click('header .sos');await p.waitForTimeout(500);const sos=await p.textContent('#app');
  ok(/Call your doctor or maternity unit/.test(sos)&&/bleeding/.test(sos),tag+'✚ screen has the pregnancy “when to call” list');
  ok(!/Doctor summary/.test(sos),tag+'✚ screen: no baby doctor summary while expecting');

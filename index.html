@@ -1486,7 +1486,7 @@ function amtEditGrid(k,isOn,fmt){
   return '<div class="grid amtg'+(c>3?' g'+c:'')+'" data-k="'+k+'" style="grid-template-columns:repeat('+c+',1fr)">'+list.map((m,i)=>S.amtEdit===i
     ?'<div class="amted"><input class="txt" id="amt-edit" type="text" inputmode="'+(inOz()?'decimal':'numeric')+'" maxlength="5" value="'+esc(fmt(m).replace(/[^0-9.,]/g,''))+'" aria-label="New amount"><button class="ok" data-a="amtSave" aria-label="Save">✓</button></div>'
     :'<div class="swipe amts" data-id="amt:'+i+'" data-w="60" data-i="'+i+'"><div class="acts"><button class="act-edit" data-a="amtEdit" data-v="'+i+'">Edit</button></div>'+opt(fmt(m),isOn(m),'sel',m)+'</div>').join('')+'</div>'+
-    (!lsGet('bl.amtTip')?'<p class="fine" style="margin:-6px 2px 0">Tip: swipe an amount left to edit it. Press and hold to move it.</p>':'');
+    (!lsGet('bl.amtTip')?'<p class="fine" style="margin:-6px 2px 0">Swipe left to edit. Hold to move.</p>':'');
 }
 /* under 30 minutes = Nap, 30 minutes or more = Sleep */
 function sleepKind(e){return e.end&&(e.end-e.at)/60000<30?'Nap':'Sleep'}
@@ -2294,7 +2294,7 @@ const VIEWS={
             :'<button class="crow" data-a="sel" data-v="'+esc(l)+'" data-k="'+esc(l)+'"><span class="t">'+esc(l)+'</span><span class="grip" aria-hidden="true">⋮⋮</span></button>')).join('')+
         (S.editList?'':S.adding?'<div class="newrow"><input class="txt" id="new-label" type="text" maxlength="40" placeholder="Type a name, e.g. Vitamin D" autocomplete="off" enterkeyhint="done" value="'+esc(S.newLabel)+'"><button class="cbtn" data-a="cancelNew">Cancel</button></div>'
           :'<button class="crow new" data-a="newCustom" data-v="1">+ New</button>')+'</div>'+
-      (labels.length>1&&!S.editList&&!S.adding&&!lsGet('bl.customTip')?'<p class="fine" style="margin:-6px 0 0">Tip: tap items to choose one or several (tap again to unselect), then Add now. Edit and Delete appear on chosen items. Press and hold to move one. Deleting only removes the button, your log is kept.</p>':'')+
+      (labels.length>1&&!S.editList&&!S.adding&&!lsGet('bl.customTip')?'<p class="fine" style="margin:-6px 0 0">Tap to choose. Hold to move.</p>':'')+
 
       '<button class="addnow" data-a="add" id="add-custom"'+(ready?'':' disabled')+'>'+(addTempLbl(M)||(M.length+(S.adding&&S.newLabel.trim()?1:0)>1?'Add '+(M.length+(S.adding&&S.newLabel.trim()?1:0))+' now':'Add now'))+'</button>'+
       (HN?'<button class="remopen'+(S.remOpen?' on':'')+'" data-a="remOpen" aria-expanded="'+(S.remOpen?'true':'false')+'">'+ICON_TIMER+'<span>Reminders'+(rems().length?' · '+rems().filter(r=>r.on!==false).length+' on':'')+'</span><b aria-hidden="true">'+(S.remOpen?'▴':'▾')+'</b></button>'+
@@ -2515,7 +2515,7 @@ const VIEWS={
       const dp=d.items.filter(e=>e.cat==='diaper').length;
       const sl=d.items.filter(e=>e.cat==='nap'&&e.end).reduce((s,e)=>s+(e.end-e.at)/60000,0);
       const pm=d.items.filter(e=>e.cat==='pump').reduce((s,e)=>s+(+e.ml||0),0);
-      if(!tipShown&&d.items.some(e=>e.cat==='photo')&&!lsGet('bl.loveTip')){tipShown=true;h+='<p class="fine" style="margin:0 2px">Tip: tap the heart on a photo to let your partner know you love it</p>'}
+      if(!tipShown&&d.items.some(e=>e.cat==='photo')&&!lsGet('bl.loveTip')){tipShown=true;h+='<p class="fine" style="margin:0 2px">Tap the heart to send love.</p>'}
       const chip=(c,ic,big,small,zero)=>'<span class="dchip c-'+c+(zero?' zero':'')+'"><i>'+ic+'</i><b>'+big+'</b><small>'+small+'</small></span>';
       const bfn=f.filter(e=>e.type==='breastfeed').length;
       // each row fills with its own colour toward that day's goal: starts at 20%, full colour when the goal is reached
@@ -3633,8 +3633,7 @@ function memView(kind){
     return '<button class="fcard" data-a="folderOpen" data-v="'+esc(x.id)+'"><span class="col">'+c.map(y=>'<img src="'+y.thumb+'" alt="" loading="lazy">').join('')+'</span><span class="nm"><span><b>'+esc(x.name)+'</b><small>'+pl(P.length,'photo')+'</small></span><i aria-hidden="true">›</i></span></button>'}).join('')+'</div>'+(L.length||1?'<div class="lbl">Other photos</div>':'');
   h+=grid(L)+
     (store.mode!=='shared'&&!SBX?'<p class="fine">Photos need the shared log, which isn’t connected right now.</p>':'')+
-    (sel||F.length?'':'<p class="fine">Tip: hold a photo and drag over others to put them in a folder, e.g. “Surgery wound”.</p>')+
-    (f==='medical'&&!sel?'<p class="fine">Tip: a photo of a rash, a skin change or an unusual poop colour can help when you talk to a nurse or doctor. Tag it <b>Medical</b> to find it quickly.</p>':'');
+    (sel?'':'<p class="fine">Hold and drag to select and add to a folder.</p>');
   return h+'</div>';
 }
 function photoSheet(){
@@ -4887,7 +4886,7 @@ function kicksView(){
   const P=pregData(),K=pregKicks(),t0=dayStartMs(Date.now()),today=K.filter(k=>k.at>=t0).sort((a,b)=>a.at-b.at);
   let h=header()+pHead('Kicks',PIC.feet,'nap')+'<button class="addnow c-nap" data-a="pKick">Felt a kick</button>';
   h+='<div class="lbl">Today</div>'+(today.length?'<div class="pg-times">'+today.map(k=>'<span>'+clock(k.at)+'</span>').join('')+'</div>':'<p class="fine" style="margin:0">Nothing noted yet today.</p>');
-  return h+'<p class="fine" style="margin:0">No counting needed: just get to know your baby’s own pattern. Something feels different? The ✚ button at the top has who to call.</p>';
+  return h+'<p class="fine" style="margin:0">Get to know your baby’s pattern. Worried? Tap ✚.</p>';
 }
 function apptsView(){
   const P=pregData(),now=Date.now(),A=pregAppts(),up=A.filter(a=>a.at>=now-36e5),past=A.filter(a=>a.at<now-36e5).reverse(),t=S.apT||'Check-up';
@@ -5266,7 +5265,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='264';
+const VERSION='265';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
