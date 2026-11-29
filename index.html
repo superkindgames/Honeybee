@@ -3219,6 +3219,7 @@ function fitTiles(){app.querySelectorAll('.tiles .tile .tt small').forEach(el=>{
   step(13);                                                  // a little smaller first
   if(over()&&!el.children.length){const parts=el.textContent.split(' · ');while(over()&&parts.length>1){parts.pop();el.textContent=parts.join(' · ')}}   // then drop the last detail
   if(over()&&!el.children.length)el.textContent=el.textContent.replace(/^[^A-Za-z0-9]+\s/,'');   // and the leading emoji
+  if(over()&&!el.children.length)el.textContent=el.textContent.replace(/\s?[AP]\.?M\.?\b/gi,'');   // last resort: 7:17 instead of 7:17 AM
   step(11)})}
 try{document.fonts&&document.fonts.ready.then(()=>{if(S.view==='home')fitTiles()})}catch(e){}
 function changed(){
@@ -5155,7 +5156,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='258';
+const VERSION='259';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
