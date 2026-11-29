@@ -3096,7 +3096,7 @@ const PUSH_OK=(()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&
 let PN=null;try{if(PUSH_OK)PN=Capacitor.registerPlugin('PushNotifications')}catch(e){}
 let pushDB=null,pushL=false;
 async function pushSave(extra){if(!pushDB)return;const {F,fs,base}=pushDB;
-  try{await F.setDoc(F.doc(fs,base+'/devices/'+DEV_ID),Object.assign({platform:'ios',name:S.me||'',tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'',notify:lsGet('bl.push')==='on',at:Date.now()},extra||{}),{merge:true})}catch(e){console.warn('push save',e)}}
+  try{await F.setDoc(F.doc(fs,base+'/devices/'+DEV_ID),Object.assign({platform:'ios',name:S.me||'',tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'',notify:lsGet('bl.push')==='on',at:Date.now()},window.__mem&&window.__mem.uid?{uid:window.__mem.uid}:{},extra||{}),{merge:true})}catch(e){console.warn('push save',e)}}
 async function pushStart(ask){
   if(!PN||!pushDB)return 'na';
   let p=await PN.checkPermissions().catch(()=>({receive:'denied'}));
@@ -5265,7 +5265,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='265';
+const VERSION='266';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

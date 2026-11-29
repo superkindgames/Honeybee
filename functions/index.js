@@ -4,6 +4,7 @@
    - The phone that logged it is skipped (the entry carries its device id in `dev`; older entries fall back to the name).
    - 00:00–08:00 on each phone's own clock: the notification still shows, but silently.
    - Only fresh entries notify (not back-filled days or old copies), and edits/deletes never do.
+   Also: feedbackPing — a new report in feedback/ pings the owner's phones (see fbPayload below).
    Secrets (set once by the deploy workflow): APNS_KEY (the .p8 key text), APNS_KEY_ID, APPLE_TEAM_ID. */
 const http2 = require('http2');
 const crypto = require('crypto');
@@ -52,6 +53,19 @@ function recipients(devs, e) {
 }
 const shouldNotify = (e, now) => !!e && e.cat && Math.abs(now - (e.at || 0)) <= FRESH_MS;
 
+/* FBPING-A: the owner's phones get a ping when someone sends feedback ("💡 New idea" / first words of the text). */
+const FB_KIND = { idea: ['💡', 'New idea'], bug: ['🐞', 'New bug report'], love: ['💛', 'New love note'] };
+function fbPayload(f, quiet) {
+  const [em, what] = FB_KIND[f && f.kind] || ['📝', 'New feedback'];
+  let body = String((f && f.text) || '').replace(/\s+/g, ' ').trim();
+  if (body.length > 120) body = body.slice(0, 117).trimEnd() + '…';
+  const aps = { alert: { title: em + ' ' + what, body: body || (f && f.shot ? 'With a screenshot' : 'Open the Inbox to read it') }, 'thread-id': 'goldfox-feedback' };
+  if (quiet) aps['interruption-level'] = 'passive'; else aps.sound = SOUND;
+  return { aps };
+}
+/* owner phones: notifications on, an Apple push address, and signed in as one of the owners */
+const ownerDevices = (devs, uids) => devs.filter(d => d.token && d.notify !== false && d.platform === 'ios' && d.uid && uids.includes(d.uid));
+
 /* ---------- Apple push (token auth, HTTP/2) ---------- */
 let jwtCache = null;
 function apnsJwt(keyPem, keyId, teamId, now) {
@@ -77,7 +91,7 @@ function apnsSend(host, jwt, token, body, opts) {
   });
 }
 
-module.exports = { describe, isQuiet, hourIn, payload, recipients, shouldNotify, apnsJwt, apnsSend };
+module.exports = { describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, apnsJwt, apnsSend };
 
 /* ---------- the Firebase trigger (only loaded when deployed) ---------- */
 if (!process.env.GOLDFOX_TEST) {
@@ -97,6 +111,25 @@ if (!process.env.GOLDFOX_TEST) {
       const res = await apnsSend('api.push.apple.com', jwt, d.token, payload(e, isQuiet(d.tz, now)));
       if (res.status === 410 || /BadDeviceToken|Unregistered/.test(res.data || '')) await snap.docs.find(x => x.id === d.id).ref.update({ token: admin.firestore.FieldValue.delete() });
       else if (res.status !== 200) console.warn('apns', d.id, res.status, res.data || res.err);
+    }));
+  });
+
+  /* FBPING-A: new feedback → the owner's phones (listed by sign-in ID in admin/owners). One small search per report. */
+  exports.feedbackPing = onDocumentCreated({ document: 'feedback/{id}', region: REGION, secrets: [APNS_KEY, APNS_KEY_ID, APPLE_TEAM_ID], memory: '256MiB', maxInstances: 2 }, async ev => {
+    const f = ev.data && ev.data.data(), now = Date.now();
+    if (!f) return;
+    const db = admin.firestore();
+    const own = await db.doc('admin/owners').get();
+    const uids = ((own.exists && own.data().uids) || []).filter(u => typeof u === 'string' && u).slice(0, 30);
+    if (!uids.length) return;
+    const snap = await db.collectionGroup('devices').where('uid', 'in', uids).get();
+    const devs = ownerDevices(snap.docs.map(d => Object.assign({ id: d.id, ref: d.ref }, d.data())), uids);
+    if (!devs.length) return;
+    const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
+    await Promise.all(devs.map(async d => {
+      const res = await apnsSend('api.push.apple.com', jwt, d.token, fbPayload(f, isQuiet(d.tz, now)));
+      if (res.status === 410 || /BadDeviceToken|Unregistered/.test(res.data || '')) await d.ref.update({ token: admin.firestore.FieldValue.delete() });
+      else if (res.status !== 200) console.warn('apns feedback', d.id, res.status, res.data || res.err);
     }));
   });
 }

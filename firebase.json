@@ -4,7 +4,14 @@
       "source": "functions",
       "codebase": "default",
       "runtime": "nodejs22",
-      "ignore": ["node_modules", "test.js", ".git"]
+      "ignore": [
+        "node_modules",
+        "test.js",
+        ".git"
+      ]
     }
-  ]
+  ],
+  "firestore": {
+    "indexes": "firestore.indexes.json"
+  }
 }

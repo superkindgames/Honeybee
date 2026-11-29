@@ -27,6 +27,14 @@ ok(F.recipients(devs, { by: 'Mama Fox' }).map(d => d.id).join() === 'papa', 'old
 const now = at(14);
 ok(F.shouldNotify({ cat: 'feeding', at: now - 60e3 }, now) && !F.shouldNotify({ cat: 'custom', at: now - 3 * 864e5 }, now), 'fresh entries notify; filling in a day 3 days ago does not');
 
+// FBPING-A: feedback pings for the owner's phones only
+const fp = F.fbPayload({ kind: 'bug', text: 'The   sleep timer\nstopped' }, false);
+ok(fp.aps.alert.title === '🐞 New bug report' && fp.aps.alert.body === 'The sleep timer stopped' && fp.aps.sound, 'bug report: "🐞 New bug report / The sleep timer stopped"');
+ok(F.fbPayload({ kind: 'idea', text: 'x'.repeat(300) }, true).aps.alert.body.length === 118 && !F.fbPayload({ kind: 'idea', text: 'a' }, true).aps.sound, 'long text is shortened; quiet hours: no sound');
+ok(F.fbPayload({ kind: 'love', text: '', shot: 'data:' }, false).aps.alert.body === 'With a screenshot', 'screenshot only: "With a screenshot"');
+const od = F.ownerDevices([{ id: 'a', token: 't', platform: 'ios', uid: 'OWN' }, { id: 'b', token: 't', platform: 'ios', uid: 'X' }, { id: 'c', platform: 'ios', uid: 'OWN' }, { id: 'd', token: 't', platform: 'ios', uid: 'OWN', notify: false }, { id: 'e', token: 't', platform: 'ios' }], ['OWN']);
+ok(od.map(d => d.id).join() === 'a', 'only the owner’s phone with notifications on gets it');
+
 // Apple push: signed request to a stand-in server
 (async () => {
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });

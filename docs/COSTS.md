@@ -18,6 +18,14 @@ Everything this project costs (or could cost), in one place. Update this file wh
 - **When users grow:** keep each cap at about **2× that service's real monthly cost**, and the budget alert at about **expected monthly bill + 50 %** (e.g. ≈ $50 at 1,000 users). The Functions cap (SGD 5) is fine until roughly 1,000 users. Check the real bill monthly.
 - Card: Google charges from overseas; DBS cards need overseas/online payments allowed in the digibank app.
 
+## Nightly backup (BACKUP-A, since 29 Nov 2026)
+- Google's own Firestore backup: once a day, each copy kept **7 days**. Set up by the notifications install (`.github/workflows/notifications-deploy.yml`).
+- **No app traffic and no database reads.** Only backup storage: about 3 US cents per GB per month, × 7 copies. At one family (well under 1 GB) that's **a few cents a month**; at 1,000 users roughly **$1–3/month**, growing with photos.
+- Restoring a backup is a one-off charge (about 20 US cents per GB) and is done only if something goes wrong.
+
+## Feedback pings (FBPING-A)
+- One small Cloud Functions run plus 2 database reads per feedback report. Effectively **$0**.
+
 ## Free allowances that matter (Firestore / Functions)
 - 50,000 database reads/day, 20,000 writes/day, 1 GB stored — free.
 - 2 million Cloud Functions calls/month — free.

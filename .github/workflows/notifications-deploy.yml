@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['functions/**', 'firebase.json', '.github/workflows/notifications-deploy.yml']
+    paths: ['functions/**', 'firebase.json', 'firestore.indexes.json', '.github/workflows/notifications-deploy.yml']
 
 jobs:
   deploy:
@@ -50,3 +50,14 @@ jobs:
           printf '%s' "$APNS_KEY_ID"   | $FB functions:secrets:set APNS_KEY_ID   --project $PROJECT --data-file=- --force
           printf '%s' "$APPLE_TEAM_ID" | $FB functions:secrets:set APPLE_TEAM_ID --project $PROJECT --data-file=- --force
           $FB deploy --only functions --project $PROJECT --non-interactive --force
+          # the search the feedback ping uses (owner phones by sign-in ID); never deletes other indexes (no --force)
+          $FB deploy --only firestore:indexes --project $PROJECT --non-interactive
+      - name: Nightly backup (BACKUP-A)
+        if: steps.chk.outputs.skip != '1'
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          FB="npx -y firebase-tools@13"
+          # Google's own daily database backup, kept 7 days. No app traffic and no database reads; only backup storage (cents).
+          N=$($FB firestore:backups:schedules:list --project $PROJECT --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log(((j.result||[]).length)||0)}catch(e){console.log("x")}})')
+          echo "Backup schedules already set: $N"
+          if [ "$N" = "0" ]; then $FB firestore:backups:schedules:create --recurrence DAILY --retention 7d --project $PROJECT; fi
