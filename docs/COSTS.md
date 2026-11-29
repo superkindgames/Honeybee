@@ -6,14 +6,15 @@ Everything this project costs (or could cost), in one place. Update this file wh
 
 | Service | Plan | What it's for | Cost now |
 |---|---|---|---|
-| **Firebase (Google)** – project `honeybee-33b2d` | **Blaze** (pay-as-you-go; upgrade started 29 Nov 2026 for partner notifications) | Family database (Firestore), sign-in, partner-notification program (Cloud Functions), feedback + usage counts | ≈ $0–few cents/month at one family (well inside the free allowance) |
+| **Firebase (Google)** – project `honeybee-33b2d` | **Blaze** (pay-as-you-go; active since 29 Nov 2026, for partner notifications) | Family database (Firestore), sign-in, partner-notification program (Cloud Functions), feedback + usage counts | ≈ $0–few cents/month at one family (well inside the free allowance) |
 | **Apple Developer Program** | Individual | TestFlight + App Store | $99 USD/year |
 | **GitHub** – `superkindgames/Honeybee` (public) | Free | Code, website (Pages), phone builds (Actions; free minutes for public repos) | $0 |
 | **Google Play** (only if Android is released) | One-time | Play Store listing | $25 USD once (not paid yet) |
 
 ## Blaze: safety settings
 - **Budget alert:** $1 USD with emails at 50 / 90 / 100 % — https://console.cloud.google.com/billing/budgets?project=honeybee-33b2d
-- **There is no hard cap.** A budget only emails; it never stops spending. A "switch billing off at $X" script is possible but not set up (it would also switch off the family database until billing is turned back on).
+- **Service spend caps** (Firebase console → Usage and billing → Details & settings): a cap **pauses that service for the rest of the month** at 100 %. Suggested: Cloud Run Functions (partner notifications) **SGD 5**; Gemini Developer API, Agent Platform API, Cloud Run (App Hosting) **SGD 1** each (not used by Goldfox). If the Functions cap is hit, only partner pings pause; logging and sync keep working.
+- **The database (Firestore) can't be capped** — only the budget alert above covers it. That's where most cost would be if Goldfox grows.
 - Card: Google charges from overseas; DBS cards need overseas/online payments allowed in the digibank app.
 
 ## Free allowances that matter (Firestore / Functions)
