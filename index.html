@@ -1103,9 +1103,13 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .ob-big .em svg{width:34px;height:34px;color:var(--on-c)}
 .sbx-t{display:flex;align-items:center;gap:6px}.sbx-t svg{width:17px;height:17px;flex:none;color:var(--gold-deep,var(--gold))}
 .pg-heart{display:grid;place-items:center}.pg-heart svg{width:26px;height:26px}.pg-heart.on svg{fill:currentColor}
-.selbar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:18px;background:color-mix(in srgb,var(--gold) 26%,var(--card));border:1.5px solid var(--gold);font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.pgrid.msel .padd,.fgrid.dim{opacity:.45;pointer-events:none}
-.selbar span{font-size:13px;color:var(--muted);font-weight:800}
+.selbar.cathead{position:sticky;top:0;z-index:30;min-height:58px;gap:8px;padding:6px 6px 6px 14px;border-radius:18px;background:color-mix(in srgb,var(--gold) 26%,var(--bg));border:1.5px solid var(--gold);font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.pgrid.msel .padd{opacity:.45;pointer-events:none}
+.selbar span{flex:1;min-width:0;line-height:1.2}.selbar b{display:block;font-size:16px}.selbar small{display:block;white-space:nowrap;font-size:12.5px;color:var(--muted);font-weight:800}
+.selbar .selgo{flex:none;min-height:46px;padding:0 16px;border-radius:14px;font-weight:900;font-size:15px;background:var(--sel);color:var(--sel-fg)}.selbar .selgo:disabled{opacity:.5}
+.selbar .nx{flex:none;width:46px;height:46px;border-radius:14px;font-weight:900;font-size:17px;background:var(--card);border:1px solid var(--line);color:var(--fg)}
+
+
 .pgrid img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pgrid{-webkit-user-select:none;user-select:none}
 .pgrid .ck{position:absolute;top:7px;right:7px;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;background:rgba(0,0,0,.28);display:grid;place-items:center;font-weight:900;font-size:16px;color:#2A2340}
 .pgrid .on .ck{background:var(--gold);border-color:var(--gold)}.pgrid .on img{opacity:.72}.pgrid button.on{outline:3px solid var(--gold);outline-offset:-3px}
@@ -3613,18 +3617,19 @@ function amountScreen(k,typeLabel,TYPES,cur,act){
 }
 function memView(kind){
   const f=S.pfilter==='medical'?'medical':'family',fo=S.folder&&mFolder(S.folder);if(S.folder&&!fo)S.folder=null;
-  let h=header()+'<div class="cathead h-mo"><button class="back" data-a="'+(fo?'folderClose':'go')+'" data-v="baby" aria-label="Back">'+BACK+'</button><span class="ic">'+ICON.moment+'</span><h1>'+(fo?esc(fo.name):'Moments')+'</h1></div>';
+  const sel=S.msel;
+  let h=header()+(sel?'<div class="cathead h-mo selbar" role="status"><span><b>'+sel.size+' selected</b><small>Tap or drag for more</small></span><button class="selgo" data-a="mselGo"'+(sel.size?'':' disabled')+'>Add to folder</button><button class="nx" data-a="mselX" aria-label="Stop selecting">✕</button></div>'
+    :'<div class="cathead h-mo"><button class="back" data-a="'+(fo?'folderClose':'go')+'" data-v="baby" aria-label="Back">'+BACK+'</button><span class="ic">'+ICON.moment+'</span><h1>'+(fo?esc(fo.name):'Moments')+'</h1></div>');
   h+='<div class="h-mo" style="display:flex;flex-direction:column;gap:12px">';
-  const sel=S.msel,tile=x=>{const on=sel&&sel.has(x.id);return '<button data-a="pview" data-v="'+esc(x.id)+'" class="'+(on?'on':'')+'" aria-label="'+esc(x.caption||'Photo')+'"><img src="'+x.thumb+'" alt="" loading="lazy" draggable="false">'+(x.pending?'<span class="tag up">Uploading…</span>':'')+(sel?'<span class="ck" aria-hidden="true">'+(on?'✓':'')+'</span>':'')+'</button>'};
+  const tile=x=>{const on=sel&&sel.has(x.id);return '<button data-a="pview" data-v="'+esc(x.id)+'" class="'+(on?'on':'')+'" aria-label="'+esc(x.caption||'Photo')+'"><img src="'+x.thumb+'" alt="" loading="lazy" draggable="false">'+(x.pending?'<span class="tag up">Uploading…</span>':'')+(sel?'<span class="ck" aria-hidden="true">'+(on?'✓':'')+'</span>':'')+'</button>'};
   const add='<button class="padd" data-a="padd">'+ICON.camera+'Add photo</button>',grid=L=>'<div class="pgrid'+(sel?' msel':'')+'" data-msel>'+add+L.map(tile).join('')+'</div>';
-  if(sel)h+='<div class="selbar" role="status"><b>'+sel.size+' selected</b><span>Keep dragging to add more</span></div>';
   if(fo){const L=momList();
     h+='<div class="fhead"><button class="btn" data-a="folderRen">Rename</button><button class="btn'+(S.fDelAsk?' danger':'')+'" data-a="folderDel">'+(S.fDelAsk?'Tap again to remove':'Remove folder')+'</button></div>'+
       '<p class="fine" style="margin:0">'+pl(L.length,'photo')+' · removing the folder keeps the photos</p>'+grid(L);
     return h+'</div>'}
   const F=mFolders(f),L=momList();
   h+='<div class="lbl">Photos</div><div class="seg">'+opt('Family',f==='family','pfilter','family')+opt('Medical',f==='medical','pfilter','medical')+'</div>';
-  if(F.length)h+='<div class="lbl">Folders</div><div class="fgrid'+(sel?' dim':'')+'">'+F.map(x=>{const P=mFolderPhotos(x.id),c=P.slice(0,4);
+  if(F.length)h+='<div class="lbl">Folders</div><div class="fgrid">'+F.map(x=>{const P=mFolderPhotos(x.id),c=P.slice(0,4);
     return '<button class="fcard" data-a="folderOpen" data-v="'+esc(x.id)+'"><span class="col">'+c.map(y=>'<img src="'+y.thumb+'" alt="" loading="lazy">').join('')+'</span><span class="nm"><span><b>'+esc(x.name)+'</b><small>'+pl(P.length,'photo')+'</small></span><i aria-hidden="true">›</i></span></button>'}).join('')+'</div>'+(L.length||1?'<div class="lbl">Other photos</div>':'');
   h+=grid(L)+
     (store.mode!=='shared'&&!SBX?'<p class="fine">Photos need the shared log, which isn’t connected right now.</p>':'')+
@@ -4385,6 +4390,7 @@ const ACT={
       .catch(e=>{console.error(e);delete S.uploading[id];toast('A photo couldn’t upload. Check your connection; it will retry when you’re back online.',null,true)});
   },
   async pview(id,list,dir){
+    if(S.msel&&S.view==='moments'&&!Array.isArray(list)){if(S.msel.has(id))S.msel.delete(id);else S.msel.add(id);render();return}
     // the photos you can swipe through: the gallery as filtered on Moments, or family photos when opened from the Event log
     if(!Array.isArray(list))list=null;if(typeof dir!=='number')dir=0;
     if(!list){const f=S.view==='moments'&&S.pfilter==='medical'?'medical':'family';list=momList().map(x=>x.id);if(list.indexOf(id)<0)list=[id]}
@@ -4735,11 +4741,11 @@ function mFolderPut(fid,ids,extra){const d=store.mfolders||{},out={};
   const t=Object.assign({},d[fid]||{},extra||{});t.ids=Object.assign({},t.ids||{});ids.forEach(i=>{t.ids[i]=true});out[fid]=t;
   store.mfolders=Object.assign({},d,out);return store.api.mergeMeta('mfolders',out)}
 let msg=null;
-function msStart(b,x,y){if(!b||S.msel||!b.dataset.v)return;msg={x,y,b,on:false,t:setTimeout(()=>{if(!msg)return;msg.on=true;S.msel=new Set([b.dataset.v]);toastEl.hidden=true;try{buzz(12)}catch(e){}render()},420)}}
+function msStart(b,x,y){if(!b||!b.dataset.v)return;msg={x,y,b,on:false,t:setTimeout(()=>{if(!msg)return;msg.on=true;S.msel=S.msel||new Set();S.msel.add(b.dataset.v);toastEl.hidden=true;try{buzz(12)}catch(e){}render()},420)}}
 function msMove(x,y){if(!msg)return;if(!msg.on){if(Math.hypot(x-msg.x,y-msg.y)>10){clearTimeout(msg.t);msg=null}return}
   const el=document.elementFromPoint(x,y),b=el&&el.closest('[data-msel] [data-a="pview"]');if(b&&!S.msel.has(b.dataset.v)){S.msel.add(b.dataset.v);try{buzz(6)}catch(e){}render()}
   const H=scroller.clientHeight;if(y>H-90)scroller.scrollBy(0,14);else if(y<140)scroller.scrollBy(0,-14)}
-function msEnd(){if(!msg)return;clearTimeout(msg.t);const on=msg.on;msg=null;if(!on)return;swallowClick=true;setTimeout(()=>{swallowClick=false},200);S.fsheet={step:'pick'};folderSheet()}
+function msEnd(){if(!msg)return;clearTimeout(msg.t);const on=msg.on;msg=null;if(!on)return;swallowClick=true;setTimeout(()=>{swallowClick=false},200);render()}
 document.addEventListener('touchstart',e=>{const b=e.target.closest('[data-msel] [data-a="pview"]');if(b&&e.touches.length===1)msStart(b,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
 document.addEventListener('touchmove',e=>{if(!msg)return;if(msg.on)e.preventDefault();msMove(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
 document.addEventListener('touchend',msEnd);document.addEventListener('touchcancel',msEnd);
@@ -4986,7 +4992,9 @@ Object.assign(ACT,{
   folderRen(){S.msel=null;S.fsheet={step:'rename'};folderSheet()},
   folderDel(){const fo=mFolder(S.folder);if(!fo)return;if(!S.fDelAsk){S.fDelAsk=true;render();return}
     S.fDelAsk=false;const id=S.folder;S.folder=null;const d=Object.assign({},store.mfolders);d[id]=null;store.mfolders=d;safe(store.api.mergeMeta('mfolders',{[id]:null}));render();toast('Folder removed. The photos are back in the gallery.')},
-  fsClose(){fsDone()},
+  fsClose(){S.fsheet=null;folderSheet()},
+  mselGo(){if(!S.msel||!S.msel.size)return;S.fsheet={step:'pick'};folderSheet()},
+  mselX(){S.msel=null;S.fsheet=null;folderSheet();render()},
   fsBack(){const el=document.getElementById('fs-name');S.fsheet={step:'pick'};folderSheet()},
   fsNew(){S.fsheet={step:'name',name:''};folderSheet()},
   fsIdea(v){S.fsheet.name=v;folderSheet()},
@@ -5258,7 +5266,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='263';
+const VERSION='264';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
