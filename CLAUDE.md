@@ -21,6 +21,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Big, easy controls over tiny ones: prefer − / + steppers and full-size buttons to small edit icons.
 - Close buttons: the ✕ always sits on the far right; any other buttons (Log, See, Undo…) go to its left.
 - Mockups and choices: one master page only (no new pages); every choice gets a unique code (e.g. MEALS-A), and list only the open picks in chat.
+  Current master page (since 29 Nov 2026): https://claude.ai/artifact/RbvbyZkLkfyZJjgtn2V2dm (the older "Seven Calm Upgrades" page is retired).
 
 ## Voice in the app — on every screen and every new line of text
 - Encourage, never compare. Talk to the parent about their own baby: no "most babies", "many babies", "typical", "average", rankings or "behind/ahead".
