@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
+const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/gstatic|firebase/,r=>r.abort());
+await p.addInitScript(()=>{localStorage.setItem('bl.me','Papa');localStorage.setItem('bl.set',JSON.stringify({intro:'off',fly:'off',goldie:'off'}));const born=new Date(Date.now()-46*864e5).toISOString().slice(0,10);localStorage.setItem('bl.local',JSON.stringify({events:{},meta:{people:{names:['Papa']},baby:{name:'Violetta',born}}}))});
+await p.goto('http://127.0.0.1:8770/index.html');await p.waitForTimeout(600);await p.click('header [data-a="go"][data-v="settings"],header .setbtn,[aria-label="Settings"]').catch(()=>{});await p.waitForTimeout(300);
+const t=await p.textContent('#scroll');ok(/Partner notifications/.test(t)&&/Works in the Goldfox iPhone app/.test(t),'Settings (web): Partner notifications card explains it works in the iPhone app');
+ok(await p.evaluate(()=>!!localStorage.getItem('bl.devId')),'this phone gets its own id');ok(!errs.length,'no errors '+errs.join('|'));await b.close()})();

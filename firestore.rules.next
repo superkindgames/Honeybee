@@ -33,5 +33,15 @@ service cloud.firestore {
         allow read, write: if isMember();
       }
     }
+    // feedback and anonymous usage counts: phones can only add, never read, change or delete (read in the Firebase console)
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['kind','text','shot','v','plat','at'])
+        && request.resource.data.kind in ['idea','bug','love']
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && (!('shot' in request.resource.data) || (request.resource.data.shot is string && request.resource.data.shot.size() <= 400000));
+    }
+    match /usage/{day} {
+      allow create, update: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.resource.data.size() <= 400;
+    }
   }
 }

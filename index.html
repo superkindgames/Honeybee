@@ -1119,6 +1119,15 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .fopt.new{background:var(--sel);border-color:var(--sel);color:var(--sel-fg);justify-content:center;min-height:62px}
 .fhead{display:flex;gap:8px}.fhead .btn{flex:1;min-height:52px;font-size:15.5px}
 .shthumbs{display:flex;gap:4px;align-items:center}.shthumbs img{width:44px;height:44px;border-radius:10px;object-fit:cover}.shthumbs b{font-weight:900;color:var(--muted);padding-left:4px}
+.fbbig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:18px;font-weight:900;font-size:17px;background:var(--sel);color:var(--sel-fg)}.fbbig svg{width:22px;height:22px}
+.fbwhat{border:1px solid var(--gold);cursor:pointer}
+.fbkinds .opt{display:inline-flex;align-items:center;gap:8px}.fbkinds .opt svg{width:18px;height:18px}
+.fbtext{min-height:120px;font-size:17px;font-weight:700;font-family:inherit;resize:none;line-height:1.4}
+.fbsend{width:100%}
+.fbshot{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 12px;border-radius:16px;border:2px dashed var(--line);font-weight:800;color:var(--muted);background:transparent}.fbshot svg{width:22px;height:22px}
+.fbshot.on{border-style:solid;color:var(--fg)}.fbshot.on img{width:44px;height:44px;border-radius:10px;object-fit:cover}.fbshot.on span{flex:1}
+.fbshot .nx{flex:none;width:40px;height:40px;border-radius:12px;font-weight:900;background:var(--card);border:1px solid var(--line);color:var(--fg)}
+.fbok{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:700;line-height:1.35}.fbok i{font-style:normal;font-weight:900;flex:none;width:18px;text-align:center}.fbok.y i{color:var(--custom)}.fbok.n i{color:var(--danger)}
 /* practice copy banner */
 .sbx-ban{display:flex;align-items:center;gap:8px;padding:9px 9px 9px 14px;border-radius:18px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 28%,var(--card)),color-mix(in srgb,var(--hub-ms) 20%,var(--card)));border:1.5px solid var(--gold);font-weight:900;font-size:14.5px}
 .sbx-ban span{flex:1;line-height:1.25;min-width:0}.sbx-ban small{display:block;font-weight:800;font-size:12.5px;color:var(--muted)}
@@ -1198,7 +1207,7 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 (function(){
 "use strict";
 /* ---------- settings (saved on this phone only) and colour themes ---------- */
-const SET_DEF={live:'on',quick:'on',lspick:'choices',unit:'ml',theme:'original',mode:'auto',text:'m',age:'days',clock:'auto',fly:'lots',goldie:'often',intro:'on',achpop:'on',buzz:'on',awake:'off'};
+const SET_DEF={live:'on',quick:'on',lspick:'choices',unit:'ml',theme:'original',mode:'auto',text:'m',age:'days',clock:'auto',fly:'lots',goldie:'often',intro:'on',achpop:'on',buzz:'on',awake:'off',usage:'on'};
 const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('bl.set')||'{}')||{}}catch(e){}if(o.theme==='honey')o.theme='original';return Object.assign({},SET_DEF,o)})();
 function saveSet(){try{localStorage.setItem('bl.set',JSON.stringify(SET))}catch(e){}}
 // practice copy ('preg' or 'baby'): set only by the Settings button, cleared by Leave; read once here
@@ -2135,6 +2144,8 @@ const VIEWS={
     // 1. family
     h+=SBX?card('Practice copy',sbxCard()):card(window.__mem?'Family & phones':'Family',membersBox()+familyInner(true));
     h+=pregSetCard(card,row,link);
+    h+=card('Help make Goldfox better','<button class="fbbig" data-a="fbOpen">'+PIC.talk+'Send feedback</button>'+
+      row('Share anonymous usage','Counts like “Moments opened 12 times”. Never names, photos or what you log.',onoff('usage'))+'<button class="pg-pill fbwhat" data-a="fbWhat">What’s shared ›</button>');
     // 2. notifications: partner pings + reminders
     h+=grp('Notifications');
     h+=card('Partner notifications',!PUSH_OK?'<small style="color:var(--muted);font-weight:700">A soft ping when your partner logs something. Works in the Goldfox iPhone app.</small>':!FAMILY?'<small style="color:var(--muted);font-weight:700">Needs the shared family log (Family & phones).</small>':
@@ -3863,7 +3874,7 @@ function askRemovePhoto(pid){
   sheetEl.hidden=false;
 }
 function toEditor(){const g=document.querySelector('.gform');if(g)g.scrollIntoView({block:'center'});else scroller.scrollTo(0,0)}
-function go(v){S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
+function go(v){track('v-'+v);S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
   if((v==='moments'||v==='milestones')&&S.view!==v){S.mEdit=null;S.mDel=false;S.stage=null;S.wk=null;S.wkSrc=false;S.wkScroll=1}if(v==='growth'&&S.view!=='growth'){S.gBack=S.view==='who'?'home':S.view;S.gDate=null;S.gPick=null;S.gDel=null}S.view=v;S.sel=null;S.multi=[];S.selTpl=null;S.newAmt='';S.adding=false;S.newLabel='';S.editList=false;scroller.scrollTo(0,0);render()}
 function focusNew(){const el=document.getElementById('new-label');if(!el)return;el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
   setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350)}   // keep it clear of the keyboard
@@ -4584,6 +4595,41 @@ function endSwipe(){
 document.addEventListener('pointerup',endSwipe);document.addEventListener('pointercancel',endSwipe);
 const PIC={you:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4.5" r="2.2"/><path d="M9.6 8.6C8 9.8 7.6 12 8.2 14.4l.6 2.6V21"/><path d="M11 8.8c2 .3 2.9 1.7 2.6 3.2 2.5.5 4 2.3 3.5 4.4-.5 1.9-2.6 2.8-5.1 2.4"/><path d="M12.2 18.8V21"/></svg>',steth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a4 4 0 0 0 8 0V3"/><path d="M9 12v2.5a5.5 5.5 0 0 0 11 0V12"/><circle cx="20" cy="10" r="2"/></svg>',heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.5c0 5.8-7.5 10.4-7.5 10.4z"/></svg>',ruler:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.6"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/></svg>',scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M7.5 20h9M5 7.5h14"/><path d="M5 7.5 2.5 13a2.6 2.6 0 0 0 5 0zM19 7.5 16.5 13a2.6 2.6 0 0 0 5 0z"/></svg>',feet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.8c1.9 0 3 2.1 3 4.9S9.9 12.6 8 12.6 5 10.5 5 7.7s1.1-4.9 3-4.9z"/><path d="M5.6 15h4.8v1.6a2.4 2.4 0 0 1-4.8 0z"/><path d="M16 6.8c1.9 0 3 2.1 3 4.9s-1.1 4.9-3 4.9-3-2.1-3-4.9 1.1-4.9 3-4.9z"/><path d="M13.6 19h4.8v.2a2.4 2.4 0 0 1-4.8 0z"/></svg>',bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="13" rx="3"/><path d="M9 7.5V5.6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.9"/><path d="M12 11.2v5.6M9.2 14h5.6"/></svg>',flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.2L5.2 17.6A2.2 2.2 0 0 0 7.1 21h9.8a2.2 2.2 0 0 0 1.9-3.4L14 9.2V3"/><path d="M7.4 15h9.2"/></svg>',smile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.3a4.6 4.6 0 0 0 7 0"/><path d="M9 9.6h.01M15 9.6h.01"/></svg>',talk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6a2 2 0 0 1-2 2H8.4L4 20.6V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>',bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',body:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'};
 /* small line icons for the planner, same style as the app's own icons (no emoji except the fruit of the week) */
+/* ---------- Anonymous usage counts + feedback ----------
+   Usage: per phone, per day, only counts of screens opened, buttons pressed and errors (by name), plus app version and
+   phone type once a day. Never names, photos, notes, what was logged, the family link or anything that points to someone.
+   Whole past days are sent once (usage/<date>, added together across all phones); today's stay on the phone until tomorrow.
+   Feedback: kind + text (+ optional screenshot), app version and phone type. Both go to top-level collections that phones
+   can only write, never read. A practice copy never sends anything. */
+const PLAT=(()=>{try{return window.Capacitor&&Capacitor.getPlatform?Capacitor.getPlatform():'web'}catch(e){return 'web'}})();
+const useOn=()=>SET.usage!=='off'&&!SBX;
+let useMem=null;
+function track(k){if(!useOn())return;try{
+  const key='bl.use.'+dayStr(Date.now());if(!useMem||useMem.key!==key)useMem={key,c:JSON.parse(lsGet(key)||'{}')||{}};
+  const c=useMem.c;if(!c.open){c.open=0;c.dau=1;c['p-'+PLAT]=1;c['ver-'+VERSION]=1}
+  k=String(k).replace(/[^a-zA-Z0-9-]/g,'').slice(0,40);if(!k)return;c[k]=(c[k]||0)+1;
+  if(Object.keys(c).length>350)return;clearTimeout(track.t);track.t=setTimeout(()=>lsSet(useMem.key,JSON.stringify(c)),1200)}catch(e){}}
+function usageFlush(){if(!useOn()||!window.__usageSend)return;const today='bl.use.'+dayStr(Date.now());let keys=[];
+  try{keys=Object.keys(localStorage).filter(k=>/^bl\.use\.\d{4}-\d{2}-\d{2}$/.test(k)&&k<today).sort()}catch(e){return}
+  keys.slice(-30).forEach(k=>{let c={};try{c=JSON.parse(lsGet(k)||'{}')||{}}catch(e){}try{localStorage.removeItem(k)}catch(e){}
+    if(!Object.keys(c).length)return;window.__usageSend(k.slice(7),c).catch(()=>{try{const o=JSON.parse(lsGet(k)||'{}')||{};Object.keys(c).forEach(x=>{o[x]=(o[x]||0)+c[x]});lsSet(k,JSON.stringify(o))}catch(e){}})})}
+addEventListener('error',()=>track('err'));addEventListener('unhandledrejection',()=>track('err-p'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)track('open')});
+function fbFlush(){if(SBX||!window.__fbSend)return;let q=[];try{q=JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){}if(!q.length)return;lsSet('bl.fbq','[]');
+  q.forEach(d=>window.__fbSend(d).catch(()=>{let r=[];try{r=JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){}r.push(d);lsSet('bl.fbq',JSON.stringify(r.slice(-20)))}))}
+const FB_KIND={idea:[PIC.bulb,'Idea'],bug:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9.5 8V6.5a2.5 2.5 0 0 1 5 0V8M3 13h4M17 13h4M4 7.5l3 2M20 7.5l-3 2M4 19l3-2M20 19l-3-2M12 11v8"/></svg>','Something’s wrong'],love:[PIC.heart,'Love it']};
+function fbSheet(){const F=S.fb;if(!F){sheetEl.hidden=true;sheetEl.innerHTML='';return}let body;
+  if(F.what)body='<h2>What’s shared</h2>'+
+    ['Which screens and buttons are used, as daily counts','App errors (so they can be fixed)','App version, iPhone or Android'].map(t=>'<div class="fbok y"><i>✓</i>'+t+'</div>').join('')+
+    ['No names, photos, notes or family link','Nothing you log: no times, amounts or health details','Nothing that can point to you or your baby'].map(t=>'<div class="fbok n"><i>✕</i>'+t+'</div>').join('')+
+    '<p class="fine" style="margin:0">Switch it off any time in Settings. Each phone decides for itself.</p><button class="btn" data-a="fbClose" style="width:100%">Close</button>';
+  else body='<h2>Send feedback</h2><div class="chips fbkinds">'+Object.keys(FB_KIND).map(k=>'<button class="opt'+(F.kind===k?' on':'')+'" data-a="fbKind" data-v="'+k+'" aria-pressed="'+(F.kind===k)+'">'+FB_KIND[k][0]+FB_KIND[k][1]+'</button>').join('')+'</div>'+
+    '<textarea class="txt fbtext" id="fb-text" rows="4" maxlength="2000" placeholder="'+(F.kind==='bug'?'What happened? What did you expect?':F.kind==='love'?'What do you love about it?':'What would make Goldfox better?')+'">'+esc(F.text||'')+'</textarea>'+
+    '<button class="btn save fbsend" data-a="fbSend">Send</button>'+
+    (F.shot?'<div class="fbshot on"><img src="'+F.shot+'" alt="Screenshot"><span>Screenshot added</span><button class="nx" data-a="fbShotX" aria-label="Remove screenshot">✕</button></div>':'<button class="fbshot" data-a="fbShot">'+ICON.camera+'Add a screenshot (optional)</button>')+
+    '<p class="fine" style="margin:0">Goes to the Goldfox team with the app version and phone type. No baby details.</p><button class="btn" data-a="fbClose" style="width:100%">Back</button>';
+  sheetEl.innerHTML='<div class="sheet-bg" data-a="fbClose"></div><div class="sheet anim" role="dialog" aria-label="Feedback">'+body+'</div>';sheetEl.hidden=false}
+const fbKeep=()=>{const t=document.getElementById('fb-text');if(t&&S.fb)S.fb.text=t.value};
 /* ---------- Moments folders: hold a photo and drag over others, let go, then make a folder or add to one ---------- */
 const mFolder=id=>{const x=(store.mfolders||{})[id];return x&&typeof x==='object'&&x.name?Object.assign({id},x):null};
 const mFolders=k=>Object.keys(store.mfolders||{}).map(mFolder).filter(x=>x&&x.kind===k).sort((a,b)=>(b.at||0)-(a.at||0));
@@ -4818,6 +4864,19 @@ function pregSetCard(card,row,link){
 Object.assign(VIEWS,{pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bag:bagView,names:namesView});
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
 Object.assign(ACT,{
+  fbOpen(){if(SBX)return toast('Leave the practice copy to send feedback.',null,true);S.fb={kind:'idea',text:'',shot:null};fbSheet();setTimeout(()=>{const t=document.getElementById('fb-text');if(t)t.focus()},80)},
+  fbWhat(){S.fb={what:true};fbSheet()},
+  fbClose(){S.fb=null;fbSheet()},
+  fbKind(v){fbKeep();S.fb.kind=FB_KIND[v]?v:'idea';fbSheet()},
+  fbShot(){fbKeep();const i=document.createElement('input');i.type='file';i.accept='image/*';
+    i.onchange=async()=>{const f=i.files&&i.files[0];if(!f||!S.fb)return;try{const full=await shrink(f,1000,0.7);S.fb.shot=full.length<380000?full:await shrink(f,700,0.6);fbSheet()}catch(e){toast('Couldn’t read that picture.',null,true)}};i.click()},
+  fbShotX(){fbKeep();S.fb.shot=null;fbSheet()},
+  fbSend(){fbKeep();const F=S.fb,text=(F.text||'').trim().slice(0,2000);if(!text&&!F.shot)return toast('Write a few words first.',null,true);
+    const d={kind:F.kind,text,v:VERSION,plat:PLAT,at:Date.now()};if(F.shot)d.shot=F.shot;
+    let q=[];try{q=JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){}q.push(d);lsSet('bl.fbq',JSON.stringify(q.slice(-20)));S.fb=null;fbSheet();fbFlush();track('feedback');
+    toast('Thank you! Your feedback is on its way.')}
+});
+Object.assign(ACT,{
   folderOpen(v){S.folder=v;S.fDelAsk=false;render();scroller.scrollTo(0,0)},
   folderClose(){S.folder=null;S.fDelAsk=false;render()},
   folderRen(){S.msel=null;S.fsheet={step:'rename'};folderSheet()},
@@ -4874,7 +4933,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
-  const f=ACT[b.dataset.a];if(!f)return;
+  const f=ACT[b.dataset.a];if(!f)return;track('a-'+b.dataset.a);
   if(SBX&&SBX_BLOCK.indexOf(b.dataset.a)>=0)return toast('Not in the practice copy. Leave it first (Settings).',null,true);
   f(b.dataset.v,b);
 });
@@ -5013,6 +5072,9 @@ async function startFirebase(){
   // Writes show up instantly from the phone's own copy and sync in the background, so the app never waits on the network.
   const bg=p=>{p.catch(report);return Promise.resolve()};
   store.mode='shared';
+  window.__usageSend=(day,c)=>{const o={};Object.keys(c).forEach(k=>{o[k]=F.increment(c[k])});return F.setDoc(F.doc(fs,'usage/'+day),o,{merge:true})};
+  window.__fbSend=d=>F.addDoc(F.collection(fs,'feedback'),d);
+  setTimeout(()=>{usageFlush();fbFlush()},4000);
   pushDB={F,fs,base};if(lsGet('bl.push')==='on')setTimeout(()=>pushStart(false),1500);
   store.api={
     newId:()=>F.doc(col).id,
@@ -5083,7 +5145,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='256';
+const VERSION='257';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -5096,6 +5158,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 render();
 (async()=>{
+  track('open');
   if(SBX){sbxSeed();startLocal();sbxPhotos();return}   // practice copy: never connects to the family database
   if(FIREBASE_CONFIG&&FAMILY){await Promise.race([INTRO_DONE,new Promise(r=>setTimeout(r,3500))]);try{await startFirebase();return}catch(e){console.error(e);window.__syncErr=String(e&&e.message||e).slice(0,160)}}
   startLocal();

@@ -1,0 +1,8 @@
+{
+  "name": "goldfox-tests",
+  "private": true,
+  "description": "Browser checks for Goldfox: node run.js",
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

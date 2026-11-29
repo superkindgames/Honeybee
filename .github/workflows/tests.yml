@@ -1,0 +1,46 @@
+# The safety net: on every change, runs all the app's checks in a real browser (tests/e2e).
+# A red ✗ on a commit means something that used to work broke; the nightly phone build should wait for a fix.
+name: Tests
+
+on:
+  push:
+    paths-ignore: ['**.md', 'mockups/**', 'site/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: App checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the test browser
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run all checks
+        env:
+          TEST_PARALLEL: 3
+        run: node run.js
+      - name: Speed check (compared with the commit before)
+        if: github.event_name == 'push'
+        working-directory: .
+        env:
+          NODE_PATH: ${{ github.workspace }}/tests/node_modules
+        run: node tools/perf-check.js HEAD~1 20

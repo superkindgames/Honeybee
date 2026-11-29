@@ -25,6 +25,11 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Changes over time compare the baby only with their own past, in kind words; drops are shown calmly, not in alarm colours.
 - Use she/he from the chosen gender (fall back to "your baby"/"their"); never hard-code a name.
 
+## Tests (the safety net) — on every change
+- Browser checks live in `tests/e2e/*.js`; each prints `PASS …` / `FAIL …` lines. Run them all with `cd tests && npm install && node run.js` (or `node run.js pregtest foldertest` for some). The runner serves the app on 127.0.0.1:8770 itself.
+- GitHub runs every check on each push (Actions → Tests) plus the speed check; a red ✗ means something that worked broke. Fix it before shipping.
+- Every new feature or fix gets its own check file in `tests/e2e/` (light and dark, no errors), committed with the change. Never test against the real family database: checks run on the phone-only copy (`bl.local`) or a practice copy, with Firebase blocked.
+
 ## Performance (battery, data, cost) — from the start, on every change
 - Build every feature light from the start, without lowering quality, visuals or feel:
   - Continuous animations only change `opacity` or `transform` (fade a pre-drawn glow layer; never animate box-shadow, size, colour or position).
