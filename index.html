@@ -1128,6 +1128,22 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .fbshot.on{border-style:solid;color:var(--fg)}.fbshot.on img{width:44px;height:44px;border-radius:10px;object-fit:cover}.fbshot.on span{flex:1}
 .fbshot .nx{flex:none;width:40px;height:40px;border-radius:12px;font-weight:900;background:var(--card);border:1px solid var(--line);color:var(--fg)}
 .fbok{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:700;line-height:1.35}.fbok i{font-style:normal;font-weight:900;flex:none;width:18px;text-align:center}.fbok.y i{color:var(--custom)}.fbok.n i{color:var(--danger)}
+.ndot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-right:7px;vertical-align:1px}
+.cog.ndot{position:relative}.cog.ndot::after{content:"";position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+.rp{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}.rp.isnew{border-color:var(--gold)}
+.rp .h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--muted);font-weight:800}.rp b{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.st{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-weight:900;font-size:12.5px;color:var(--fg)}
+.st.r{background:color-mix(in srgb,var(--fg) 12%,var(--card))}.st.w{background:color-mix(in srgb,var(--gold) 28%,var(--card))}.st.f{background:color-mix(in srgb,var(--custom) 30%,var(--card))}
+.ans{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);font-size:14.5px;line-height:1.4;font-weight:700}
+.ans img{width:30px;height:30px;border-radius:50%;flex:none}.ans small{display:block;font-weight:900;color:var(--muted);font-size:12px}.ans.new{border-color:var(--gold);border-width:2px}
+.own{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--hub-ms) 22%,var(--card));font-weight:900;font-size:13px}.own svg{width:16px;height:16px;flex:none}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{padding:10px 4px;border-radius:12px;border:1.5px solid var(--line);font-weight:900;font-size:13.5px;background:var(--card);color:var(--fg)}.seg3 .on{background:var(--gold);color:#2A2340;border-color:var(--gold)}
+.ibtext{min-height:84px;font-size:15px;font-weight:700;font-family:inherit;resize:none}
+.ibshot{align-self:flex-start;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:none}.ibshot img{display:block;width:72px;height:72px;object-fit:cover}.ibshot.big img{width:100%;height:auto;max-height:70vh;object-fit:contain}.ibshot.big{align-self:stretch}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.kpi b{display:block;font-size:28px;font-family:var(--head,var(--font));line-height:1}.kpi span{font-size:12.5px;color:var(--muted);font-weight:800}
+.ubars{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--line);padding-top:6px}.ubars i{flex:1;min-height:2px;background:var(--gold);border-radius:4px 4px 0 0}
+.uax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:800}
+.hb{display:grid;grid-template-columns:104px 1fr 40px;gap:8px;align-items:center;font-size:14px;font-weight:800}.hb>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb i{display:block;height:12px;background:var(--gold);border-radius:0 4px 4px 0}.hb>span:last-child{text-align:right;color:var(--muted);font-weight:900;font-variant-numeric:tabular-nums}
 /* practice copy banner */
 .sbx-ban{display:flex;align-items:center;gap:8px;padding:9px 9px 9px 14px;border-radius:18px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 28%,var(--card)),color-mix(in srgb,var(--hub-ms) 20%,var(--card)));border:1.5px solid var(--gold);font-weight:900;font-size:14.5px}
 .sbx-ban span{flex:1;line-height:1.25;min-width:0}.sbx-ban small{display:block;font-weight:800;font-size:12.5px;color:var(--muted)}
@@ -2105,7 +2121,7 @@ const scroller=document.getElementById('scroll'),app=document.getElementById('ap
 
 function header(){
   const b=store.baby,ad=b?ageDays(b.born):null;
-  let h='<header class="top">'+(pregOn()?pregBrand():b&&b.name?'<button class="brand brandbtn" data-a="go" data-v="profile" aria-label="'+esc(b.name)+'’s profile">'+'<img class="gold-ava'+(store.babyPhoto?' real':'')+'" src="'+(store.babyPhoto||'goldie-awake.webp')+'" alt="">'+'<span class="bn">'+esc(b.name)+(ad!=null&&ad>=0?'<small>'+ageShown(ad)+' old</small>':'')+'</span></button>':'<div class="brand">Goldfox</div>')+'<div class="topr">'+(S.me?'<button class="me" data-a="who" aria-label="Logging as '+esc(S.me)+'. Change name"><b>'+esc(S.me)+'</b></button>':'')+(S.view!=='who'&&S.view!=='sos'&&S.me?'<button class="cam" data-a="camShot" aria-label="Take a photo for Moments"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lz-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F9"/><stop offset=".5" stop-color="#A9AFBA"/><stop offset="1" stop-color="#5E6470"/></linearGradient><radialGradient id="lz-glass" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#4B5C7E"/><stop offset=".45" stop-color="#1A2233"/><stop offset="1" stop-color="#05070B"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="#16181D"/><circle cx="24" cy="24" r="19.5" fill="url(#lz-ring)"/><circle cx="24" cy="24" r="16.5" fill="#0B0D12"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="#3A3F49" stroke-width="1.2"/><circle cx="24" cy="24" r="11.5" fill="url(#lz-glass)"/><circle cx="24" cy="24" r="5" fill="#020305"/><ellipse cx="19.5" cy="18.5" rx="4.2" ry="2.6" transform="rotate(-35 19.5 18.5)" fill="#fff" opacity=".85"/><circle cx="29" cy="29.5" r="1.4" fill="#fff" opacity=".45"/></svg></button><button class="cog'+(S.view==='settings'?' on':'')+'" data-a="go" data-v="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 7.03 4.14l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg></button>':'')+(S.view!=='who'&&S.view!=='sos'?'<button class="sos" data-a="go" data-v="sos" aria-label="Emergency"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.2 3h5.6a.8.8 0 0 1 .8.8v5.4h5.4a.8.8 0 0 1 .8.8v5.6a.8.8 0 0 1-.8.8h-5.4v5.4a.8.8 0 0 1-.8.8H9.2a.8.8 0 0 1-.8-.8v-5.4H3a.8.8 0 0 1-.8-.8V10a.8.8 0 0 1 .8-.8h5.4V3.8a.8.8 0 0 1 .8-.8z"/></svg></button>':'')+'</div></header>';
+  let h='<header class="top">'+(pregOn()?pregBrand():b&&b.name?'<button class="brand brandbtn" data-a="go" data-v="profile" aria-label="'+esc(b.name)+'’s profile">'+'<img class="gold-ava'+(store.babyPhoto?' real':'')+'" src="'+(store.babyPhoto||'goldie-awake.webp')+'" alt="">'+'<span class="bn">'+esc(b.name)+(ad!=null&&ad>=0?'<small>'+ageShown(ad)+' old</small>':'')+'</span></button>':'<div class="brand">Goldfox</div>')+'<div class="topr">'+(S.me?'<button class="me" data-a="who" aria-label="Logging as '+esc(S.me)+'. Change name"><b>'+esc(S.me)+'</b></button>':'')+(S.view!=='who'&&S.view!=='sos'&&S.me?'<button class="cam" data-a="camShot" aria-label="Take a photo for Moments"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lz-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F9"/><stop offset=".5" stop-color="#A9AFBA"/><stop offset="1" stop-color="#5E6470"/></linearGradient><radialGradient id="lz-glass" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#4B5C7E"/><stop offset=".45" stop-color="#1A2233"/><stop offset="1" stop-color="#05070B"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="#16181D"/><circle cx="24" cy="24" r="19.5" fill="url(#lz-ring)"/><circle cx="24" cy="24" r="16.5" fill="#0B0D12"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="#3A3F49" stroke-width="1.2"/><circle cx="24" cy="24" r="11.5" fill="url(#lz-glass)"/><circle cx="24" cy="24" r="5" fill="#020305"/><ellipse cx="19.5" cy="18.5" rx="4.2" ry="2.6" transform="rotate(-35 19.5 18.5)" fill="#fff" opacity=".85"/><circle cx="29" cy="29.5" r="1.4" fill="#fff" opacity=".45"/></svg></button><button class="cog'+(S.view==='settings'?' on':'')+(cogDot()?' ndot':'')+'" data-a="go" data-v="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 7.03 4.14l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg></button>':'')+(S.view!=='who'&&S.view!=='sos'?'<button class="sos" data-a="go" data-v="sos" aria-label="Emergency"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.2 3h5.6a.8.8 0 0 1 .8.8v5.4h5.4a.8.8 0 0 1 .8.8v5.6a.8.8 0 0 1-.8.8h-5.4v5.4a.8.8 0 0 1-.8.8H9.2a.8.8 0 0 1-.8-.8v-5.4H3a.8.8 0 0 1-.8-.8V10a.8.8 0 0 1 .8-.8h5.4V3.8a.8.8 0 0 1 .8-.8z"/></svg></button>':'')+'</div></header>';
   const warn=t=>'<div class="netwarn" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 22.4 20.8H1.6z" fill="#F7C531" stroke="#B88A00" stroke-width="1.4" stroke-linejoin="round"/><rect x="11" y="9" width="2" height="6.4" rx="1" fill="#2A1C00"/><circle cx="12" cy="17.9" r="1.2" fill="#2A1C00"/></svg><span>'+t+'</span></div>';
   const syncing=t=>'<div class="netwarn sync" role="status"><i class="spin" aria-hidden="true"></i><span>'+t+'</span></div>';
   if(SBX)h+=sbxBar();
@@ -2144,8 +2160,10 @@ const VIEWS={
     // 1. family
     h+=SBX?card('Practice copy',sbxCard()):card(window.__mem?'Family & phones':'Family',membersBox()+familyInner(true));
     h+=pregSetCard(card,row,link);
-    h+=card('Help make Goldfox better','<button class="fbbig" data-a="fbOpen">'+PIC.talk+'Send feedback</button>'+
-      row('Share anonymous usage','Counts like “Moments opened 12 times”. Never names, photos or what you log.',onoff('usage'))+'<button class="pg-pill fbwhat" data-a="fbWhat">What’s shared ›</button>');
+    if(S.owner&&!SBX)h+=card('Goldfox Insights','<button class="setlink ibopen" data-a="go" data-v="inbox"><span>'+(S.ibNew?'<i class="ndot"></i>':'')+'Inbox'+(S.ibNew?' · '+S.ibNew+' new':'')+' and usage</span><span>›</span></button><small class="pg-fine">Only your family’s phones on the owners list see this.</small>');
+    {const M=myFb(),nA=myFbNew();h+=card('Help make Goldfox better','<button class="fbbig" data-a="fbOpen">'+PIC.talk+'Send feedback</button>'+
+      (M.length?'<button class="setlink" data-a="go" data-v="myreports"><span>'+(nA?'<i class="ndot"></i>':'')+'My reports'+(nA?' · '+pl(nA,'new answer'):' · '+M.length)+'</span><span>›</span></button>':'')+
+      row('Share anonymous usage','Counts like “Moments opened 12 times”. Never names, photos or what you log.',onoff('usage'))+'<button class="pg-pill fbwhat" data-a="fbWhat">What’s shared ›</button>')}
     // 2. notifications: partner pings + reminders
     h+=grp('Notifications');
     h+=card('Partner notifications',!PUSH_OK?'<small style="color:var(--muted);font-weight:700">A soft ping when your partner logs something. Works in the Goldfox iPhone app.</small>':!FAMILY?'<small style="color:var(--muted);font-weight:700">Needs the shared family log (Family & phones).</small>':
@@ -2176,7 +2194,7 @@ const VIEWS={
       row('Achievement pop-ups','',onoff('achpop'))+
       row('Vibration','Android only.',onoff('buzz')));
     h+=fold('data','Backup & reset','',link('backupFile','Save a backup file')+link('resetOrder','Reset Home tile order','↺','home')+link('resetOrder','Reset Baby tile order','↺','hub')+(store.preg&&!(store.baby&&store.baby.born)?link('resetOrder','Reset pregnancy tile order','↺','preg'):''));
-    h+=fold('about','About','v'+VERSION,'<div class="setstat"><span>Version</span><b>'+VERSION+'</b></div>'+link('updNow','Check for updates'));
+    h+=fold('about','About','v'+VERSION,'<div class="setstat"><span>Version</span><b>'+VERSION+'</b></div>'+(window.__mem&&window.__mem.uid?'<button class="setlink" data-a="copyId"><span>This phone’s ID<small class="pg-fine">For the owners list in Firebase</small></span><span>Copy</span></button>':'')+link('updNow','Check for updates'));
     h+='<p class="fine" style="text-align:center">Saved on this phone only. Your partner picks their own.</p></div>';
     return h;
   },
@@ -3889,7 +3907,7 @@ function askRemovePhoto(pid){
   sheetEl.hidden=false;
 }
 function toEditor(){const g=document.querySelector('.gform');if(g)g.scrollIntoView({block:'center'});else scroller.scrollTo(0,0)}
-function go(v){track('v-'+v);S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
+function go(v){track('v-'+v);if(v==='myreports'){fbRefresh(true);setTimeout(()=>{const L=myFb();L.forEach(x=>{if(x.answerAt)x.seen=x.answerAt});lsSet('bl.myfb',JSON.stringify(L));render()},2500)}if(v==='inbox'&&S.view!=='inbox'){S.inbox=null;S.usage=null}S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
   if((v==='moments'||v==='milestones')&&S.view!==v){S.mEdit=null;S.mDel=false;S.stage=null;S.wk=null;S.wkSrc=false;S.wkScroll=1}if(v==='growth'&&S.view!=='growth'){S.gBack=S.view==='who'?'home':S.view;S.gDate=null;S.gPick=null;S.gDel=null}S.view=v;S.sel=null;S.multi=[];S.selTpl=null;S.newAmt='';S.adding=false;S.newLabel='';S.editList=false;scroller.scrollTo(0,0);render()}
 function focusNew(){const el=document.getElementById('new-label');if(!el)return;el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
   setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350)}   // keep it clear of the keyboard
@@ -4610,6 +4628,47 @@ function endSwipe(){
 document.addEventListener('pointerup',endSwipe);document.addEventListener('pointercancel',endSwipe);
 const PIC={you:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4.5" r="2.2"/><path d="M9.6 8.6C8 9.8 7.6 12 8.2 14.4l.6 2.6V21"/><path d="M11 8.8c2 .3 2.9 1.7 2.6 3.2 2.5.5 4 2.3 3.5 4.4-.5 1.9-2.6 2.8-5.1 2.4"/><path d="M12.2 18.8V21"/></svg>',steth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a4 4 0 0 0 8 0V3"/><path d="M9 12v2.5a5.5 5.5 0 0 0 11 0V12"/><circle cx="20" cy="10" r="2"/></svg>',heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.5c0 5.8-7.5 10.4-7.5 10.4z"/></svg>',ruler:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.6"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/></svg>',scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M7.5 20h9M5 7.5h14"/><path d="M5 7.5 2.5 13a2.6 2.6 0 0 0 5 0zM19 7.5 16.5 13a2.6 2.6 0 0 0 5 0z"/></svg>',feet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.8c1.9 0 3 2.1 3 4.9S9.9 12.6 8 12.6 5 10.5 5 7.7s1.1-4.9 3-4.9z"/><path d="M5.6 15h4.8v1.6a2.4 2.4 0 0 1-4.8 0z"/><path d="M16 6.8c1.9 0 3 2.1 3 4.9s-1.1 4.9-3 4.9-3-2.1-3-4.9 1.1-4.9 3-4.9z"/><path d="M13.6 19h4.8v.2a2.4 2.4 0 0 1-4.8 0z"/></svg>',bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="13" rx="3"/><path d="M9 7.5V5.6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.9"/><path d="M12 11.2v5.6M9.2 14h5.6"/></svg>',flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.2L5.2 17.6A2.2 2.2 0 0 0 7.1 21h9.8a2.2 2.2 0 0 0 1.9-3.4L14 9.2V3"/><path d="M7.4 15h9.2"/></svg>',smile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.3a4.6 4.6 0 0 0 7 0"/><path d="M9 9.6h.01M15 9.6h.01"/></svg>',talk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6a2 2 0 0 1-2 2H8.4L4 20.6V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>',bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',body:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'};
 /* small line icons for the planner, same style as the app's own icons (no emoji except the fruit of the week) */
+/* ---------- My reports (everyone: only this phone's own) and the owner's Inbox + Usage ---------- */
+const FB_ST={new:['r','Received'],working:['w','Working on it'],fixed:['f','Fixed']};
+function myReportsView(){
+  const L=myFb().slice().reverse(),q=(()=>{try{return JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){return []}})().map(x=>x&&x.id);
+  let h=header()+'<div class="cathead"><button class="back" data-a="go" data-v="settings" aria-label="Back">'+BACK+'</button><h1>My reports</h1></div>';
+  if(!L.length)return h+'<div class="empty">Nothing sent yet. Use Send feedback in Settings.</div>';
+  h+=L.map(x=>{const st=q.indexOf(x.id)>=0?['r','Sending…']:x.status==='fixed'?['f','✓ Fixed'+(x.fixedIn?' in v'+x.fixedIn:'')]:(FB_ST[x.status]||FB_ST.new);
+    return '<div class="rp"><div class="h"><span class="st '+st[0]+'">'+st[1]+'</span>'+esc(dayLabel(x.at))+'</div><b>'+esc(x.text||'(screenshot)')+'</b>'+
+      (x.answer?'<div class="ans'+(x.answerAt>(x.seen||0)?' new':'')+'"><img src="goldie-awake.webp" alt=""><span><small>Goldfox team</small>'+esc(x.answer)+'</span></div>':'')+'</div>'}).join('');
+  return h+'<p class="fine" style="margin:0">Only this phone sees its own reports.</p>';
+}
+function inboxView(){
+  if(!S.owner)return header()+'<div class="empty">This is only for the owner’s phones.</div>';
+  let h=header()+'<div class="cathead"><button class="back" data-a="go" data-v="settings" aria-label="Back">'+BACK+'</button><h1>Insights</h1></div>'+
+    '<div class="own"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Only your family’s phones on the owners list see this</div>'+
+    '<div class="seg" style="grid-template-columns:1fr 1fr">'+opt('Feedback'+(S.ibNew?' · '+S.ibNew+' new':''),S.ibTab!=='usage','ibTab','fb')+opt('Usage',S.ibTab==='usage','ibTab','usage')+'</div>';
+  if(S.ibTab==='usage')return h+usagePanel();
+  if(!S.inbox){if(!S.ibLoading){S.ibLoading=1;window.__fbAdmin.list().then(r=>{S.inbox=r;S.ibLoading=0;render()}).catch(()=>{S.ibLoading=0;S.inbox=[];toast('Couldn’t load the inbox. Check your internet.',null,true)})}return h+'<div class="note">Loading…</div>'}
+  const f=S.ibF||'new',L=S.inbox.filter(x=>f==='all'||(f==='new'?(x.status||'new')==='new':f==='open'?x.status!=='fixed':x.status==='fixed'));
+  h+='<div class="chips">'+[['new','New'],['open','Open'],['fixed','Fixed'],['all','All']].map(([k,l])=>opt(l,f===k,'ibF',k)).join('')+'<button class="opt" data-a="ibReload" aria-label="Refresh">↻</button></div>';
+  if(!L.length)return h+'<div class="empty">Nothing here.</div>';
+  return h+L.map(x=>{const K=FB_KIND[x.kind]||FB_KIND.idea,st=x.status||'new';
+    return '<div class="rp'+(st==='new'?' isnew':'')+'"><div class="h"><span class="st '+(FB_ST[st]||FB_ST.new)[0]+'">'+(st==='new'?'New':(FB_ST[st]||FB_ST.new)[1])+'</span>'+esc(K[1])+' · v'+esc(x.v||'?')+' · '+esc(x.plat||'')+' · '+esc(dayLabel(x.at))+' '+clock(x.at)+'</div>'+
+      '<b>'+esc(x.text||'')+'</b>'+(x.shot?'<button class="ibshot'+(S.ibBig===x.id?' big':'')+'" data-a="ibShot" data-v="'+esc(x.id)+'"><img src="'+x.shot+'" alt="Screenshot"></button>':'')+
+      '<div class="seg3">'+[['new','Received'],['working','Working on it'],['fixed','Fixed']].map(([k,l])=>'<button class="'+(st===k?'on':'')+'" data-a="ibStatus" data-v="'+esc(x.id)+':'+k+'">'+l+'</button>').join('')+'</div>'+
+      '<textarea class="txt ibtext" id="ib-'+esc(x.id)+'" rows="3" maxlength="1000" placeholder="Answer (they see it under their report)">'+esc(x.answer||'')+'</textarea>'+
+      '<button class="btn save" data-a="ibSend" data-v="'+esc(x.id)+'" style="width:100%">'+(x.answer?'Update answer':'Send answer')+'</button></div>'}).join('');
+}
+function usagePanel(){
+  if(!S.usage){if(!S.usLoading){S.usLoading=1;window.__fbAdmin.usage(dayStr(Date.now()-14*864e5)).then(r=>{S.usage=r.sort((a,b)=>a.id<b.id?-1:1);S.usLoading=0;render()}).catch(()=>{S.usLoading=0;S.usage=[]})}return '<div class="note">Loading…</div>'}
+  const U=S.usage;if(!U.length)return '<div class="empty">No usage yet. Phones send yesterday’s counts once a day.</div>';
+  const last=U[U.length-1],sum=k=>U.reduce((a,d)=>a+(+d[k]||0),0),mx=Math.max(1,...U.map(d=>+d.dau||0));
+  const scr={};U.forEach(d=>Object.keys(d).forEach(k=>{if(/^v-/.test(k))scr[k.slice(2)]=(scr[k.slice(2)]||0)+(+d[k]||0)}));
+  const top=Object.entries(scr).sort((a,b)=>b[1]-a[1]),tmax=Math.max(1,...top.map(x=>x[1])),vers=Object.keys(last).filter(k=>/^ver-/.test(k)).map(k=>[k.slice(4),+last[k]]).sort((a,b)=>b[0]-a[0]);
+  const hb=x=>'<div class="hb"><span>'+esc(x[0])+'</span><span><i style="width:'+Math.max(2,x[1]/tmax*100).toFixed(1)+'%"></i></span><span>'+x[1]+'</span></div>';
+  return '<div class="kpis"><div class="kpi"><b>'+(+last.dau||0)+'</b><span>phones active on '+esc(dayLabel(new Date(last.id+'T12:00').getTime()))+'</span></div><div class="kpi"><b>'+(+last.open||0)+'</b><span>app opens that day</span></div>'+
+    '<div class="kpi"><b>'+(sum('err')+sum('err-p'))+'</b><span>app errors · '+U.length+' days</span></div><div class="kpi"><b>'+(vers[0]?vers[0][0]:'–')+'</b><span>newest version · '+(vers[0]?vers[0][1]:0)+' of '+(+last.dau||0)+' phones</span></div></div>'+
+    '<section class="setcard"><h2>Phones active per day</h2><div class="ubars">'+U.map(d=>'<i style="height:'+((+d.dau||0)/mx*100).toFixed(1)+'%" title="'+esc(d.id)+': '+(+d.dau||0)+'"></i>').join('')+'</div><div class="uax"><span>'+esc(U[0].id.slice(5))+'</span><span>'+esc(last.id.slice(5))+'</span></div></section>'+
+    '<section class="setcard"><h2>Most used screens</h2>'+top.slice(0,6).map(hb).join('')+'</section>'+
+    (top.length>6?'<section class="setcard"><h2>Rarely used</h2>'+top.slice(-4).reverse().map(hb).join('')+'<small class="pg-fine">Candidates to simplify or make easier to find.</small></section>':'');
+}
 /* ---------- Anonymous usage counts + feedback ----------
    Usage: per phone, per day, only counts of screens opened, buttons pressed and errors (by name), plus app version and
    phone type once a day. Never names, photos, notes, what was logged, the family link or anything that points to someone.
@@ -4630,8 +4689,23 @@ function usageFlush(){if(!useOn()||!window.__usageSend)return;const today='bl.us
     if(!Object.keys(c).length)return;window.__usageSend(k.slice(7),c).catch(()=>{try{const o=JSON.parse(lsGet(k)||'{}')||{};Object.keys(c).forEach(x=>{o[x]=(o[x]||0)+c[x]});lsSet(k,JSON.stringify(o))}catch(e){}})})}
 addEventListener('error',()=>track('err'));addEventListener('unhandledrejection',()=>track('err-p'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)track('open')});
+const rid=()=>{const c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let x='';for(let i=0;i<20;i++)x+=c[Math.floor(Math.random()*62)];return x};
 function fbFlush(){if(SBX||!window.__fbSend)return;let q=[];try{q=JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){}if(!q.length)return;lsSet('bl.fbq','[]');
-  q.forEach(d=>window.__fbSend(d).catch(()=>{let r=[];try{r=JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){}r.push(d);lsSet('bl.fbq',JSON.stringify(r.slice(-20)))}))}
+  const uid=window.__mem&&window.__mem.uid;
+  q.forEach(x=>{const it=x&&x.d?x:{id:rid(),d:x},d=Object.assign({},it.d,{status:'new'});if(uid)d.uid=uid;
+    window.__fbSend(it.id,d).then(()=>myFbSet(it.id,{sent:1})).catch(()=>{let r=[];try{r=JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){}r.push(it);lsSet('bl.fbq',JSON.stringify(r.slice(-20)))})})}
+/* My reports: this phone keeps its own list (no screenshot copy); status and answers are fetched for these ids only */
+const myFb=()=>{try{return JSON.parse(lsGet('bl.myfb')||'[]')||[]}catch(e){return []}};
+function myFbSet(id,p){const L=myFb(),x=L.find(y=>y.id===id);if(!x)return;Object.assign(x,p);lsSet('bl.myfb',JSON.stringify(L.slice(-40)))}
+const myFbNew=()=>myFb().filter(x=>x.answerAt&&x.answerAt>(x.seen||0)).length;
+async function fbRefresh(force){if(!window.__fbGet)return;const now=Date.now(),L=myFb().filter(x=>x.status!=='fixed'&&(force||now-(x.chk||0)>6*36e5));if(!L.length)return;
+  let changed=false;for(const x of L){const d=await window.__fbGet(x.id);const p={chk:now};if(d){['status','answer','answerAt','fixedIn'].forEach(k=>{if(d[k]!=null&&d[k]!==x[k]){p[k]=d[k];changed=true}})}myFbSet(x.id,p)}
+  if(changed)render()}
+/* the owner's phones (an "owners" list you keep in the Firebase console): Inbox + Usage; everyone else never sees them */
+async function ownerCheck(){if(SBX||!window.__fbAdmin)return;let own=false;try{own=await window.__fbAdmin.owner()}catch(e){}
+  if(own!==!!S.owner){S.owner=own;lsSet('bl.owner',own?'1':'')}if(own){try{S.ibNew=await window.__fbAdmin.newCount()}catch(e){}}render()}
+S.owner=!SBX&&lsGet('bl.owner')==='1';
+const cogDot=()=>!!((S.owner&&S.ibNew>0)||myFbNew());
 const FB_KIND={idea:[PIC.bulb,'Idea'],bug:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9.5 8V6.5a2.5 2.5 0 0 1 5 0V8M3 13h4M17 13h4M4 7.5l3 2M20 7.5l-3 2M4 19l3-2M20 19l-3-2M12 11v8"/></svg>','Something’s wrong'],love:[PIC.heart,'Love it']};
 function fbSheet(){const F=S.fb;if(!F){sheetEl.hidden=true;sheetEl.innerHTML='';return}let body;
   if(F.what)body='<h2>What’s shared</h2>'+
@@ -4876,8 +4950,21 @@ function pregSetCard(card,row,link){
   if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
   return '';
 }
-Object.assign(VIEWS,{pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bag:bagView,names:namesView});
+Object.assign(VIEWS,{myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bag:bagView,names:namesView});
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
+Object.assign(ACT,{
+  copyId(){const u=window.__mem&&window.__mem.uid;if(!u)return;try{navigator.clipboard.writeText(u).then(()=>toast('Copied this phone’s ID'),()=>toast(u))}catch(e){toast(u)}},
+  ibTab(v){S.ibTab=v==='usage'?'usage':'fb';render()},
+  ibF(v){S.ibF=v;render()},
+  ibReload(){S.inbox=null;S.usage=null;ownerCheck();render()},
+  ibShot(v){S.ibBig=S.ibBig===v?null:v;render()},
+  ibStatus(v){const i=v.lastIndexOf(':'),id=v.slice(0,i),st=v.slice(i+1),x=(S.inbox||[]).find(y=>y.id===id);if(!x)return;
+    const was=(x.status||'new')==='new',p={status:st};if(st==='fixed')p.fixedIn=VERSION;Object.assign(x,p);if(was&&st!=='new'&&S.ibNew>0)S.ibNew--;else if(!was&&st==='new')S.ibNew=(S.ibNew||0)+1;render();
+    window.__fbAdmin.answer(id,p).catch(()=>toast('Couldn’t save. Check your internet.',null,true))},
+  ibSend(v){const x=(S.inbox||[]).find(y=>y.id===v),el=document.getElementById('ib-'+v),a=(el&&el.value||'').trim().slice(0,1000);if(!x||!a)return toast('Write an answer first.',null,true);
+    const p={answer:a,answerAt:Date.now()};if((x.status||'new')==='new'){p.status='working';if(S.ibNew>0)S.ibNew--}Object.assign(x,p);render();
+    window.__fbAdmin.answer(v,p).then(()=>toast('Answer sent. They’ll see it under their report.')).catch(()=>toast('Couldn’t send. Check your internet.',null,true))}
+});
 Object.assign(ACT,{
   fbOpen(){if(SBX)return toast('Leave the practice copy to send feedback.',null,true);S.fb={kind:'idea',text:'',shot:null};fbSheet();setTimeout(()=>{const t=document.getElementById('fb-text');if(t)t.focus()},80)},
   fbWhat(){S.fb={what:true};fbSheet()},
@@ -4887,8 +4974,9 @@ Object.assign(ACT,{
     i.onchange=async()=>{const f=i.files&&i.files[0];if(!f||!S.fb)return;try{const full=await shrink(f,1000,0.7);S.fb.shot=full.length<380000?full:await shrink(f,700,0.6);fbSheet()}catch(e){toast('Couldn’t read that picture.',null,true)}};i.click()},
   fbShotX(){fbKeep();S.fb.shot=null;fbSheet()},
   fbSend(){fbKeep();const F=S.fb,text=(F.text||'').trim().slice(0,2000);if(!text&&!F.shot)return toast('Write a few words first.',null,true);
-    const d={kind:F.kind,text,v:VERSION,plat:PLAT,at:Date.now()};if(F.shot)d.shot=F.shot;
-    let q=[];try{q=JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){}q.push(d);lsSet('bl.fbq',JSON.stringify(q.slice(-20)));S.fb=null;fbSheet();fbFlush();track('feedback');
+    const d={kind:F.kind,text,v:VERSION,plat:PLAT,at:Date.now()};if(F.shot)d.shot=F.shot;const id=rid();
+    let q=[];try{q=JSON.parse(lsGet('bl.fbq')||'[]')||[]}catch(e){}q.push({id,d});lsSet('bl.fbq',JSON.stringify(q.slice(-20)));
+    const L=myFb();L.push({id,kind:F.kind,text,at:d.at,status:'new'});lsSet('bl.myfb',JSON.stringify(L.slice(-40)));S.fb=null;fbSheet();fbFlush();track('feedback');render();
     toast('Thank you! Your feedback is on its way.')}
 });
 Object.assign(ACT,{
@@ -5088,7 +5176,16 @@ async function startFirebase(){
   const bg=p=>{p.catch(report);return Promise.resolve()};
   store.mode='shared';
   window.__usageSend=(day,c)=>{const o={};Object.keys(c).forEach(k=>{o[k]=F.increment(c[k])});return F.setDoc(F.doc(fs,'usage/'+day),o,{merge:true})};
-  window.__fbSend=d=>F.addDoc(F.collection(fs,'feedback'),d);
+  window.__fbSend=(id,d)=>F.setDoc(F.doc(fs,'feedback/'+id),d);
+  window.__fbGet=async id=>{try{const d=await F.getDoc(F.doc(fs,'feedback/'+id));return d.exists()?d.data():null}catch(e){return null}};
+  window.__fbAdmin={
+    owner:async()=>{const u=window.__mem&&window.__mem.uid;if(!u)return false;try{const d=await F.getDoc(F.doc(fs,'admin/owners'));return !!(d.exists()&&(d.data().uids||[]).indexOf(u)>=0)}catch(e){return false}},
+    newCount:async()=>{try{return (await F.getCountFromServer(F.query(F.collection(fs,'feedback'),F.where('status','==','new')))).data().count}catch(e){return 0}},
+    list:async()=>(await F.getDocs(F.query(F.collection(fs,'feedback'),F.orderBy('at','desc'),F.limit(60)))).docs.map(d=>Object.assign({id:d.id},d.data())),
+    answer:(id,p)=>F.updateDoc(F.doc(fs,'feedback/'+id),p),
+    usage:async from=>(await F.getDocs(F.query(F.collection(fs,'usage'),F.where(F.documentId(),'>=',from)))).docs.map(d=>Object.assign({id:d.id},d.data()))
+  };
+  setTimeout(()=>{ownerCheck();fbRefresh(false)},5000);
   setTimeout(()=>{usageFlush();fbFlush()},4000);
   pushDB={F,fs,base};if(lsGet('bl.push')==='on')setTimeout(()=>pushStart(false),1500);
   store.api={
@@ -5160,7 +5257,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='260';
+const VERSION='261';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

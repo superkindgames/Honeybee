@@ -23,7 +23,7 @@ for(const dark of [true,false]){const tag=dark?'[dark] ':'[light] ';
  ok(/Screenshot added/.test(await p.textContent('#sheet'))&&(await p.$eval('#fb-text',e=>e.value))==='The nap timer jumped',tag+'screenshot added, text kept');
  if(dark)await p.screenshot({path:D+'sosm/fb-sheet.png'});
  await p.click('[data-a="fbSend"]');await p.waitForTimeout(400);
- const q=await p.evaluate(()=>JSON.parse(localStorage.getItem('bl.fbq')||'[]'));const d=q[0]||{};
+ const q=await p.evaluate(()=>JSON.parse(localStorage.getItem('bl.fbq')||'[]'));const d=(q[0]&&q[0].d)||{};
  ok(q.length===1&&d.kind==='bug'&&d.text==='The nap timer jumped'&&/^data:image/.test(d.shot||'')&&d.v&&d.plat,tag+'feedback saved to send: kind, text, screenshot, version, phone type');
  ok(Object.keys(d).every(k=>['kind','text','shot','v','plat','at'].includes(k))&&!/Violetta|Papa Fox|Mama/.test(JSON.stringify({...d,shot:''})),tag+'no names or family details in it ('+Object.keys(d).join(', ')+')');
  ok(/Thank you/.test(await p.textContent('#toast')),tag+'thank-you message');

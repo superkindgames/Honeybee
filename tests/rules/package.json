@@ -1,0 +1,13 @@
+{
+  "name": "goldfox-rules-tests",
+  "private": true,
+  "description": "Database rules checks on the Firestore emulator: npm install && npm test",
+  "scripts": {
+    "test": "for f in ../../firestore.rules ../../firestore.rules.next; do cp $f current.rules && RULES=$f npx firebase emulators:exec --only firestore --project goldfox-rules-test 'node rules.test.js' || exit 1; done"
+  },
+  "dependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.14.1",
+    "firebase-tools": "13.35.1"
+  }
+}

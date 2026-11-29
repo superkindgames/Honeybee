@@ -5,3 +5,5 @@ tests/e2e/*.png
 zz_perf_*.html
 tests/e2e/splvid-*/
 tests/e2e/*.webm
+tests/rules/node_modules
+tests/rules/current.rules
