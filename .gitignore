@@ -3,3 +3,5 @@ tests/sosm/
 tests/*.png
 tests/e2e/*.png
 zz_perf_*.html
+tests/e2e/splvid-*/
+tests/e2e/*.webm
