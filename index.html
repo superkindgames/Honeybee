@@ -3101,10 +3101,15 @@ function widgetTick(baby){
   if(!PUSH_OK||!HN||!FIREBASE_CONFIG||!FAMILY||SBX||document.hidden)return;
   // at most once every 2 s (render runs often); a late call catches the last change
   const t=Date.now();if(t-(widgetTick.t||0)<2000){if(!widgetTick.p)widgetTick.p=setTimeout(()=>{widgetTick.p=0;widgetTick(baby)},2000);return}widgetTick.t=t;
+  if(!store.events.length)return;   // wait until the log has loaded (otherwise the widgets would get empty times)
   let q;try{q=quickHub(activeNap(),baby)}catch(e){return}
   const hub=Object.assign({},q.hub);delete hub.cfg;
   const sig=JSON.stringify([q.quick,hub,baby]);
-  if(sig!==widSig){widSig=sig;try{HN.widgetSync({quick:q.quick,hub,baby}).catch(()=>{})}catch(e){}}
+  if(sig!==widSig){widSig=sig;try{HN.widgetSync({quick:q.quick,hub,baby}).catch(()=>{widSig=''})}catch(e){}}
+  // the family's latest times (meta/now) for the widgets and the other phone's lock screen; only when they change
+  if(store.mode==='shared'&&store.api&&store.api.mergeMeta){const ln=lastOf(e=>e.cat==='nap'),le=lastOf(e=>e.cat==='nap'&&e.end),T={};
+    [['feedAt',hub.feedAt],['diaperAt',hub.diaperAt],['pumpAt',hub.pumpAt],['sleepStart',ln&&ln.at],['wakeAt',le&&le.end]].forEach(([k,v])=>{if(v)T[k]=v});
+    const ns=JSON.stringify(T);if(ns!==lsGet('bl.nowSig')){lsSet('bl.nowSig',ns);T.at=Date.now();safe(store.api.mergeMeta('now',T))}}
   const la={baby,at:Date.now()};['feedLbl','diaperLbl','pumpLbl','oneTap','lastFeed','lastDiaper','lastPump','feedMl','feedLbls','pumpMl','pumpLbls','pumpSide','feedType','feedAt','diaperAt','pumpAt','sleepAt','wakeAt','napFrom','napTo'].forEach(k=>{if(hub[k]!=null)la[k]=hub[k]});
   const lsig=JSON.stringify(Object.assign({},la,{at:0}))+(SET.live!=='off'&&SET.quick!=='off');
   if(lsig!==laSig&&pushDB){laSig=lsig;pushSave({laHub:la,laOn:SET.live!=='off'&&SET.quick!=='off'})}
@@ -5471,7 +5476,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='274';
+const VERSION='275';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
