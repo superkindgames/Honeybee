@@ -2142,6 +2142,13 @@ function lastLine(c){
 
 /* ---------- rendering ---------- */
 const scroller=document.getElementById('scroll'),app=document.getElementById('app'),bar=document.getElementById('bar'),sheetEl=document.getElementById('sheet'),toastEl=document.getElementById('toast');
+/* No flashes when something in an open sheet changes (picking a type, a chip, a tab…): an open sheet is updated in
+   place instead of being rebuilt, so it doesn't slide in again, keeps focus and the keyboard, and only what changed moves.
+   Opening a sheet (or the photo viewer) still draws it fresh with its slide-in. */
+{const nat=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+ Object.defineProperty(sheetEl,'innerHTML',{configurable:true,get(){return nat.get.call(this)},
+  set(v){const open=!this.hidden&&this.firstElementChild&&this.firstElementChild.classList.contains('sheet-bg')&&this.querySelector(':scope > .sheet');
+   if(v&&open&&/^<div class="sheet-bg"/.test(v))patchHTML(this,v);else nat.set.call(this,v)}})}
 
 function header(){
   const b=store.baby,ad=b?ageDays(b.born):null;
@@ -3200,10 +3207,18 @@ document.addEventListener('visibilitychange',()=>keepAwake());
    needlessly and running animations (glows, shine) keep flowing instead of restarting */
 const patchTpl=document.createElement('template');
 const keyOf=n=>n&&n.nodeType===1?(n.getAttribute('data-k')||n.getAttribute('data-id')):null;
+const isField=n=>n.nodeName==='TEXTAREA'||(n.nodeName==='INPUT'&&!/^(file|checkbox|radio|hidden)$/.test(n.type));
+/* a kept text box: what you typed stays; a value the app itself changes (cleared after Add, a new suggestion…) is applied */
+function syncField(x,y){
+  const ta=x.nodeName==='TEXTAREA',was=ta?x.defaultValue:x.getAttribute('value'),now=ta?y.textContent:y.getAttribute('value');
+  syncAttrs(x,y);if(ta&&x.defaultValue!==now)x.defaultValue=now;
+  if((was||'')!==(now||''))x.value=now||'';
+}
 function sameNode(x,y){
   if(x.nodeType!==y.nodeType)return false;if(x.nodeType!==1)return true;
   if(x.nodeName!==y.nodeName)return false;
-  if(/^(INPUT|TEXTAREA|SELECT|CANVAS|VIDEO)$/.test(x.nodeName))return false;   // form fields are always fresh, as before
+  if(isField(x))return !!x.id&&x.id===y.id&&x.getAttribute('type')===y.getAttribute('type');   // the same text box stays (no blink, keeps focus and keyboard)
+  if(/^(INPUT|TEXTAREA|SELECT|CANVAS|VIDEO)$/.test(x.nodeName))return false;   // other form fields are always fresh, as before
   return keyOf(x)===keyOf(y);
 }
 function syncAttrs(x,y){
@@ -3222,6 +3237,7 @@ function patchKids(a,b){
     if(!x){a.appendChild(y);continue}
     if(!sameNode(x,y)){a.replaceChild(y,x);continue}
     if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}
+    if(isField(x)){syncField(x,y);continue}
     syncAttrs(x,y);if(x.hasAttribute&&x.hasAttribute('data-keep'))continue;patchKids(x,y);
   }
   while(a.childNodes.length>bn.length)a.removeChild(a.lastChild);
@@ -5444,7 +5460,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='272';
+const VERSION='273';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
