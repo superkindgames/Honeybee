@@ -4976,7 +4976,7 @@ async function tlMake(){
   T.n=imgs.length;
   const W=720,H=1280;c.width=W;c.height=H;c.className='tl-media';
   const box=document.getElementById('tl-box');if(!box)return;box.replaceChildren(c);
-  const x=c.getContext('2d'),hold={slow:1600,normal:1000,fast:550}[S.tlSpeed||'normal'],fade=Math.min(420,hold*.45),total=imgs.length*hold+1400;
+  const x=c.getContext('2d'),hold={slow:2600,normal:1600,fast:1000}[S.tlSpeed||'normal'],fade=Math.min(420,hold*.45),total=imgs.length*hold+1400;
   const cover=(im,a)=>{const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;x.globalAlpha=a;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);x.globalAlpha=1};
   const pill=(t,cx,cy,fs,pad)=>{x.font='900 '+fs+'px Nunito,system-ui,sans-serif';const tw=x.measureText(t).width,w=tw+pad*2,h=fs*1.7;x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.roundRect?x.roundRect(cx-w/2,cy-h/2,w,h,h/2):x.rect(cx-w/2,cy-h/2,w,h);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,cx,cy+1)};
   const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
@@ -5381,7 +5381,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='270';
+const VERSION='271';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
