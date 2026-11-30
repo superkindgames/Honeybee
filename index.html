@@ -1729,7 +1729,15 @@ async function saveBackupFile(){
 }
 
 /* ---------- describing entries ---------- */
-const activeNap=()=>store.events.find(e=>e.cat==='nap'&&!e.end);
+/* running sleeps that belong together: the newest one and any started up to 24 h before it (an old forgotten one stays apart) */
+const openNaps=()=>{const o=store.events.filter(e=>e.cat==='nap'&&!e.end);if(!o.length)return o;const top=Math.max(...o.map(e=>e.at));return o.filter(e=>e.at>=top-864e5).sort((a,b)=>a.at-b.at)};
+const activeNap=()=>{const o=openNaps();return o.length?o[0]:null};   // the earliest of them: when the sleep really started
+/* a baby sleeps once at a time: waking ends the earliest running sleep and removes any second "sleep" started after it
+   (e.g. tapped again on another phone or the lock screen) */
+async function napWake(now){
+  const open=openNaps(),first=open[0];if(!first)return null;
+  if(!await safe(store.api.update(first.id,{end:now})))return null;
+  open.slice(1).forEach(e=>safe(store.api.remove(e.id)));return first}
 function title(e){
   if(isBF(e))return e.end?'Breastfeed · '+bfText(e):'Breastfeeding now · '+bfSide(e.side)+' '+dur(mm(Date.now()-e.segAt));
   if(e.cat==='feeding')return (FEED[e.type]||'Feeding')+(e.ml?' · '+amt(e.ml):'');
@@ -3062,12 +3070,15 @@ async function quickAdd(k){
   if(k.indexOf('bf:')===0){const a=activeBF();if(!a)return;if(k==='bf:done')await ACT.bfDone();else if(k.slice(3)!==a.side)await ACT.bfSwitch();return}
   if(k.indexOf('pick:')===0){const v={feed:'feeding',diaper:'diaper',pump:'pump'}[k.slice(5)];if(v)go(v);return}
   if(k.indexOf('ftype:')===0){go('feeding');return}   // Formula/Breastmilk tab tapped on an older iPhone: open Feed
+  let sleepIntent='';if(k.indexOf('sleep')===0){sleepIntent=k.split(':')[1]||'';k='sleep'}   // "sleep:wake" / "sleep:start" from the lock screen or widget
   const now=Date.now(),api=store.api,t=quickTpl();
   // a second lock-screen tap on the same kind within a few seconds is never logged twice
   {const cat=k==='feed'?'feeding':k==='sleep'?'nap':k,gap=k==='sleep'?6000:20000;quickAdd.last=quickAdd.last||{};
    if(now-(quickAdd.last[cat]||0)<gap||store.events.some(e=>e.cat===cat&&e.quick&&Math.abs(now-(k==='sleep'&&e.end?e.end:e.at))<gap)){toast('Already logged a moment ago');go('log');return}
    quickAdd.last[cat]=now}
-  if(k==='sleep'){const n=activeNap();if(n){await safe(api.update(n.id,{end:now}));toast('Woke up · slept '+dur((now-n.at)/60000))}
+  if(k==='sleep'){const n=activeNap(),wake=sleepIntent?sleepIntent==='wake':!!n;   // a baby sleeps once at a time
+    if(wake){if(n){const w=await napWake(now);if(w)toast('Woke up · slept '+dur((now-w.at)/60000))}}
+    else if(n)toast('Already sleeping since '+clock(n.at));
     else{const id=api.newId();await safe(api.set(id,{cat:'nap',at:now,by:S.me,end:null,quick:true}));toast('Sleep started',()=>api.remove(id))}return}
   const cat=k==='feed'?'feeding':k,id=api.newId();
   if(await safe(api.set(id,Object.assign({},t[k],{cat,at:now,by:S.me,quick:true}))))toast(CATS[cat]+' logged · tap it to change details',()=>api.remove(id));
@@ -3120,7 +3131,7 @@ async function nativeAction(a){
   if(!store.api||store.mode==='connecting'){pendingNA=a;return}
   if(a==='log'){go('log');return}
   if(a.indexOf('add:')===0){await quickAdd(a.slice(4));return}
-  if(a==='wake'){const n=activeNap();if(!n)return;const now=Date.now();if(await safe(store.api.update(n.id,{end:now})))toast('Woke up · slept '+dur((now-n.at)/60000))}
+  if(a==='wake'){const n=activeNap();if(!n)return;const now=Date.now(),w=await napWake(now);if(w)toast('Woke up · slept '+dur((now-w.at)/60000))}
   else if(a==='switch')await ACT.bfSwitch();
   else if(a==='done')await ACT.bfDone();
 }
@@ -4311,7 +4322,7 @@ const ACT={
     if(!S.me)return go('who');
     const api=store.api,now=Date.now(),a=activeNap();
     try{buzz(12)}catch(e){}
-    if(a){if(await safe(api.update(a.id,{end:now})))toast('Woke up · slept '+dur((now-a.at)/60000),()=>api.update(a.id,{end:null}))}
+    if(a){const w=await napWake(now);if(w)toast('Woke up · slept '+dur((now-w.at)/60000),()=>api.update(w.id,{end:null}))}
     else{const id=api.newId();if(await safe(api.set(id,{cat:'nap',at:now,by:S.me,end:null})))toast('Sleep started',()=>api.remove(id))}
   },
   remOpen(){S.remOpen=!S.remOpen;if(S.remOpen&&!rems().length&&!S.remNew)ACT.remNew();else render()},
@@ -4354,7 +4365,7 @@ const ACT={
       msg='Added '+DIAPER[S.sel]+(DSIZE[S.dsize]?' · '+DSIZE[S.dsize]:'');undo=()=>api.remove(id);
     }else if(v==='nap'){
       const a=activeNap();
-      if(a){if(!await safe(api.update(a.id,{end:now})))return;msg='Woke up · slept '+dur((now-a.at)/60000);undo=()=>api.update(a.id,{end:null})}
+      if(a){const w=await napWake(now);if(!w)return;msg='Woke up · slept '+dur((now-w.at)/60000);undo=()=>api.update(w.id,{end:null})}
       else{const id=api.newId();if(!await safe(api.set(id,{cat:'nap',at:now,by,end:null})))return;msg='Sleep started';undo=()=>api.remove(id)}
     }else if(v==='med'){
       if(!S.medSel)return;const id=api.newId(),ev={cat:'med',at:now,by,name:S.medSel,label:'Medicine: '+S.medSel};
@@ -4410,8 +4421,8 @@ const ACT={
     if(await safe(store.api.remove(id)))toast('Deleted '+title(ev),()=>store.api.set(id,body));
   },
   async wake(id){
-    const n=store.events.find(x=>x.id===id);if(!n||n.end)return;const now=Date.now();
-    if(await safe(store.api.update(id,{end:now})))toast('Woke up · slept '+dur((now-n.at)/60000),()=>store.api.update(id,{end:null}));
+    const n=store.events.find(x=>x.id===id);if(!n||n.end)return;const now=Date.now(),w=await napWake(now);
+    if(w)toast('Woke up · slept '+dur((now-w.at)/60000),()=>store.api.update(w.id,{end:null}));
   },
   undo(){if(undoFn){const f=undoFn;undoFn=null;safe(f());toastEl.hidden=true}},
   edit(id){S.swipeOpen=null;closeSwipes();const e=store.events.find(x=>x.id===id);if(!e)return;
@@ -5460,7 +5471,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='273';
+const VERSION='274';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

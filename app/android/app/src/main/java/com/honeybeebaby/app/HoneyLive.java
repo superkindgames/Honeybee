@@ -160,14 +160,14 @@ public class HoneyLive {
             v.setChronometer(R.id.c_sleep, base(sleepAt), null, true);
             String n = note(h, "sleep");
             if (n != null) { v.setTextViewText(R.id.x_sleep, n); v.setViewVisibility(R.id.x_sleep, View.VISIBLE); }
-            v.setOnClickPendingIntent(R.id.wake, tap(c, "sleep"));
+            v.setOnClickPendingIntent(R.id.wake, tap(c, "sleep:wake"));
             return v;
         }
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.live_grid);
         tile(c, v, h, "feed", "feed", "feedAt", act(h, "feed"), null);
         tile(c, v, h, "diaper", "diaper", "diaperAt", act(h, "diaper"), null);
         tile(c, v, h, "pump", "pump", "pumpAt", act(h, "pump"), null);
-        tile(c, v, h, "nap", "sleep", "wakeAt", "sleep", "Tap: start sleep");
+        tile(c, v, h, "nap", "sleep", "wakeAt", "sleep:start", "Tap: start sleep");
         long nf = num(h, "napFrom"), nt = num(h, "napTo");
         if (nf > 0 && nt > 0) {   // thin gold bar above the buttons: the next nap (the app's estimate)
             boolean now = h.optBoolean("napNow", false);
@@ -294,7 +294,7 @@ public class HoneyLive {
             v.setChronometer(R.id.sm_c, base(sleepAt), null, true);
             v.setTextViewText(R.id.sm_btn, "Woke up"); v.setViewVisibility(R.id.sm_btn, View.VISIBLE);
             v.setTextColor(R.id.sm_btn, 0xFF5B3FD9);
-            v.setOnClickPendingIntent(R.id.sm_btn, tap(c, "sleep"));
+            v.setOnClickPendingIntent(R.id.sm_btn, tap(c, "sleep:wake"));
         } else {
             long feedAt = num(h, "feedAt");
             v.setTextViewText(R.id.sm_t, feedAt > 0 ? "SINCE LAST FEED · tap and hold for more" : "GOLDFOX");
@@ -347,6 +347,57 @@ public class HoneyLive {
             if (code >= 300) lastErr = "error " + code;
             return code < 300;
         } catch (Exception e) { lastErr = "offline"; return false; }
+        finally { if (con != null) con.disconnect(); }
+    }
+
+    /** The family's running sleeps (any phone), earliest first, only those within 24 h of the newest (an old forgotten
+     *  one stays apart). Returns false if it couldn't check (offline): then this phone's own memory decides. */
+    static boolean openNaps(JSONObject c, java.util.List<String> ids, java.util.List<long[]> ats) {
+        HttpURLConnection con = null;
+        try {
+            String p = c.optString("project", ""), fam = c.optString("family", "");
+            if (fam.isEmpty() || p.isEmpty()) return false;
+            String u = "https://firestore.googleapis.com/v1/projects/" + p + "/databases/(default)/documents/families/" + URLEncoder.encode(fam, "UTF-8") + ":runQuery"
+                + (c.has("apiKey") ? "?key=" + URLEncoder.encode(c.optString("apiKey"), "UTF-8") : "");
+            JSONObject q = new JSONObject().put("structuredQuery", new JSONObject()
+                .put("from", new JSONArray().put(new JSONObject().put("collectionId", "events")))
+                .put("where", new JSONObject().put("compositeFilter", new JSONObject().put("op", "AND").put("filters", new JSONArray()
+                    .put(new JSONObject().put("fieldFilter", new JSONObject().put("field", new JSONObject().put("fieldPath", "cat")).put("op", "EQUAL").put("value", new JSONObject().put("stringValue", "nap"))))
+                    .put(new JSONObject().put("unaryFilter", new JSONObject().put("field", new JSONObject().put("fieldPath", "end")).put("op", "IS_NULL"))))))
+                .put("limit", 10));
+            con = (HttpURLConnection) new URL(u).openConnection();
+            con.setRequestMethod("POST"); con.setDoOutput(true); con.setConnectTimeout(8000); con.setReadTimeout(8000);
+            con.setRequestProperty("Content-Type", "application/json");
+            String tok = idToken(c); if (tok != null) con.setRequestProperty("Authorization", "Bearer " + tok);
+            try (OutputStream os = con.getOutputStream()) { os.write(q.toString().getBytes("UTF-8")); }
+            if (con.getResponseCode() >= 300) return false;
+            java.io.InputStream in = con.getInputStream(); java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096]; int n; while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            JSONArray rows = new JSONArray(bo.toString("UTF-8"));
+            java.util.List<Object[]> all = new java.util.ArrayList<>(); long top = 0;
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject doc = rows.getJSONObject(i).optJSONObject("document"); if (doc == null) continue;
+                JSONObject at = doc.optJSONObject("fields") == null ? null : doc.optJSONObject("fields").optJSONObject("at"); if (at == null) continue;
+                long t = at.has("integerValue") ? Long.parseLong(at.optString("integerValue", "0")) : (long) at.optDouble("doubleValue", 0);
+                String name = doc.optString("name", ""); all.add(new Object[]{name.substring(name.lastIndexOf('/') + 1), t}); top = Math.max(top, t);
+            }
+            all.sort((a, b) -> Long.compare((long) a[1], (long) b[1]));
+            for (Object[] o : all) if ((long) o[1] >= top - 86400000L) { ids.add((String) o[0]); ats.add(new long[]{(long) o[1]}); }
+            return true;
+        } catch (Exception e) { return false; }
+        finally { if (con != null) con.disconnect(); }
+    }
+    static void remove(JSONObject c, String docId) {
+        HttpURLConnection con = null;
+        try {
+            String p = c.optString("project", ""), fam = c.optString("family", "");
+            String u = "https://firestore.googleapis.com/v1/projects/" + p + "/databases/(default)/documents/families/" + URLEncoder.encode(fam, "UTF-8") + "/events/" + docId
+                + (c.has("apiKey") ? "?key=" + URLEncoder.encode(c.optString("apiKey"), "UTF-8") : "");
+            con = (HttpURLConnection) new URL(u).openConnection();
+            con.setRequestMethod("DELETE"); con.setConnectTimeout(8000); con.setReadTimeout(8000);
+            String tok = idToken(c); if (tok != null) con.setRequestProperty("Authorization", "Bearer " + tok);
+            con.getResponseCode();
+        } catch (Exception ignored) {}
         finally { if (con != null) con.disconnect(); }
     }
 
@@ -428,11 +479,12 @@ public class HoneyLive {
             }
             JSONObject before = copy(hub);
             String napId = c.optString("napId", "");
-            boolean napOpen = !napId.isEmpty();
+            // sleep: the button says what it means ("sleep:wake" / "sleep:start"); older ones send "sleep", then the card's state decides
+            boolean napOpen = key.equals("sleep") && (part.length > 1 ? "wake".equals(part[1]) : (!napId.isEmpty() || num(hub, "sleepAt") > 0));
             if (key.equals("sleep")) { if (napOpen) { hub.remove("sleepAt"); hub.put("wakeAt", ms); } else hub.put("sleepAt", ms); }
             else hub.put(key + "At", ms);
             // a choice from an opened card (60 ml, Poop…) turns green with ✓ right away; the card closes once it's saved
-            boolean picked = hub.has("pick") && !hub.isNull("pick") && part.length >= 2;
+            boolean picked = !key.equals("sleep") && hub.has("pick") && !hub.isNull("pick") && part.length >= 2;
             if (picked) hub.put("chosen", kind);
             else { hub.put("flash", "✓ Logged " + clock(ms) + " · tap to edit"); hub.put("flashKind", key); hub.remove("pick"); }
             show(ctx, hub);
@@ -440,9 +492,23 @@ public class HoneyLive {
 
             boolean ok;
             if (key.equals("sleep")) {
+                // a baby sleeps once at a time: look at the family's running sleeps first (any phone started them)
+                java.util.List<long[]> openAt = new java.util.ArrayList<>(); java.util.List<String> openId = new java.util.ArrayList<>();
+                boolean checked = openNaps(c, openId, openAt);
                 if (napOpen) {
-                    ok = write(c, napId, new JSONObject().put("end", ms), new String[]{"end"});
+                    // wake: end the earliest running sleep, remove any second one started after it
+                    if (openId.isEmpty() && !napId.isEmpty()) openId.add(napId);
+                    if (!openId.isEmpty()) {
+                        ok = write(c, openId.get(0), new JSONObject().put("end", ms), new String[]{"end"});
+                        if (ok) for (int i = 1; i < openId.size(); i++) remove(c, openId.get(i));
+                    } else ok = true;
                     if (ok) c.put("napId", "");
+                } else if (checked && !openId.isEmpty()) {
+                    // already sleeping (started on the other phone or in the app): don't start a second one
+                    ok = true; long at0 = openAt.get(0)[0];
+                    c.put("napId", openId.get(0));
+                    hub.put("sleepAt", at0); if (before.has("wakeAt")) hub.put("wakeAt", before.get("wakeAt"));
+                    hub.put("flash", "✓ Already sleeping since " + clock(at0)); hub.put("flashKind", "sleep");
                 } else {
                     String nid = newId();
                     ok = write(c, nid, new JSONObject().put("cat", "nap").put("at", ms).put("by", me).put("end", JSONObject.NULL).put("quick", true), null);

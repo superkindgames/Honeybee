@@ -286,7 +286,8 @@ enum HoneyQuick {
             return
         }
         let before = hub
-        let napOpen = !((c["napId"] as? String) ?? "").isEmpty
+        // sleep: the button says what it means ("sleep:wake" / "sleep:start"); older cards send "sleep", then the card's own state decides
+        let napOpen = key == "sleep" && (part.count > 1 ? part[1] == "wake" : (!((c["napId"] as? String) ?? "").isEmpty || hub["sleepAt"] != nil))
         // 1) show it on the lock screen straight away (feels instant), then save in the background
         if key == "sleep" {
             if napOpen { hub["sleepAt"] = nil; hub["wakeAt"] = NSNumber(value: ms) } else { hub["sleepAt"] = NSNumber(value: ms) }
@@ -294,7 +295,7 @@ enum HoneyQuick {
             hub[key + "At"] = NSNumber(value: ms)
         }
         // a choice from an opened card (60 ml, Poop…) turns green with ✓ right away; the card closes once it's saved
-        let picked = hub["pick"] != nil && part.count >= 2
+        let picked = key != "sleep" && hub["pick"] != nil && part.count >= 2
         if picked {
             hub["chosen"] = kind
         } else {
@@ -307,9 +308,23 @@ enum HoneyQuick {
         // 2) save to the family log
         var ok = false
         if key == "sleep" {
-            if napOpen, let nap = c["napId"] as? String {
-                ok = await write(c, id: nap, fields: ["end": NSNumber(value: ms)], mask: ["end"])
+            // a baby sleeps once at a time: look at the family's running sleeps first (any phone started them)
+            let open = await openNaps(c)
+            if napOpen {
+                // wake: end the earliest running sleep, remove any second one started after it
+                var ids = (open ?? []).map { $0.0 }
+                if ids.isEmpty, let nap = c["napId"] as? String, !nap.isEmpty { ids = [nap] }
+                if let first = ids.first {
+                    ok = await write(c, id: first, fields: ["end": NSNumber(value: ms)], mask: ["end"])
+                    if ok { for extra in ids.dropFirst() { await remove(c, id: extra) } }
+                } else { ok = true }
                 if ok { c["napId"] = "" }
+            } else if let running = open?.first {
+                // already sleeping (started on the other phone or in the app): don't start a second one
+                ok = true
+                c["napId"] = running.0
+                hub["sleepAt"] = NSNumber(value: running.1); hub["wakeAt"] = before["wakeAt"]
+                hub["flash"] = "✓ Already sleeping since \(clock(Date(timeIntervalSince1970: running.1 / 1000)))"; hub["flashKind"] = "sleep"
             } else {
                 let id = newId()
                 ok = await write(c, id: id, fields: ["cat": "nap", "at": NSNumber(value: ms), "by": me, "end": NSNull(), "quick": true])
@@ -345,6 +360,43 @@ enum HoneyQuick {
         c["hub"] = hub
         save(c)
         await refresh(hub)
+    }
+
+    /// the family's running sleeps (any phone): [(id, start ms)], earliest first; only those within 24 h of the newest
+    /// (an old forgotten one stays apart). nil = couldn't check (offline): then this phone's own memory decides.
+    static func openNaps(_ c: [String: Any]) async -> [(String, Double)]? {
+        guard let p = c["project"] as? String, let fam = c["family"] as? String, !fam.isEmpty,
+              var comp = URLComponents(string: "https://firestore.googleapis.com/v1/projects/\(p)/databases/(default)/documents/families/\(fam):runQuery") else { return nil }
+        if let k = c["apiKey"] as? String { comp.queryItems = [URLQueryItem(name: "key", value: k)] }
+        guard let url = comp.url else { return nil }
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"; req.timeoutInterval = 8
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let t = await idToken(c) { req.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
+        let filters: [[String: Any]] = [["fieldFilter": ["field": ["fieldPath": "cat"], "op": "EQUAL", "value": ["stringValue": "nap"]]],
+                                        ["unaryFilter": ["field": ["fieldPath": "end"], "op": "IS_NULL"]]]
+        let q: [String: Any] = ["structuredQuery": ["from": [["collectionId": "events"]], "where": ["compositeFilter": ["op": "AND", "filters": filters]], "limit": 10]]
+        req.httpBody = try? JSONSerialization.data(withJSONObject: q)
+        guard let (d, r) = try? await URLSession.shared.data(for: req), (r as? HTTPURLResponse)?.statusCode == 200,
+              let rows = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]] else { return nil }
+        var out: [(String, Double)] = []
+        for row in rows {
+            guard let doc = row["document"] as? [String: Any], let name = doc["name"] as? String,
+                  let f = doc["fields"] as? [String: Any], let atv = f["at"] as? [String: Any] else { continue }
+            let at = Double((atv["integerValue"] as? String) ?? "") ?? (atv["doubleValue"] as? Double) ?? 0
+            out.append((String(name.split(separator: "/").last ?? ""), at))
+        }
+        guard let top = out.map({ $0.1 }).max() else { return out }
+        return out.filter { $0.1 >= top - 86_400_000 }.sorted { $0.1 < $1.1 }
+    }
+    static func remove(_ c: [String: Any], id: String) async {
+        guard let p = c["project"] as? String, let fam = c["family"] as? String, !fam.isEmpty,
+              var comp = URLComponents(string: "https://firestore.googleapis.com/v1/projects/\(p)/databases/(default)/documents/families/\(fam)/events/\(id)") else { return }
+        if let k = c["apiKey"] as? String { comp.queryItems = [URLQueryItem(name: "key", value: k)] }
+        guard let url = comp.url else { return }
+        var req = URLRequest(url: url); req.httpMethod = "DELETE"; req.timeoutInterval = 8
+        if let t = await idToken(c) { req.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
+        _ = try? await URLSession.shared.data(for: req)
     }
 
     /// LIVE-B: tell the family database this phone's lock-screen card address (devices/<this phone>), so the

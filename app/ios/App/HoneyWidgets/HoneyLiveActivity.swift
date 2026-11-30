@@ -223,7 +223,7 @@ private struct HubGrid: View {
                         }
                     }
                     Spacer(minLength: 4)
-                    QuickButton(kind: "sleep") {
+                    QuickButton(kind: "sleep:wake") {
                         Text("Woke up")
                             .font(.system(size: 20, weight: .black, design: .rounded))
                             .foregroundColor(sleepDeep)
@@ -252,7 +252,7 @@ private struct HubGrid: View {
                 }
                 HStack(spacing: 4) {
                     Tile(kind: act("feed"), name: "Feed", symbol: "drop.fill", tint: feedRose, bg: feedSoft, since: h.feedAt, note: note("feed"), live: false, height: th)
-                    Tile(kind: "sleep", name: "Awake", symbol: "sun.max.fill", tint: sleepBlue, bg: napSoft,
+                    Tile(kind: "sleep:start", name: "Awake", symbol: "sun.max.fill", tint: sleepBlue, bg: napSoft,
                          since: h.wakeAt, note: note("sleep") ?? "Tap: start sleep", live: false, height: th)
                 }
             }
@@ -630,7 +630,7 @@ private struct GFTheme {
         switch k {
         case "feed": return dark ? feedSoft : Color(red: 1, green: 0xE0/255, blue: 0xE8/255)
         case "diaper": return dark ? diaperSoft : Color(red: 1, green: 0xF0/255, blue: 0xD2/255)
-        case "pump": return dark ? pumpSoft : Color(red: 0xD7/255, green: 0xF6/255, blue: 0xFB/255)
+        case "pump": return dark ? pumpSoft : Color(red: 0xD7/255, green: 0xF6/255, blue: 0xFB/255)   // sleep:start and others: sleep colours
         default: return dark ? napSoft : Color(red: 0xEC/255, green: 0xE6/255, blue: 0xFF/255)
         }
     }
@@ -782,13 +782,13 @@ struct GFLogView: View {
             HStack(spacing: 5) {
                 GFLogTile(kind: "pump", symbol: "bolt.heart.fill", tint: pumpPink, big: gfSince(s.pumpAt, now), small: "Pump", t: t)
                 if let sl = s.sleepAt {
-                    GFTap(kind: "sleep") {
+                    GFTap(kind: "sleep:wake") {
                         HStack(spacing: 6) {
                             GFSleepTile(at: sl, now: now, compact: true)
                         }
                     }
                 } else {
-                    GFLogTile(kind: "sleep", symbol: "sun.max.fill", tint: sleepBlue, big: gfSince(s.wakeAt, now), small: "Awake · start sleep", t: t)
+                    GFLogTile(kind: "sleep:start", symbol: "sun.max.fill", tint: sleepBlue, big: gfSince(s.wakeAt, now), small: "Awake · start sleep", t: t)
                 }
             }
         }
