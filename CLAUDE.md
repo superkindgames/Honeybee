@@ -19,6 +19,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Few words, clearly clickable: keep every card and line short. Anything tappable shows it with a visible button, chevron or icon inside it (e.g. a "Click for details ›" pill), never a small grey "tap for…" note.
 - Logging screens always follow the easy-add order: pick what → amount → the big log button. Anything optional (extras, notes, details) goes below that button, never above it.
 - Big, easy controls over tiny ones: prefer − / + steppers and full-size buttons to small edit icons.
+- Choosing never flashes: picking a chip, tab or type (on screens and in sheets) updates in place, with no blink, replayed slide-in or lost keyboard. Open sheets are patched, not rebuilt.
 - Close buttons: the ✕ always sits on the far right; any other buttons (Log, See, Undo…) go to its left.
 - Mockups and choices: one master page only (no new pages); every choice gets a unique code (e.g. MEALS-A), and list only the open picks in chat.
   Current master page (since 29 Nov 2026): https://claude.ai/artifact/RbvbyZkLkfyZJjgtn2V2dm (the older "Seven Calm Upgrades" page is retired).
