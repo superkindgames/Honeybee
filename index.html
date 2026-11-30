@@ -1448,17 +1448,15 @@ function hoCard(){
   const N=O.filter(e=>e.cat==='nap'&&e.end),slept=N.reduce((a,e)=>a+(e.end-e.at)/6e4,0);
   const D=O.filter(e=>e.cat==='diaper'),pee=D.filter(e=>e.kind==='wet'||e.kind==='both').length,poo=D.filter(e=>e.kind==='dirty'||e.kind==='both').length;
   const rest=O.filter(e=>e.cat!=='feeding'&&e.cat!=='nap'&&e.cat!=='diaper'),last=a=>a.length?a.reduce((m,e)=>e.at>m.at?e:m,a[0]):null;
-  const st=(c,t,v,sub)=>'<div class="hst c-'+c+'"><span class="t">'+t+'</span><span class="v">'+v+'</span><span class="s">'+sub+'</span></div>';
+  const st=(c,t,v,sub,go)=>'<div class="hst c-'+c+(go?' going':'')+'">'+(go?'<span class="sheen" aria-hidden="true"></span>':'')+'<span class="t">'+t+'</span><span class="v">'+v+'</span><span class="s">'+sub+'</span></div>';
   const sinceDay=dayStartMs(S.hoSince)===dayStartMs(Date.now())?'':' '+new Date(S.hoSince).toLocaleDateString(undefined,{weekday:'short'});
   let h='<section class="hocard" aria-label="While you were away"><div class="hotop"><div><b>While you were away</b><small>Since '+clock(S.hoSince)+sinceDay+' · '+esc(who.join(' & '))+' logged '+pl(O.length,'thing')+'</small></div><button class="nx" data-a="hoX" aria-label="Got it">✕</button></div><div class="hogrid">';
   h+=st('feeding','Milk',F.length?pl(F.length,'feed'):'–',F.length?(ml?amt(ml):'')+(ml&&bf?' · ':'')+(bf?pl(bf,'breastfeed'):'')+' · last '+ago(last(F).at):'none logged');
-  h+=st('nap','Sleep',N.length?pl(N.length,'nap'):'–',N.length?dur(Math.round(slept)):'none logged');
+  const a=activeNap(),now=Date.now();   // a sleep still running counts too: "8h 31m · 1:34 – Current"
+  h+=a?st('nap','Sleep',dur((now-a.at)/6e4),(N.length?pl(N.length,'nap')+' + ':'')+clock(a.at)+' – Current',true)
+     :st('nap','Sleep',N.length?pl(N.length,'nap'):'–',N.length?dur(Math.round(slept)):'none logged');
   h+=st('diaper','Diapers',D.length?String(D.length):'–',D.length?pee+' pee · '+poo+' poop':'none logged');
   h+='</div>';
-  const a=activeNap(),b=activeBF(),now=Date.now();
-  const right=a?'asleep for '+dur((now-a.at)/6e4)+' (since '+clock(a.at)+')':b?'breastfeeding now':'';
-  const notes=rest.slice(0,3).map(e=>esc(title(e))).join(', ')+(rest.length>3?' +'+(rest.length-3):'');
-  if(right||notes)h+='<p class="holine">'+(right?'<b>Right now:</b> '+right:'')+(right&&notes?'<br>':'')+(notes?'<b>Also:</b> '+notes:'')+'</p>';
   h+='<div class="hobtns"><button class="btn hosee" data-a="go" data-v="log">See all '+O.length+'</button><button class="btn hogot" data-a="hoX">Got it</button></div></section>';
   return h;
 }
@@ -5383,7 +5381,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='269';
+const VERSION='270';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
