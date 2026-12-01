@@ -25,6 +25,9 @@
 		CBDD0219ABB166B7946826FA /* HoneyWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E72D0A7F735D18C504D0C9B8 /* HoneyWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D46705A45345F8B452DBFDAD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E3AA428292DE95932EB7B6C5 /* Assets.xcassets */; };
 		F364A157965D070FF156B1E6 /* HoneyNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326F78FC34A006A31C136817 /* HoneyNative.swift */; };
+		6756D4B70911896C824CC9E7 /* GoldfoxWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D93970F6393210B7FC034AFC /* GoldfoxWatchApp.swift */; };
+		10CACC7F703088751C26308A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 14C9035A83574FD3DCB38358 /* Assets.xcassets */; };
+		409B955942C52266DFF10704 /* GoldfoxWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 04807B9372AABFD1BED0197E /* GoldfoxWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,6 +37,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = A08F6A6CE8E9E2285F9D4A61;
 			remoteInfo = HoneyWidgets;
+		};
+		3124A46B6BDC7BCABA19DA5D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 589C0E27EBCC53B46F3161F6;
+			remoteInfo = GoldfoxWatch;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -47,6 +57,17 @@
 				CBDD0219ABB166B7946826FA /* HoneyWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E17A4FCB296CF0035F19A78E /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				409B955942C52266DFF10704 /* GoldfoxWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -73,6 +94,10 @@
 		D09F40ADBDC8B3565B724254 /* HoneyWidgetsBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HoneyWidgetsBundle.swift; sourceTree = "<group>"; };
 		E3AA428292DE95932EB7B6C5 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E72D0A7F735D18C504D0C9B8 /* HoneyWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HoneyWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D93970F6393210B7FC034AFC /* GoldfoxWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldfoxWatchApp.swift; sourceTree = "<group>"; };
+		B1B8347F2EC10A396AEA8C55 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		14C9035A83574FD3DCB38358 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		04807B9372AABFD1BED0197E /* GoldfoxWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoldfoxWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -92,6 +117,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		199F3DA8324C5732BC9DD4EC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -103,6 +135,7 @@
 				504EC3051FED79650016851F /* Products */,
 				BBF5A87A452A7CC45C084694 /* Frameworks */,
 				513E718074FB3A63BD1EB676 /* HoneyWidgets */,
+				1DCF0AD8C369166964889862 /* GoldfoxWatch */,
 			);
 			sourceTree = "<group>";
 		};
@@ -111,6 +144,7 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				E72D0A7F735D18C504D0C9B8 /* HoneyWidgets.appex */,
+				04807B9372AABFD1BED0197E /* GoldfoxWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -163,6 +197,16 @@
 			name = iOS;
 			sourceTree = "<group>";
 		};
+		1DCF0AD8C369166964889862 /* GoldfoxWatch */ = {
+			isa = PBXGroup;
+			children = (
+				D93970F6393210B7FC034AFC /* GoldfoxWatchApp.swift */,
+				14C9035A83574FD3DCB38358 /* Assets.xcassets */,
+				B1B8347F2EC10A396AEA8C55 /* Info.plist */,
+			);
+			path = GoldfoxWatch;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -174,11 +218,13 @@
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
 				9A709CB8A997DEF42D2AA2D3 /* Embed Foundation Extensions */,
+				E17A4FCB296CF0035F19A78E /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				C3173B0B89D690C33B0C9EE5 /* PBXTargetDependency */,
+				BDA8DB167A5F27A2355F694A /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -204,6 +250,23 @@
 			productName = HoneyWidgets;
 			productReference = E72D0A7F735D18C504D0C9B8 /* HoneyWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
+		};
+		589C0E27EBCC53B46F3161F6 /* GoldfoxWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1D9A1AE75E87300AECCAFC43 /* Build configuration list for PBXNativeTarget "GoldfoxWatch" */;
+			buildPhases = (
+				A1D2344A74F48E0B185AB497 /* Sources */,
+				199F3DA8324C5732BC9DD4EC /* Frameworks */,
+				6DB8152574E200C86621D8EE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GoldfoxWatch;
+			productName = GoldfoxWatch;
+			productReference = 04807B9372AABFD1BED0197E /* GoldfoxWatch.app */;
+			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
@@ -239,6 +302,7 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				A08F6A6CE8E9E2285F9D4A61 /* HoneyWidgets */,
+				589C0E27EBCC53B46F3161F6 /* GoldfoxWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -266,6 +330,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6DB8152574E200C86621D8EE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10CACC7F703088751C26308A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -290,6 +362,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1D2344A74F48E0B185AB497 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6756D4B70911896C824CC9E7 /* GoldfoxWatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -298,6 +378,12 @@
 			name = HoneyWidgets;
 			target = A08F6A6CE8E9E2285F9D4A61 /* HoneyWidgets */;
 			targetProxy = 9216D05E943763263D24EA40 /* PBXContainerItemProxy */;
+		};
+		BDA8DB167A5F27A2355F694A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = GoldfoxWatch;
+			target = 589C0E27EBCC53B46F3161F6 /* GoldfoxWatch */;
+			targetProxy = 3124A46B6BDC7BCABA19DA5D /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -543,6 +629,53 @@
 			};
 			name = Release;
 		};
+		B8BFC1CB5328C55D65C8153B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GoldfoxWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.honeybeebaby.app.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		456CC7041D76B55A45E28AD9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GoldfoxWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.honeybeebaby.app.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -569,6 +702,15 @@
 			buildConfigurations = (
 				9F84388101B976365C811BAD /* Release */,
 				4318B920BDC0C98EF85F3A4B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1D9A1AE75E87300AECCAFC43 /* Build configuration list for PBXNativeTarget "GoldfoxWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B8BFC1CB5328C55D65C8153B /* Debug */,
+				456CC7041D76B55A45E28AD9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

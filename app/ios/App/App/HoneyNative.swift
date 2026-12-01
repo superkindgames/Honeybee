@@ -2,6 +2,7 @@
 import Foundation
 import UIKit
 import Capacitor
+import WatchConnectivity
 #if canImport(ActivityKit)
 import ActivityKit
 #endif
@@ -288,3 +289,41 @@ struct GoldfoxShortcuts: AppShortcutsProvider {
     }
 }
 #endif
+
+// ---------- WATCH-A: hand the family settings and latest times to the Apple Watch app ----------
+final class GFWatchLink: NSObject, WCSessionDelegate {
+    static let shared = GFWatchLink()
+    private var pending: [String: Any]?
+    func start() {
+        guard WCSession.isSupported() else { return }
+        WCSession.default.delegate = self
+        WCSession.default.activate()
+        GFShare.onChange = { [weak self] o in self?.send(o) }
+        let o = GFShare.load(); if !o.isEmpty { send(o) }
+    }
+    /// only plain values can travel to the watch (no "empty" markers)
+    private func clean(_ v: Any) -> Any? {
+        if v is NSNull { return nil }
+        if let d = v as? [String: Any] { var o: [String: Any] = [:]; for (k, x) in d { if let c = clean(x) { o[k] = c } }; return o }
+        if let a = v as? [Any] { return a.compactMap { clean($0) } }
+        if v is String || v is NSNumber || v is Bool || v is Int || v is Double { return v }
+        return nil
+    }
+    func send(_ o: [String: Any]) {
+        guard WCSession.isSupported() else { return }
+        let s = WCSession.default
+        guard s.activationState == .activated, s.isPaired, s.isWatchAppInstalled else { pending = o; return }
+        var ctx: [String: Any] = [:]
+        if let q = o["q"], let c = clean(q) { ctx["q"] = c }
+        if let h = o["hub"], let c = clean(h) { ctx["hub"] = c }
+        ctx["at"] = Date().timeIntervalSince1970
+        try? s.updateApplicationContext(ctx)
+        pending = nil
+    }
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        if let p = pending { DispatchQueue.main.async { self.send(p) } }
+    }
+    func sessionDidBecomeInactive(_ session: WCSession) {}
+    func sessionDidDeactivate(_ session: WCSession) { WCSession.default.activate() }
+    func sessionWatchStateDidChange(_ session: WCSession) { let o = GFShare.load(); if !o.isEmpty { send(o) } }
+}
