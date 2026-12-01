@@ -158,3 +158,133 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
     }
     #endif
 }
+
+// ---------- VOICE-A: log with Siri ("Hey Siri, log a feed in Goldfox"). Same saving as the lock-screen buttons. ----------
+#if canImport(AppIntents) && canImport(ActivityKit)
+import AppIntents
+
+@available(iOS 17.0, *)
+enum GFVoice {
+    /// runs the same quick add as the lock screen, then says what happened
+    static func run(_ kind: String, _ said: String) async -> String {
+        await HoneyQuick.run(kind)
+        let h = HoneyQuick.config()["hub"] as? [String: Any] ?? [:]
+        let flash = (h["flash"] as? String) ?? ""
+        if flash.hasPrefix("Couldn’t") { return "Sorry, that didn’t save. Please open Goldfox." }
+        if flash.contains("Already") { return "That was already logged a moment ago." }
+        return said
+    }
+    static func feedType() -> String {
+        let tpl = (HoneyQuick.config()["tpl"] as? [String: Any])?["feed"] as? [String: Any]
+        let t = (tpl?["type"] as? String) ?? "formula"
+        return t == "breastmilk" ? "breastmilk" : "formula"
+    }
+    static func ago(_ ms: Double?) -> String {
+        guard let ms = ms, ms > 0 else { return "" }
+        let m = max(0, Int((Date().timeIntervalSince1970 * 1000 - ms) / 60000)), h = m / 60
+        return h > 0 ? "\(h) hour\(h == 1 ? "" : "s") \(m % 60) minutes ago" : "\(m) minute\(m == 1 ? "" : "s") ago"
+    }
+}
+
+@available(iOS 17.0, *)
+enum GFDiaperKind: String, AppEnum {
+    case pee = "wet", poop = "dirty", both = "both"
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Diaper"
+    static var caseDisplayRepresentations: [GFDiaperKind: DisplayRepresentation] = [.pee: "Pee", .poop: "Poop", .both: "Pee and poop"]
+}
+
+@available(iOS 17.0, *)
+struct GFLogFeed: AppIntent {
+    static var title: LocalizedStringResource = "Log a feed"
+    static var description = IntentDescription("Log a bottle feed in Goldfox.")
+    static var openAppWhenRun = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    @Parameter(title: "Amount (ml)", requestValueDialog: IntentDialog("How much, in ml?")) var ml: Int
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let t = GFVoice.feedType(), ml = max(5, min(400, ml))
+        let msg = await GFVoice.run("feed:\(t):\(ml)", "Logged \(t == "breastmilk" ? "breastmilk" : "formula"), \(ml) ml.")
+        return .result(dialog: IntentDialog(stringLiteral: msg))
+    }
+}
+@available(iOS 17.0, *)
+struct GFLogDiaper: AppIntent {
+    static var title: LocalizedStringResource = "Log a diaper"
+    static var description = IntentDescription("Log a diaper change in Goldfox.")
+    static var openAppWhenRun = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    @Parameter(title: "Kind", requestValueDialog: IntentDialog("Pee, poop, or both?")) var kind: GFDiaperKind
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let name = kind == .pee ? "pee" : kind == .poop ? "poop" : "pee and poop"
+        let msg = await GFVoice.run("diaper:\(kind.rawValue)", "Logged a diaper, \(name).")
+        return .result(dialog: IntentDialog(stringLiteral: msg))
+    }
+}
+@available(iOS 17.0, *)
+struct GFLogPump: AppIntent {
+    static var title: LocalizedStringResource = "Log pumping"
+    static var description = IntentDescription("Log pumped milk in Goldfox.")
+    static var openAppWhenRun = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    @Parameter(title: "Amount (ml)", requestValueDialog: IntentDialog("How much, in ml?")) var ml: Int
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let ml = max(5, min(600, ml))
+        let msg = await GFVoice.run("pump:\(ml)", "Logged \(ml) ml pumped.")
+        return .result(dialog: IntentDialog(stringLiteral: msg))
+    }
+}
+@available(iOS 17.0, *)
+struct GFStartSleep: AppIntent {
+    static var title: LocalizedStringResource = "Start sleep"
+    static var description = IntentDescription("Start a sleep timer in Goldfox.")
+    static var openAppWhenRun = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let msg = await GFVoice.run("sleep:start", "Sleep started. Sweet dreams.")
+        let h = HoneyQuick.config()["hub"] as? [String: Any] ?? [:]
+        let already = ((h["flash"] as? String) ?? "").contains("Already sleeping")
+        return .result(dialog: IntentDialog(stringLiteral: already ? "Already sleeping, the timer is running." : msg))
+    }
+}
+@available(iOS 17.0, *)
+struct GFWokeUp: AppIntent {
+    static var title: LocalizedStringResource = "Woke up"
+    static var description = IntentDescription("End the running sleep in Goldfox.")
+    static var openAppWhenRun = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let msg = await GFVoice.run("sleep:wake", "Woke up. Sleep saved.")
+        return .result(dialog: IntentDialog(stringLiteral: msg))
+    }
+}
+@available(iOS 17.0, *)
+struct GFLastFeed: AppIntent {
+    static var title: LocalizedStringResource = "Last feed"
+    static var description = IntentDescription("Hear when the last feed was.")
+    static var openAppWhenRun = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let h = HoneyQuick.config()["hub"] as? [String: Any] ?? [:]
+        let at = (h["feedAt"] as? NSNumber)?.doubleValue
+        let a = GFVoice.ago(at)
+        return .result(dialog: IntentDialog(stringLiteral: a.isEmpty ? "No feed logged yet." : "The last feed was \(a)."))
+    }
+}
+
+@available(iOS 17.0, *)
+struct GoldfoxShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: GFLogFeed(), phrases: ["Log a feed in \(.applicationName)", "Log feed in \(.applicationName)", "\(.applicationName) log a feed"],
+                    shortTitle: "Log a feed", systemImageName: "drop.fill")
+        AppShortcut(intent: GFLogDiaper(), phrases: ["Log a diaper in \(.applicationName)", "Log a nappy in \(.applicationName)", "\(.applicationName) log a diaper"],
+                    shortTitle: "Log a diaper", systemImageName: "sparkles")
+        AppShortcut(intent: GFStartSleep(), phrases: ["Start sleep in \(.applicationName)", "Baby is asleep in \(.applicationName)", "\(.applicationName) start sleep"],
+                    shortTitle: "Start sleep", systemImageName: "moon.zzz.fill")
+        AppShortcut(intent: GFWokeUp(), phrases: ["Woke up in \(.applicationName)", "Baby woke up in \(.applicationName)", "\(.applicationName) woke up"],
+                    shortTitle: "Woke up", systemImageName: "sun.max.fill")
+        AppShortcut(intent: GFLogPump(), phrases: ["Log pumping in \(.applicationName)", "\(.applicationName) log pumping"],
+                    shortTitle: "Log pumping", systemImageName: "bolt.heart.fill")
+        AppShortcut(intent: GFLastFeed(), phrases: ["When was the last feed in \(.applicationName)", "Last feed in \(.applicationName)"],
+                    shortTitle: "Last feed", systemImageName: "clock")
+    }
+}
+#endif
