@@ -1294,12 +1294,17 @@ function buzz(p){if(SET.buzz==='off')return;try{navigator.vibrate&&navigator.vib
    isn't ready quickly (slow first visit on the web), the splash just fades. ---------- */
 const INTRO=true;
 let introDone;const INTRO_DONE=new Promise(r=>{introDone=r});   // resolves when Goldie has left (or there's no intro)
+let dataReady;const DATA_READY=new Promise(r=>{dataReady=r});   // resolves once the log is on screen (saved copy or first sync)
 (function intro(){
   const sp=document.getElementById('splash');if(!sp)return;
   if(!INTRO||document.documentElement.classList.contains('nosplash')){sp.remove();introDone();return}
   const RUN=1634,FADE=300,WAIT=3200,MAXLAG=3000;let started=false,gone=false;
-  const out=()=>{if(gone)return;gone=true;sp.classList.add('out');introDone();setTimeout(()=>sp.remove(),FADE+80)};
-  sp.addEventListener('pointerdown',out);   // tap to skip
+  // after Goldie has gone, the gold logo screen stays until the log is ready (at most 3 s more), so Home never appears
+  // half-loaded and then jumps; a tap skips straight away
+  const out=skip=>{if(gone)return;gone=true;introDone();
+    (skip===true?Promise.resolve():Promise.race([DATA_READY,new Promise(r=>setTimeout(r,3000))]))
+      .then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),FADE+80)})))};
+  sp.addEventListener('pointerdown',()=>out(true));   // tap to skip
   const pic=new Image();pic.alt='';pic.className='irun';pic.decoding='async';
   // She starts moving as soon as her picture is ready (no waiting on the app). The heavy part of startup, connecting
   // to the family's data, waits until she has run off (see the start of the app below), so the phone isn't busy while
@@ -1605,7 +1610,7 @@ function startLocal(){
     photoAdd:async()=>{throw new Error('local')},photoDel:async()=>{},photoFull:async()=>null
   };
   if(!data.meta.presets){data.meta.custom={labels:mergePresets((data.meta.custom&&data.meta.custom.labels)||[]).slice(0,40)};data.meta.presets={v:1,at:Date.now()};save()}
-  emit();
+  emit();setTimeout(dataReady,60);
 }
 async function safe(p){
   try{await p;return true}
@@ -2266,7 +2271,7 @@ const VIEWS={
     if(pregOn())return pregHome();
     if(needOb())return obView();
     const t0=dayStartMs(Date.now()),t1=dayStartMs(t0+36*36e5),today=store.events.filter(e=>e.at>=t0&&e.at<t1).length;   // same as dayLabel()==='Today', without making a Date per event
-    return header()+(FIREBASE_CONFIG&&!FAMILY&&!SBX?connectBox():'')+joinReqs()+hoCard()+
+    return header()+(FIREBASE_CONFIG&&!FAMILY&&!SBX?connectBox():'')+joinReqs()+
       '<div class="tiles">'+homeOrder().filter(c=>hiddenTiles().indexOf(c)<0).map((c,ti,TA)=>{const l=lastLine(c);return '<button class="tile c-'+c+(l&&l.live?' going':'')+'" data-a="'+(c==='nap'?'sleepTap':'go')+'" data-v="'+c+'" data-cat="'+c+'"><span class="ic">'+ICON[c]+'</span><span class="tt"><b>'+TILE[c]+'</b>'+(l?'<small'+(l.live?' class="live'+(l.big?' napnow':'')+'"':'')+'>'+esc(l.t)+'</small>':'')+'</span><span class="chev">›</span>'+(ti===TA.length-1?'<span class="tpen" role="button" data-a="go" data-v="edithome" aria-label="Edit Home tiles">✎</span>':'')+(l&&l.live?'<i class=\"sheen\" aria-hidden=\"true\"></i>':'')+'</button>'}).join('')+'</div>'+'<button class="qlink" data-a="go" data-v="edithome">✎ Edit tiles</button>';
   },
   feeding(){return S.feedType==='breastfeed'?nurseScreen():amountScreen('feeding','Type',FEED,S.feedType,'feedType')},
@@ -2626,7 +2631,12 @@ function remindBox(){
    due is still listed in Overview › Day (Care), so nothing is lost. */
 const NUDGE_TXT={temp:'Time for a temperature check',wash:'Bath time',teeth:'Time to clean gums and teeth',nails:'Nails may need a trim'};
 let nudgeDone=false,nudgeT=0;
+/* calm start: no pop-ups (care reminders, achievements) during the first minute after the app opens */
+let openAt=Date.now();const CALM=60000;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)openAt=Date.now()});
+const calmWait=()=>Math.max(0,openAt+CALM-Date.now());
 function nudgeCheck(){
+  {const w=calmWait();if(w>0){clearTimeout(nudgeCheck.w);nudgeCheck.w=setTimeout(nudgeCheck,w+300);return}}
   if(nudgeDone||document.hidden||S.view!=='home'||pregOn()||S.join||!store.api||store.mode==='connecting'||!sheetEl.hidden)return;
   nudgeDone=true;
   {const m=document.getElementById('nudge');if(m&&!m.hidden&&m.dataset.med)return}
@@ -2690,6 +2700,7 @@ function medNudge(){
   const el0=document.getElementById('nudge'),d=!document.hidden&&store.api&&store.mode!=='connecting'?medDue()[0]:null;
   if(!d){if(el0&&!el0.hidden&&el0.dataset.med)nudgeHide();return}
   if(!sheetEl.hidden||S.join)return;
+  if(!(el0&&!el0.hidden)&&typeof calmWait==='function'&&calmWait()>0){clearTimeout(medNudge.w);medNudge.w=setTimeout(medNudge,calmWait()+300);return}   // calm start
   if(el0&&!el0.hidden&&!el0.dataset.med)return;   // a care reminder is up for a few seconds: the next tick shows this one
   const ready=Date.now()>=d.until,key=d.e.at+':'+ready;if(el0&&!el0.hidden&&el0.dataset.med===key)return;
   let el=el0;if(!el){el=document.createElement('div');el.id='nudge';el.setAttribute('role','status');document.body.appendChild(el)}
@@ -2850,6 +2861,7 @@ function achBanner(a,more){
   clearTimeout(achBanT);achBanT=setTimeout(()=>{el.classList.remove('in');el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true},400)},8000)}
 function achPop(){
   clearTimeout(achPop.t);const q=achGet('bl.achPending')||[];if(!q.length||SET.achpop==='off')return;
+  {const w=calmWait();if(w>0){achPop.t=setTimeout(achPop,w+1500);return}}
   const busy=document.hidden||!sheetEl.hidden||!toastEl.hidden||(document.getElementById('achban')&&!document.getElementById('achban').hidden)||document.getElementById('splash')||document.body.classList.contains('typing')||S.join||(document.getElementById('nudge')&&!document.getElementById('nudge').hidden);
   if(busy){achPop.t=setTimeout(achPop,2500);return}
   const A=achData(),items=q.map(id=>A.got.find(x=>x.id===id)).filter(Boolean);if(!items.length){lsSet('bl.achPending','[]');return}
@@ -5438,7 +5450,7 @@ async function startFirebase(){
      - a live connection covers only the last 3 days: new entries and recent edits arrive within a second
      - once a week (and the first time on a phone) the full history is checked once, to catch rare edits or
        deletions of old entries made on another phone */
-  const evSync=liveCol(F,col,2000,list=>{store.events=list;changed()},s=>{clearTimeout(timer);store.stale=false;if(!store.synced)store.synced=Date.now();autoBackup();catchDone()},
+  const evSync=liveCol(F,col,2000,list=>{store.events=list;changed();if(list.length)setTimeout(dataReady,60)},s=>{setTimeout(dataReady,60);clearTimeout(timer);store.stale=false;if(!store.synced)store.synced=Date.now();autoBackup();catchDone()},
     e=>{console.error(e);clearTimeout(timer);store.error=e.code||'error';changed()},'ev');
   const evApi={set:(id,ev)=>{evSync.put(id,ev);return bg(F.setDoc(F.doc(col,id),ev))},
     update:(id,p)=>{evSync.merge(id,p);return bg(F.updateDoc(F.doc(col,id),p))},
@@ -5476,7 +5488,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='275';
+const VERSION='277';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
