@@ -60,7 +60,7 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 HoneyQuick.save(c)
             }
             GFLive.watch()
-            if !HoneyQuick.pendingDev.isEmpty { Task { await HoneyQuick.patchDevice([:]) } }
+            Task { await HoneyQuick.patchDevice([:]) }   // sends any card address that was waiting (does nothing otherwise)
         }
         #endif
         GFShare.put(quick: quick.isEmpty ? nil : quick, hub: hub.isEmpty ? nil : hub, baby: baby)

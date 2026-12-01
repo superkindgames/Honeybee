@@ -5,6 +5,11 @@ import Security
 import WidgetKit
 #endif
 
+/// One lock for the few values below that several background tasks can touch at the same moment
+/// (two tasks changing the same value at once crashed the app on start in v267–v273).
+let gfLock = NSLock()
+@discardableResult func gfLocked<T>(_ f: () -> T) -> T { gfLock.lock(); defer { gfLock.unlock() }; return f() }
+
 /// WIDGET-A/B: what the home-screen widgets show, shared between the app and the widgets through this phone's
 /// keychain (team-only, readable after the first unlock). Layout: {"q": save settings, "hub": latest times + labels, "baby": name}.
 enum GFShare {
@@ -53,8 +58,8 @@ enum GFShare {
         if var h = hub { h["cfg"] = nil; h["flash"] = nil; h["flashKind"] = nil; h["pick"] = nil; h["chosen"] = nil; o["hub"] = h }
         if let b = baby { o["baby"] = b }
         let sig = (try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? ""
-        if sig == lastSig { return }
-        lastSig = sig
+        let same: Bool = gfLocked { if sig == lastSig { return true }; lastSig = sig; return false }
+        if same { return }
         save(o)
         reload()
     }
@@ -72,7 +77,7 @@ enum GFShare {
     static func mergeNow(_ now: [String: Any]) {
         var o = load()
         o["hub"] = merged(o["hub"] as? [String: Any] ?? [:], now: now)
-        save(o); lastSig = ""
+        save(o); gfLocked { lastSig = "" }
         reload()
     }
     static func reload() {
@@ -166,7 +171,8 @@ enum HoneyQuick {
     static var idTok = "", idExp = Date.distantPast
     /// A short-lived pass for this phone (made from the sign-in the app saved), so lock-screen saves count as this phone.
     static func idToken(_ c: [String: Any]) async -> String? {
-        if !idTok.isEmpty, idExp > Date().addingTimeInterval(120) { return idTok }
+        let cached: String? = gfLocked { !idTok.isEmpty && idExp > Date().addingTimeInterval(120) ? idTok : nil }
+        if let t = cached { return t }
         guard let r = c["refresh"] as? String, !r.isEmpty, let k = c["apiKey"] as? String,
               let u = URL(string: "https://securetoken.googleapis.com/v1/token?key=\(k)") else { return nil }
         var req = URLRequest(url: u); req.httpMethod = "POST"
@@ -176,11 +182,12 @@ enum HoneyQuick {
         guard let (d, _) = try? await URLSession.shared.data(for: req),
               let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
               let t = o["id_token"] as? String else { return nil }
-        idTok = t; idExp = Date().addingTimeInterval(Double((o["expires_in"] as? String) ?? "3600") ?? 3600)
+        let exp = Date().addingTimeInterval(Double((o["expires_in"] as? String) ?? "3600") ?? 3600)
+        gfLocked { idTok = t; idExp = exp }
         return t
     }
     static func write(_ c: [String: Any], id: String, fields: [String: Any], mask: [String]? = nil) async -> Bool {
-        guard let p = c["project"] as? String, let fam = c["family"] as? String, !fam.isEmpty else { lastErr = "no family"; return false }
+        guard let p = c["project"] as? String, let fam = c["family"] as? String, !fam.isEmpty else { gfLocked { lastErr = "no family" }; return false }
         var comp = URLComponents(string: "https://firestore.googleapis.com/v1/projects/\(p)/databases/(default)/documents/families/\(fam)/events/\(id)")!
         var q: [URLQueryItem] = []
         if let k = c["apiKey"] as? String { q.append(URLQueryItem(name: "key", value: k)) }
@@ -192,9 +199,9 @@ enum HoneyQuick {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let t = await idToken(c) { req.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["fields": fields.mapValues { value($0) }])
-        guard let (_, resp) = try? await URLSession.shared.data(for: req) else { lastErr = "offline"; return false }
+        guard let (_, resp) = try? await URLSession.shared.data(for: req) else { gfLocked { lastErr = "offline" }; return false }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 500
-        if code >= 300 { lastErr = "error \(code)" }
+        if code >= 300 { gfLocked { lastErr = "error \(code)" } }
         return code < 300
     }
 
@@ -268,7 +275,7 @@ enum HoneyQuick {
                 ok = await write(c, id: id, fields: ["l": NSNumber(value: l), "r": NSNumber(value: r), "side": action, "segAt": NSNumber(value: ms)], mask: ["l", "r", "side", "segAt"])
                 if ok { bf["l"] = NSNumber(value: l); bf["r"] = NSNumber(value: r); bf["side"] = action; bf["segAt"] = NSNumber(value: ms); c["bf"] = bf }
             }
-            if !ok { hub = before; hub["flash"] = "Couldn’t save (\(lastErr)) · open app"; hub["flashKind"] = "feed" }
+            if !ok { hub = before; hub["flash"] = "Couldn’t save (\(gfLocked { lastErr })) · open app"; hub["flashKind"] = "feed" }
             var keep = c; keep["hub"] = nil
             if let d = try? JSONSerialization.data(withJSONObject: keep), let t = String(data: d, encoding: .utf8) { hub["cfg"] = t }
             c["hub"] = hub
@@ -351,7 +358,7 @@ enum HoneyQuick {
         // 3) if saving failed, put the card back the way it was and say why
         if !ok {
             hub = before
-            hub["flash"] = "Couldn’t save (\(lastErr)) · open app"
+            hub["flash"] = "Couldn’t save (\(gfLocked { lastErr })) · open app"
             hub["flashKind"] = key
             hub["pick"] = nil
         }
@@ -404,10 +411,11 @@ enum HoneyQuick {
     static var pendingDev: [String: Any] = [:]
     static func patchDevice(_ fields: [String: Any]) async {
         let c = config()
-        pendingDev.merge(fields) { _, b in b }
+        gfLocked { pendingDev.merge(fields) { _, b in b } }
         guard let p = c["project"] as? String, let fam = c["family"] as? String, !fam.isEmpty,
               let dev = c["dev"] as? String, !dev.isEmpty else { return }
-        let send = pendingDev; pendingDev = [:]
+        let send: [String: Any] = gfLocked { let x = pendingDev; pendingDev = [:]; return x }
+        if send.isEmpty { return }
         var comp = URLComponents(string: "https://firestore.googleapis.com/v1/projects/\(p)/databases/(default)/documents/families/\(fam)/devices/\(dev)")!
         var q: [URLQueryItem] = []
         if let k = c["apiKey"] as? String { q.append(URLQueryItem(name: "key", value: k)) }
@@ -420,7 +428,7 @@ enum HoneyQuick {
         // a cleared value (NSNull) is left out of the body, so the update mask removes it
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["fields": send.filter { !($0.value is NSNull) }.mapValues { value($0) }])
         let ok = ((try? await URLSession.shared.data(for: req))?.1 as? HTTPURLResponse).map { $0.statusCode < 300 } ?? false
-        if !ok { pendingDev.merge(send) { a, _ in a } }
+        if !ok { gfLocked { pendingDev.merge(send) { a, _ in a } } }
     }
 
     static func hubState(_ h: [String: Any]) -> HoneyActivityAttributes.Hub {
@@ -463,8 +471,8 @@ enum GFLive {
     static var seen = Set<String>()
     static func hex(_ d: Data) -> String { d.map { String(format: "%02x", $0) }.joined() }
     static func watch() {
-        if started { return }
-        started = true
+        let first: Bool = gfLocked { if started { return false }; started = true; return true }
+        if !first { return }
         for a in Activity<HoneyActivityAttributes>.activities { observe(a) }
         Task { for await a in Activity<HoneyActivityAttributes>.activityUpdates { observe(a) } }
         if #available(iOS 17.2, *) {
@@ -472,8 +480,9 @@ enum GFLive {
         }
     }
     static func observe(_ a: Activity<HoneyActivityAttributes>) {
-        guard a.attributes.kind.hasPrefix("hub"), !seen.contains(a.id) else { return }
-        seen.insert(a.id)
+        guard a.attributes.kind.hasPrefix("hub") else { return }
+        let isNew: Bool = gfLocked { seen.insert(a.id).inserted }
+        if !isNew { return }
         Task { for await t in a.pushTokenUpdates { await HoneyQuick.patchDevice(["laToken": hex(t)]) } }
         Task {
             for await st in a.activityStateUpdates where st == .ended || st == .dismissed {
