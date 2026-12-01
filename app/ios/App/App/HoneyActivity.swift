@@ -51,6 +51,8 @@ enum GFShare {
         }
     }
     static var lastSig = ""
+    /// WATCH-A: the app passes every change on to the Apple Watch (set by the app; unused in the widgets)
+    static var onChange: (([String: Any]) -> Void)?
     /// called by the app: keep the widgets' copy current and redraw them (only when something changed)
     static func put(quick: [String: Any]?, hub: [String: Any]?, baby: String?) {
         var o = load()
@@ -62,6 +64,7 @@ enum GFShare {
         if same { return }
         save(o)
         reload()
+        onChange?(o)
     }
     /// the family's latest times (from meta/now or a silent push) folded into the widgets' copy: only ever moves forward
     static func merged(_ hub: [String: Any], now: [String: Any]) -> [String: Any] {
@@ -79,6 +82,7 @@ enum GFShare {
         o["hub"] = merged(o["hub"] as? [String: Any] ?? [:], now: now)
         save(o); gfLocked { lastSig = "" }
         reload()
+        onChange?(o)
     }
     static func reload() {
         #if canImport(WidgetKit)

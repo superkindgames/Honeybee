@@ -115,6 +115,7 @@ jobs:
           sed "s/\$(AppIdentifierPrefix)/$APPLE_TEAM_ID./g" ios/App/App/App.entitlements > "$RUNNER_TEMP/app.ent"
           sed "s/\$(AppIdentifierPrefix)/$APPLE_TEAM_ID./g" ios/App/HoneyWidgets/HoneyWidgets.entitlements > "$RUNNER_TEMP/wid.ent"
           if [ -d "$APP/Frameworks" ]; then find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \; ; fi
+          for W in "$APP"/Watch/*.app; do if [ -d "$W" ]; then codesign --force --sign - "$W"; fi; done   # the Apple Watch app (WATCH-A)
           for X in "$APP"/PlugIns/*.appex; do if [ -d "$X" ]; then codesign --force --sign - --entitlements "$RUNNER_TEMP/wid.ent" "$X"; fi; done
           codesign --force --sign - --entitlements "$RUNNER_TEMP/app.ent" "$APP"
           echo "Permissions in the app:"; codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -p - || true

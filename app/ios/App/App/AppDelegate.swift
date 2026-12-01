@@ -11,6 +11,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) { GFLive.watch() }
         #endif
+        GFWatchLink.shared.start()   // WATCH-A
         return true
     }
 
