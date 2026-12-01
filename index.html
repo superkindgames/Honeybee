@@ -32,6 +32,7 @@
   --custom:#22C55E; --custom-soft:#A7E8BF; --meal:#F26B3A; --meal-soft:#FFD3C2;
   --med:#8A6AE0; --med-soft:#EEE6FF; --hyg:#1F9BC8; --hyg-soft:#D8F0FA;
   --pump:#06B6D4; --pump-soft:#9BE2EE;
+  --contr:#F2663F; --contr-soft:#FFC9B8; --mama:#D9558E; --mama-soft:#F7C0D6;
   --skin:#F6C9A8; --skin2:#E9A97F; --onesie:#F5A9C6;
   --hub-gr:#84CC16; --hub-gr-s:#CBEA9D; --hub-dg:#3B82F6; --hub-dg-s:#ADCAFB; --hub-ms:#FB923C; --hub-ms-s:#FDD1AD; --hub-mo:#EC4899; --hub-mo-s:#F7B2D4; --hub-ac:#A855F7; --hub-ac-s:#DAB8FC; --hub-rh:#6366F1; --hub-rh-s:#BCBDF9; --gr-on:#FFFFFF; --ms-on:#FFFFFF;
   --pick-bg:#F4EEFF; --pick-band:#FFFFFF; --pick-line:#F5A9C6; --pick-accent:#D63F78; --band-out:#F3ECFF; --band-in:#E3D6FB;
@@ -49,6 +50,7 @@
   --custom:#3DDC79; --custom-soft:#215941; --meal:#FF8A5C; --meal-soft:#5E3426;
   --med:#BBA0FF; --med-soft:#3B2C66; --hyg:#4CC8F0; --hyg-soft:#0D4E68;
   --pump:#22CCE8; --pump-soft:#185464;
+  --contr:#FF7A59; --contr-soft:#5E3226; --mama:#F07AAE; --mama-soft:#5A2A43;
   --hub-gr:#A3E635; --hub-gr-s:#425C2B; --hub-dg:#60A5FA; --hub-dg-s:#2C476A; --hub-ms:#FDA65D; --hub-ms-s:#5F4738; --hub-mo:#F472B6; --hub-mo-s:#5C3754; --hub-ac:#C084FC; --hub-ac-s:#4B3D6A; --hub-rh:#818CF8; --hub-rh-s:#353A66; --gr-on:#141B26; --ms-on:#141B26;
   --pick-bg:#211C38; --pick-band:#322A55; --pick-line:#F2709F; --pick-accent:#F2709F; --band-out:#221D3B; --band-in:#362D5C;
   --sel:#F5A524; --sel-fg:#141B26; --danger:#F06A6A; --on-c:#141B26;
@@ -65,6 +67,7 @@
   --custom:#3DDC79; --custom-soft:#215941; --meal:#FF8A5C; --meal-soft:#5E3426;
   --med:#BBA0FF; --med-soft:#3B2C66; --hyg:#4CC8F0; --hyg-soft:#0D4E68;
   --pump:#22CCE8; --pump-soft:#185464;
+  --contr:#FF7A59; --contr-soft:#5E3226; --mama:#F07AAE; --mama-soft:#5A2A43;
   --hub-gr:#A3E635; --hub-gr-s:#425C2B; --hub-dg:#60A5FA; --hub-dg-s:#2C476A; --hub-ms:#FDA65D; --hub-ms-s:#5F4738; --hub-mo:#F472B6; --hub-mo-s:#5C3754; --hub-ac:#C084FC; --hub-ac-s:#4B3D6A; --hub-rh:#818CF8; --hub-rh-s:#353A66; --gr-on:#141B26; --ms-on:#141B26;
   --pick-bg:#211C38; --pick-band:#322A55; --pick-line:#F2709F; --pick-accent:#F2709F; --band-out:#221D3B; --band-in:#362D5C;
   --sel:#F5A524; --sel-fg:#141B26; --danger:#F06A6A; --on-c:#141B26;
@@ -106,6 +109,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:18px;border:2px solid var(--line);background:var(--card);text-align:left;min-height:72px}.hbtn b{font-size:16px}.hbtn small{color:var(--muted);font-size:13px;font-weight:700}.hbtn .em{font-size:22px;line-height:1}.hbtn.on{border-color:var(--c);background:var(--cs)}.hbtn .due{color:#E08A1E}
 .medlast{padding:12px 14px;border-radius:16px;background:var(--cs);font-size:15px;line-height:1.4}
 .c-pump{--c:var(--pump);--cs:var(--pump-soft);--on:var(--on-c)}
+.c-contr{--c:var(--contr);--cs:var(--contr-soft);--on:var(--on-c)}.c-mama{--c:var(--mama);--cs:var(--mama-soft);--on:var(--on-c)}
+/* CONTRACT-A: one big button, a quiet rule bar, the list; calm guidance only (urgent help = the SOS cross) */
+.ct-big{position:relative;overflow:hidden;width:100%;min-height:128px;border-radius:26px;background:var(--c);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ct-big small{font-weight:900;font-size:13px;letter-spacing:.04em;opacity:.9}.ct-big b{font-family:var(--head);font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums}
+.ct-rule{border-radius:20px;padding:12px;background:color-mix(in srgb,var(--c) 14%,var(--card));display:flex;flex-direction:column;gap:8px}
+.ct-rr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ct-rr>div{border-radius:14px;background:var(--card);padding:8px 4px;text-align:center;border:2px solid transparent}
+.ct-rr b{display:block;font-family:var(--head);font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}.ct-rr small{font-size:11.5px;font-weight:900;color:var(--muted)}
+.ct-rr .ok{border-color:#3CCB6E}
+.ct-bar{height:10px;border-radius:99px;background:var(--card);overflow:hidden}.ct-bar i{display:block;height:100%;border-radius:99px;background:var(--c);transform-origin:left;transition:transform .4s ease}
+.pg-check .ctrow{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px;align-items:center}
+.ctrow .n{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,var(--card));display:grid;place-items:center;font-size:12px;font-weight:900}
+.ctrow b{display:block;font-family:var(--head);font-size:18px;line-height:1.05;font-variant-numeric:tabular-nums}.ctrow small{color:var(--muted);font-weight:800;font-size:12px}
+.ctrow .t{color:var(--muted);font-weight:900;font-size:13px}
+.calmnote{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,#3CCB6E 16%,var(--card));border:1.5px solid color-mix(in srgb,#3CCB6E 45%,var(--line));font-size:14px;line-height:1.45}
+.calmnote b{font-size:15.5px}
+.sosnote{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:800;color:var(--muted);line-height:1.35}
+.sosdot{width:26px;height:26px;border-radius:50%;border:2px solid var(--danger);color:var(--danger);display:grid;place-items:center;font-weight:900;font-size:16px;flex:none;line-height:1}
+.helprow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:15px;color:var(--fg);text-align:left}
+.helprow .hi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--muted) 16%,var(--card));color:var(--muted);font-weight:900;flex:none}
+.helprow .chev{margin-left:auto;color:var(--muted);font-weight:900;font-size:14px}
+.helps{border-radius:18px;padding:12px 14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}
+.helps b{font-family:var(--head);font-size:18px}.helps ul{margin:0;padding-left:20px;font-weight:700}
 .c-photo{--c:var(--hub-mo);--cs:var(--hub-mo-s);--on:var(--on-c)}
 .row .ic img{width:100%;height:100%;object-fit:cover;border-radius:50%;-webkit-user-drag:none;pointer-events:none}
 .row[data-love]{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -1593,7 +1618,7 @@ function startLocal(){
     store.baby=data.meta.baby||(FAMILY?store.baby:null)||null;
     store.profile=data.meta.profile||(FAMILY?store.profile:null)||{};store.babyPhoto=lsGet('bl.bphoto.local')||(data.meta.babyphoto&&data.meta.babyphoto.img)||(FAMILY?store.babyPhoto:null)||null;   // on a family phone keep the remembered baby until the family data arrives
     store.presetsAt=data.meta.presets?data.meta.presets.at:null;if(!store.synced)store.synced=Date.now();
-    store.mfolders=data.meta.mfolders||{};store.preg=data.meta.preg||null;store.p_kicks=data.meta.pkicks||{};store.p_appts=data.meta.pappts||{};store.p_places=data.meta.pplaces||{};store.p_names=data.meta.pnames||{};store.p_bag=data.meta.pbag||{};store.p_bagx=data.meta.pbagx||{};store.pregIn=store.babyIn=true;
+    store.mfolders=data.meta.mfolders||{};store.preg=data.meta.preg||null;store.p_kicks=data.meta.pkicks||{};store.p_appts=data.meta.pappts||{};store.p_places=data.meta.pplaces||{};store.p_names=data.meta.pnames||{};store.p_bag=data.meta.pbag||{};store.p_contr=data.meta.pcontr||{};store.p_waters=data.meta.pwaters||{};store.p_bagx=data.meta.pbagx||{};store.pregIn=store.babyIn=true;
     data.growth=data.growth||{};
     store.growth=Object.keys(data.growth).map(id=>Object.assign({id},data.growth[id]));
     changed();
@@ -2477,7 +2502,7 @@ const VIEWS={
     const A=achData(),unseen=achUnseen(A),actxt=unseen.length?'<b style="color:var(--c)">New: '+esc(unseen[unseen.length-1].name)+'!</b>':(A.next[0]?'Next: '+esc(A.next[0].name)+(A.got.length?' · '+A.got.length+' unlocked':''):A.got.length+' unlocked');
     const tile=(v,cls,ic,name,sub)=>'<button class="tile '+cls+'" data-a="go" data-v="'+(v==='goals'?dwView():v)+'" data-k="'+v+'"><span class="ic">'+ic+'</span><span class="tt"><b>'+name+'</b><small'+(v==='goals'?' class="two"':'')+'>'+sub+'</small></span><span class="chev">›</span></button>';
     const T={goals:['h-dg',ICON.goals,'Overview',dgtxt],growth:['h-gr',ICON.growth,'Growth',gtxt],moments:['h-mo',ICON.moment,'Moments',motxt],milestones:['h-ms',ICON.milestone,'Journey',mstxt],achievements:['h-ac',ICON.trophy,'Achievements',actxt]};
-    h+='<div class="hub" data-sort="hub">'+hubOrder().map(k=>tile(k,...T[k])).join('')+'</div>';
+    h+='<div class="hub" data-sort="hub">'+hubOrder().filter(k=>tileOn('hub',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink" data-a="etOpen" data-v="hub">✎ Edit tiles</button>';
     return h;
   },
   moments(){return memView('mo')},
@@ -3136,6 +3161,7 @@ function liveTick(){
     if(SET.quick!=='off'&&!hubFail&&FIREBASE_CONFIG&&FAMILY)items.push(quickHub(a,baby));   // one card: iPhone stacks a second card behind the first (it shows breastfeeding itself)
     else{if(a)items.push({kind:'sleep',title:'Sleeping',startedAt:a.at,baby});
       if(f)items.push({kind:'feed',title:'Breastfeeding · '+bfSide(f.side),startedAt:f.at,side:f.side,baby})}
+    {const c=pregOn()&&ctRun();if(c)items.push({kind:'contr',title:'Contraction',startedAt:c.at,baby})}
   }
   const sig=JSON.stringify(items);if(sig===liveSig)return;liveSig=sig;
   window.__live='Asking '+PHONE+'…';
@@ -3148,6 +3174,7 @@ async function nativeAction(a){
   if(!store.api||store.mode==='connecting'){pendingNA=a;return}
   if(a==='log'){go('log');return}
   if(a.indexOf('add:')===0){await quickAdd(a.slice(4));return}
+  if(a==='ctstop'){if(ctRun())ACT.ctTap();go('contr');return}
   if(a==='wake'){const n=activeNap();if(!n)return;const now=Date.now(),w=await napWake(now);if(w)toast('Woke up · slept '+dur((now-w.at)/60000))}
   else if(a==='switch')await ACT.bfSwitch();
   else if(a==='done')await ACT.bfDone();
@@ -4908,7 +4935,15 @@ const pregKicks=()=>pMap('p_kicks').sort((a,b)=>b.at-a.at);
 const pregAppts=()=>pMap('p_appts').sort((a,b)=>a.at-b.at);
 const pregNames=()=>pMap('p_names').sort((a,b)=>(b.at||0)-(a.at||0));
 const pregLoves=n=>Object.keys(n.love||{}).filter(k=>n.love[k]);
-const P_ORDER=['kicks','appts','bump','names','bag'];
+const P_ORDER=['contr','kicks','appts','bump','names','bag'];
+/* Edit tiles for the Baby tab (hub) and the pregnancy Home (preg): each phone switches cards on or off (history is kept).
+   Defaults: everything on, except Contractions before week 34 (it turns on by itself from week 34 unless switched off). */
+function tileVisMap(k){try{return JSON.parse(lsGet('bl.vis.'+k)||'{}')||{}}catch(e){return {}}}
+function tileOn(k,c){const m=tileVisMap(k);if(typeof m[c]==='boolean')return m[c];
+  if(k==='preg'&&c==='contr')return pregOn()&&pregInfo().wk>=34;
+  return true}
+const TILE_NAMES={hub:{goals:'Overview',growth:'Growth',moments:'Moments',milestones:'Journey',achievements:'Achievements'},
+  preg:{contr:'Contractions',kicks:'Kicks',appts:'Check-ups',bump:'Bump diary',names:'Names',bag:'Hospital bag'}};
 function pregOrder(){let o=null;try{o=JSON.parse(lsGet('bl.pOrder')||'null')}catch(e){}
   o=(Array.isArray(o)?o:[]).filter((c,i,a)=>P_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);P_ORDER.forEach(c=>{if(o.indexOf(c)<0)o.push(c)});return o}
 const bagKey=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);
@@ -4921,7 +4956,7 @@ function bagGroups(P){const x=store.p_bagx||{};
 function pregBag(P){const d=store.p_bag||{};let n=0,done=0;bagGroups(P).forEach(G=>G.it.forEach(o=>{n++;if(d[o.k])done++}));return {n,done}}
 // a brand-new family (nothing logged, no baby, nothing planned) gets one question first; only once the server has answered
 function needOb(){return !!(S.me&&!S.join&&store.api&&store.synced&&store.pregIn&&store.babyIn&&!store.preg&&!(store.baby&&(store.baby.born||store.baby.name))&&!store.events.length&&!lsGet('bl.ob'))}
-const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names'],PREG_OK=PREG_ONLY.concat(['home','settings','who','sos']);
+const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','sos','edittiles']);
 function pregRoute(){
   if(pregOn()){const m={baby:'pweek',log:'plog'}[S.view];if(m)S.view=m;else if(PREG_OK.indexOf(S.view)<0)S.view='home'}
   else if(PREG_ONLY.indexOf(S.view)>=0)S.view='home';
@@ -4945,12 +4980,14 @@ function pregHome(){
   const K=pregKicks(),A=pregAppts(),nx=A.find(a=>a.at>=now-36e5),B=store.photos.filter(p=>p.type==='bump'),wkPh=B.some(p=>pregWeekAt(p.at)===I.wk),bag=pregBag(P),N=pregNames(),both=N.filter(n=>pregLoves(n).length>=2).length;
   const tile=(c,v,em,t,s)=>'<button class="tile c-'+c+'" data-a="go" data-v="'+v+'" data-k="'+v+'"><span class="ic" aria-hidden="true">'+em+'</span><span class="tt"><b>'+t+'</b><small>'+esc(s)+'</small></span></button>';
   const T={
+    contr:()=>{const r=ctRun(),L=pContr();return r?'<button class="tile c-contr going" data-a="go" data-v="contr" data-k="contr"><span class="ic" aria-hidden="true">'+ICON_TIMER+'</span><span class="tt"><b>Contractions</b><small>Contraction now · tap when it ends</small></span><i class="sheen" aria-hidden="true"></i></button>'
+      :tile('contr','contr',ICON_TIMER,'Contractions',L.length?'Last '+ago(L[0].at)+' · '+pl(L.filter(c=>Date.now()-c.at<36e5).length,'in the last hour'):'Tap when one starts')},
     kicks:()=>tile('nap','kicks',PIC.feet,'Kicks',K.length?'Felt '+ago(K[0].at):I.wk<16?'Flutters may start from 16–24 weeks':'Tap when you feel a kick'),
     appts:()=>tile('pump','appts',PIC.steth,'Check-ups',nx?nx.t+' · '+dayLabel(nx.at)+' '+clock(nx.at):'Add your next visit'),
     bump:()=>tile('feeding','bump',ICON.camera,'Bump diary',wkPh?'Week '+I.wk+' photo added ✓':'Add week '+I.wk+'’s photo'),
     bag:()=>tile('diaper','bag',PIC.bag,'Hospital bag',bag.done?bag.done+' of '+bag.n+' packed':I.wk<32?'Start packing from week 32':'Time to start packing'),
     names:()=>tile('custom','names',PIC.heart,'Names',N.length?pl(N.length,'idea')+(both?' · '+both+' you both love':''):'Add your first idea')};
-  return h+'<div class="tiles" data-sort="preg">'+pregOrder().map(k=>T[k]()).join('')+'</div>';
+  return h+'<div class="tiles" data-sort="preg">'+pregOrder().filter(k=>tileOn('preg',k)).map(k=>T[k]()).join('')+'</div><button class="qlink" data-a="etOpen" data-v="preg">✎ Edit tiles</button>';
 }
 function pweekView(){
   const I=pregInfo(),P=pregData();let h=header();if(!P)return h+pLoad();
@@ -5088,6 +5125,56 @@ async function tlMake(){
   const v=document.createElement('video');v.src=T.url;v.className='tl-media';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');
   const b2=document.getElementById('tl-box');if(b2)b2.replaceChildren(v);v.play().catch(()=>{});render();
 }
+/* ---------- CONTRACT-A: contraction timer. meta/pcontr {id:{at,end,by,dev}} · meta/pwaters {id:{at,by}}.
+   One big button; each contraction shows how long it lasted and the gap since the last; a quiet rule bar (5-1-1 by
+   default, or your hospital's 4-1-1 / 3-1-1) and a calm note once the pattern has held for an hour. No call buttons:
+   urgent help is always the SOS cross. ---------- */
+const CT_RULES={'5-1-1':[5,1,60],'4-1-1':[4,1,60],'3-1-1':[3,1,60]};
+const ctRule=()=>{const r=lsGet('bl.ctRule');return CT_RULES[r]?r:'5-1-1'};
+const pContr=()=>pMap('p_contr').filter(c=>c.at).sort((a,b)=>b.at-a.at);   // newest first
+const ctRun=()=>pContr().find(c=>!c.end&&Date.now()-c.at<20*60e3)||null;   // a forgotten one stops counting after 20 min
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const SOSNOTE='<div class="sosnote"><span class="sosdot" aria-hidden="true">+</span><span>Need help fast? Tap the red <b>SOS</b> cross at the top.</span></div>';
+function ctStats(){
+  const [g,l,hold]=CT_RULES[ctRule()],now=Date.now(),L=pContr().filter(c=>c.end);
+  // the newest stretch that keeps the pattern: gaps at most the rule's (+20 %), each at least ~3/4 of the length
+  const run=[];for(let i=0;i<L.length;i++){const c=L[i],newer=L[i-1];if(i===0&&now-c.end>g*60e3*1.5)break;
+    if(newer&&newer.at-c.at>g*60e3*1.2)break;if(c.end-c.at<l*60e3*.75)break;run.push(c)}
+  const last=L.filter(c=>now-c.at<=60*60e3),gaps=[];for(let i=0;i<last.length-1;i++)gaps.push(last[i].at-last[i+1].at);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,gap=avg(gaps),len=avg(last.map(c=>c.end-c.at));
+  const held=run.length>1?run[0].at-run[run.length-1].at:0;
+  return {g,l,hold,gap,len,held,n:last.length,met:held>=hold*60e3&&run.length>=6,gapOk:!!gaps.length&&gap<=g*60e3*1.2,lenOk:!!last.length&&len>=l*60e3*.75}
+}
+function contrView(){
+  const r=ctRun(),now=Date.now(),L=pContr(),day=L.filter(c=>now-c.at<24*36e5),st=ctStats(),W=pMap('p_waters').sort((a,b)=>b.at-a.at)[0];
+  let h=header()+pHead('Contractions',ICON_TIMER,'contr')+'<div class="c-contr" style="display:flex;flex-direction:column;gap:12px">';
+  if(st.met)h+='<div class="calmnote"><b>Your pattern now matches '+ctRule()+'</b><span>About every '+st.g+' minutes, about '+st.l+' minute long, for an hour. Your hospital may want to hear from you now. Take your time, breathe, and bring your bag.</span></div>'+SOSNOTE;
+  h+='<button class="ct-big'+(r?' going':'')+'" data-a="ctTap">'+(r?'<i class="sheen" aria-hidden="true"></i><small>CONTRACTION</small><b id="ct-t">'+mmss(now-r.at)+'</b><small>Tap when it ends</small>'
+    :'<small>'+(day.length?'NEXT ONE':'READY')+'</small><b>Start</b><small>Tap when a contraction starts</small>')+'</button>';
+  if(day.length)h+='<div class="ct-rule"><span class="lbl" style="margin:0">Last hour · '+ctRule()+'</span><div class="ct-rr">'+
+    '<div'+(st.gapOk?' class="ok"':'')+'><b>'+(st.gap?mmss(st.gap):'–')+'</b><small>apart</small></div>'+
+    '<div'+(st.lenOk?' class="ok"':'')+'><b>'+(st.len?mmss(st.len):'–')+'</b><small>long</small></div>'+
+    '<div'+(st.met?' class="ok"':'')+'><b>'+Math.min(st.hold,Math.round(st.held/60e3))+' min</b><small>of '+st.hold+'</small></div></div>'+
+    '<div class="ct-bar"><i style="transform:scaleX('+Math.min(1,st.held/(st.hold*60e3)).toFixed(3)+')"></i></div></div>';
+  if(day.length){h+='<div class="lbl" style="margin:0">Last 24 hours</div><div class="pg-check">'+day.map((c,i)=>{const older=day[i+1],n=day.length-i;
+      if(S.ctEdit===c.id){const t=x=>{const d=new Date(x);return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())};
+        return '<div class="amtrow"><input class="txt" id="ct-s" type="time" step="1" aria-label="Started" value="'+t(c.at)+'"><input class="txt" id="ct-e" type="time" step="1" aria-label="Ended" value="'+(c.end?t(c.end):'')+'"><button class="addamt" data-a="ctSave" data-v="'+c.id+'">Save</button></div>'}
+      return '<div class="swipe two'+(S.swipeOpen==='ct:'+c.id?' open':'')+'" data-id="ct:'+c.id+'" data-w="176"><div class="acts"><button class="act-edit" data-a="ctEdit" data-v="'+c.id+'">Edit</button><button class="act-del" data-a="ctDel" data-v="'+c.id+'">Delete</button></div>'+
+        '<button class="pgr ctrow" data-a="ctEdit" data-v="'+c.id+'"><span class="n">'+n+'</span><span><b>'+(c.end?mmss(c.end-c.at):'now')+'</b><small>long</small></span><span><b>'+(older?mmss(c.at-older.at):'–')+'</b><small>apart</small></span><span class="t">'+clock(c.at)+'</span></button></div>'}).join('')+'</div>';
+    if(!lsGet('bl.ctTip'))h+='<p class="fine" style="margin:0">Swipe left to edit or delete.</p>'}
+  h+='<button class="helprow" data-a="ctWaters"><span class="hi">i</span>'+(W?'Waters broke · '+esc(dayLabel(W.at))+' '+clock(W.at):'Waters broke')+'<span class="chev">'+(W?'Undo':'Log ›')+'</span></button>';
+  h+='<div class="lbl" style="margin:0">Your hospital’s rule</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">'+Object.keys(CT_RULES).map(k=>opt(k,ctRule()===k,'ctRule',k)).join('')+'</div>';
+  return h+'<p class="fine" style="margin:0">'+ctRule()+': about every '+CT_RULES[ctRule()][0]+' minutes, about 1 minute long, for an hour. A gentle guide; follow your hospital’s advice.</p></div>';
+}
+setInterval(()=>{if(document.hidden||S.view!=='contr')return;const r=ctRun(),el=document.getElementById('ct-t');if(r&&el)el.textContent=mmss(Date.now()-r.at)},1000);
+/* ---------- Edit tiles (Baby tab and pregnancy Home): switch cards on or off; reorder by holding a tile ---------- */
+function editTilesView(){
+  const k=S.etKind==='preg'?'preg':'hub',N=TILE_NAMES[k],order=k==='preg'?pregOrder():hubOrder(),back=k==='preg'?'home':'baby';
+  let h=header()+'<div class="cathead"><button class="back" data-a="go" data-v="'+back+'" aria-label="Back">'+BACK+'</button><h1>Edit tiles</h1></div>';
+  h+='<p class="fine" style="margin:0">Hidden tiles keep their history.</p><section class="setcard ehlist">'+order.filter(c=>N[c]).map(c=>{const on=tileOn(k,c);
+    return '<button class="ehrow" data-a="etVis" data-v="'+c+'" role="switch" aria-checked="'+on+'"><span class="tt"><b>'+N[c]+'</b>'+(!on?'<small>Hidden</small>':'')+'</span><i class="sw'+(on?' on':'')+'" aria-hidden="true"></i></button>'}).join('')+'</section>';
+  return h+'<p class="fine" style="margin:0;text-align:center">Reorder: hold a tile and slide.</p><button class="setlink" data-a="resetOrder" data-v="'+k+'">Reset tile order<span>↺</span></button>';
+}
 function bagView(){
   const P=pregData();let h=header()+pHead('Hospital bag',PIC.bag,'diaper');if(!P)return h+pLoad();
   const d=store.p_bag||{},b=pregBag(P),x=store.p_bagx||{};h+='<p class="pg-count"><b>'+b.done+' of '+b.n+'</b> packed</p>';
@@ -5140,7 +5227,7 @@ function pregSetCard(card,row,link){
   if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
   return '';
 }
-Object.assign(VIEWS,{myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,names:namesView});
+Object.assign(VIEWS,{myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,names:namesView});
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
 Object.assign(ACT,{
   copyId(){const u=window.__mem&&window.__mem.uid;if(!u)return;try{navigator.clipboard.writeText(u).then(()=>toast('Copied this phone’s ID'),()=>toast(u))}catch(e){toast(u)}},
@@ -5227,6 +5314,23 @@ Object.assign(ACT,{
   tlSpeed(v){S.tlSpeed=v;tlMake()},
   async tlSave(){const T=S.tl;if(!T||!T.file)return;await shareFiles([T.file],'Bump timelapse')},
   bumpAdd(){if(store.mode!=='shared'&&!SBX)return toast('Photos need the shared log. Check your internet connection.',null,true);document.getElementById('ph-in').click()},
+  ctTap(){const r=ctRun(),now=Date.now();try{buzz(r?8:14)}catch(e){}
+    if(r){safe(store.api.mergeMeta('pcontr',{[r.id]:Object.assign({},(store.p_contr||{})[r.id],{end:now})}));return}
+    const id=store.api.newId();safe(store.api.mergeMeta('pcontr',{[id]:{at:now,end:null,by:S.me||'',dev:DEV_ID}}))},
+  ctDel(v){closeSwipes();lsSet('bl.ctTip','1');const old=(store.p_contr||{})[v];if(!old)return;safe(store.api.mergeMeta('pcontr',{[v]:null}));toast('Contraction removed',()=>store.api.mergeMeta('pcontr',{[v]:old}))},
+  ctEdit(v){closeSwipes();lsSet('bl.ctTip','1');S.ctEdit=S.ctEdit===v?null:v;render()},
+  ctSave(v){const c=(store.p_contr||{})[v];S.ctEdit=null;if(!c){render();return}
+    const at=(el,base)=>{const x=document.getElementById(el);if(!x||!x.value)return null;const [hh,mm,ss]=x.value.split(':').map(Number),d=new Date(base);d.setHours(hh||0,mm||0,ss||0,0);return d.getTime()};
+    let s1=at('ct-s',c.at),e1=at('ct-e',c.end||c.at);if(s1==null)s1=c.at;if(e1!=null&&e1<s1)e1+=864e5;if(e1!=null&&e1-s1>20*60e3)e1=null;
+    safe(store.api.mergeMeta('pcontr',{[v]:Object.assign({},c,{at:s1,end:e1==null?c.end:e1})}));render()},
+  ctRule(v){if(CT_RULES[v])lsSet('bl.ctRule',v);render()},
+  ctWaters(){const W=pMap('p_waters').sort((a,b)=>b.at-a.at)[0];
+    if(W){safe(store.api.mergeMeta('pwaters',{[W.id]:null}));return}
+    const id=store.api.newId(),now=Date.now();safe(store.api.mergeMeta('pwaters',{[id]:{at:now,by:S.me||''}}));toast('Noted: waters broke at '+clock(now))},
+  etOpen(v){S.etKind=v==='preg'?'preg':'hub';go('edittiles')},
+  etVis(c){const k=S.etKind==='preg'?'preg':'hub',m=tileVisMap(k),order=k==='preg'?pregOrder():hubOrder();
+    const on=tileOn(k,c);if(on&&order.filter(x=>TILE_NAMES[k][x]&&tileOn(k,x)).length<=1)return toast('Keep at least one tile.',null,true);
+    m[c]=!on;lsSet('bl.vis.'+k,JSON.stringify(m));render()},
   bagTick(v){const on=!!(store.p_bag||{})[v];safe(store.api.mergeMeta('pbag',{[v]:!on}))},
   bagEdit(v){closeSwipes();S.bagEdit=v;S.bagAdd=null;lsSet('bl.bagTip','1');render();setTimeout(()=>{const el=document.getElementById('bag-ed');if(el){el.focus();el.select()}},50)},
   bagSave(v){const el=document.getElementById('bag-ed'),t=(el&&el.value||'').trim().slice(0,40);S.bagEdit=null;
@@ -5481,14 +5585,14 @@ async function startFirebase(){
   meta('babyphoto',d=>{store.babyPhoto=(d&&d.img)||null;if(FAMILY)lsSet('bl.bphoto.'+FAMILY,store.babyPhoto||'')});
   // baby + pregnancy: also note when the server (not just this phone's copy) has answered, so a new family's first question never flashes up by mistake
   const metaS=(n,fn)=>F.onSnapshot(F.doc(fs,base+'/meta/'+n),{includeMetadataChanges:true},s=>{fn(s.exists()?s.data():null,!s.metadata.fromCache);changed()},e=>console.error(e));
-  let pregL=false;store.pregListen=()=>{if(pregL)return;pregL=true;[['pkicks','p_kicks'],['pappts','p_appts'],['pplaces','p_places'],['pnames','p_names'],['pbag','p_bag'],['pbagx','p_bagx']].forEach(([n,k])=>meta(n,d=>{store[k]=d||{}}))};
+  let pregL=false;store.pregListen=()=>{if(pregL)return;pregL=true;[['pkicks','p_kicks'],['pappts','p_appts'],['pplaces','p_places'],['pnames','p_names'],['pbag','p_bag'],['pbagx','p_bagx'],['pcontr','p_contr'],['pwaters','p_waters']].forEach(([n,k])=>meta(n,d=>{store[k]=d||{}}))};
   metaS('preg',(d,srv)=>{store.preg=d;if(srv)store.pregIn=true;if(d)store.pregListen()});
   metaS('baby',(d,srv)=>{store.baby=d;if(srv)store.babyIn=true;try{const j=JSON.stringify(d);if(j.length<4000)lsSet('bl.baby.'+FAMILY,j)}catch(e){}});
   F.onSnapshot(F.collection(fs,base+'/growth'),s=>{store.growth=s.docs.map(d=>Object.assign({id:d.id},d.data()));changed()},e=>console.error(e));
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='278';
+const VERSION='279';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

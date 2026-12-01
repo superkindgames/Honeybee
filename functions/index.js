@@ -160,7 +160,18 @@ function livePlan(devs, e, p, now) {
   };
 }
 
-module.exports = { describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend };
+/* CONTRACT-A: the first contraction after a quiet half hour pings the other phones (always with sound: labour can start at night) */
+function contrStart(before, after, now) {
+  before = before || {}; after = after || {};
+  const fresh = Object.keys(after).filter(k => after[k] && after[k].at && !before[k] && !after[k].end && Math.abs(now - after[k].at) < 10 * 60e3);
+  if (!fresh.length) return null;
+  const c = after[fresh[0]];
+  const earlier = Object.keys(after).some(k => k !== fresh[0] && after[k] && after[k].at && after[k].at < c.at && c.at - after[k].at < 30 * 60e3);
+  return earlier ? null : c;
+}
+const contrPayload = c => ({ aps: { alert: { title: '⏱ ' + (c.by || 'Your partner'), body: 'Contractions started. Open Goldfox to time them together.' }, sound: SOUND, 'thread-id': 'goldfox-contr' } });
+
+module.exports = { contrStart, contrPayload, describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend };
 
 /* ---------- the Firebase trigger (only loaded when deployed) ---------- */
 if (!process.env.GOLDFOX_TEST) {
@@ -215,6 +226,16 @@ if (!process.env.GOLDFOX_TEST) {
         if (r.status !== 200 && !gone(r)) console.warn('widgets', d.id, r.status, r.data || r.err);
       }),
     ]);
+  });
+
+  exports.contrPing = onDocumentWritten({ document: 'families/{fam}/meta/pcontr', region: REGION, secrets: [APNS_KEY, APNS_KEY_ID, APPLE_TEAM_ID], memory: '256MiB', maxInstances: 2 }, async ev => {
+    const now = Date.now(), c = contrStart(ev.data.before.exists ? ev.data.before.data() : null, ev.data.after.exists ? ev.data.after.data() : null, now);
+    if (!c) return;
+    const snap = await admin.firestore().collection('families/' + ev.params.fam + '/devices').get();
+    const devs = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(d => d.token && d.notify !== false && d.platform === 'ios' && d.id !== c.dev);
+    if (!devs.length) return;
+    const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
+    await Promise.all(devs.map(d => apnsSend('api.push.apple.com', jwt, d.token, contrPayload(c))));
   });
 
   /* FBPING-A: new feedback → the owner's phones (listed by sign-in ID in admin/owners). One small search per report. */

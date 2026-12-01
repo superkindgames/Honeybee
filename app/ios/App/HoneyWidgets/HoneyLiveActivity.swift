@@ -10,8 +10,9 @@ private let ink = Color(red: 0.10, green: 0.13, blue: 0.20)
 private let sleepBlue = Color(red: 0x94/255, green: 0x78/255, blue: 0xFF/255)
 private let feedRose = Color(red: 0xFF/255, green: 0x6B/255, blue: 0x91/255)
 
-private func accent(_ kind: String) -> Color { kind == "sleep" ? sleepBlue : feedRose }
-private func icon(_ kind: String) -> String { kind == "sleep" ? "moon.zzz.fill" : "heart.fill" }
+private let contrCoral = Color(red: 0xFF/255, green: 0x7A/255, blue: 0x59/255)
+private func accent(_ kind: String) -> Color { kind == "sleep" ? sleepBlue : kind == "contr" ? contrCoral : feedRose }
+private func icon(_ kind: String) -> String { kind == "sleep" ? "moon.zzz.fill" : kind == "contr" ? "timer" : "heart.fill" }
 
 private struct Elapsed: View {
     let since: Date
@@ -44,6 +45,8 @@ private struct Buttons: View {
     var body: some View {
         if ctx.attributes.kind == "sleep" {
             ActionPill(label: "Woke up", url: "honeybee://wake", filled: true, tint: accent("sleep"))
+        } else if ctx.attributes.kind == "contr" {
+            ActionPill(label: "Done", url: "honeybee://ctstop", filled: true, tint: accent("contr"))
         } else {
             HStack(spacing: 8) {
                 ActionPill(label: ctx.state.side == "L" ? "Switch to right" : "Switch to left", url: "honeybee://switch", filled: false, tint: accent("feed"))

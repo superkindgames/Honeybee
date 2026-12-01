@@ -66,6 +66,16 @@ ok(od.map(d => d.id).join() === 'a', 'only the owner’s phone with notification
   ok(F.livePlan(devs, { dev: 'mama' }, pw, t).update.length === 2, 'woke up: every phone’s card updates');
 }
 
+// CONTRACT-A: first contraction after a quiet half hour pings the partner
+{
+  const t = at(14), b = { a: { at: t - 50 * 6e4, end: t - 49 * 6e4 } };
+  ok(F.contrStart(b, Object.assign({}, b, { n: { at: t - 3e4, end: null, by: 'Mama Fox' } }), t).by === 'Mama Fox', 'first contraction after 50 quiet minutes: ping');
+  const b2 = { a: { at: t - 6 * 6e4, end: t - 5 * 6e4 } };
+  ok(F.contrStart(b2, Object.assign({}, b2, { n: { at: t - 3e4, end: null } }), t) === null, 'the next one 6 minutes later: no ping');
+  ok(F.contrStart(b, Object.assign({}, b, { a: Object.assign({}, b.a, { end: t }) }), t) === null, 'ending or editing one: no ping');
+  ok(F.contrPayload({ by: 'Mama Fox' }).aps.sound, 'always with sound');
+}
+
 // Apple push: signed request to a stand-in server
 (async () => {
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
