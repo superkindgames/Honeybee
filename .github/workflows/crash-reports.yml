@@ -1,0 +1,25 @@
+# Fetches the latest TestFlight crash reports so they can be fixed (started by hand: Actions → Crash reports → Run workflow).
+# Prints only crash details: versions, phone model, the error and the crashed code lines. No names, emails or comments.
+name: Crash reports
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crashes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Latest crash reports
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: node tools/asc-crashes.js
