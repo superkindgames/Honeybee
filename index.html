@@ -1890,7 +1890,7 @@ function vaxDue(m){const b=bornMs(store.baby||{});if(b==null)return null;const d
 const BLOOD=['A+','A−','B+','B−','AB+','AB−','O+','O−','Not sure'];
 // [key, label, kind, where] kind: text/num/date/time/tel; where: profile or baby
 const PF={name:['Name','text','baby'],born:['Birthday','date','baby'],time:['Birth time','time'],due:['Due date','date'],
-  kg:['Weight','num','baby'],cm:['Length','num'],head:['Head','num'],place:['Born at','text'],
+  kg:['Birth weight','num','baby'],cm:['Length','num'],head:['Head','num'],place:['Born at','text'],
   clothes:['Clothes size','text'],diaper:['Diaper size','text'],formula:['Formula','text'],
   cond:['Conditions','text'],meds:['Regular medicine','text'],doctor:['Doctor','text'],clinic:['Clinic','text'],phone:['Phone','tel'],
   booklet:['Health booklet no.','text'],insure:['Insurance','text']};
@@ -2397,7 +2397,7 @@ const VIEWS={
     if(editing){
       h+='<div class="form"><div class="lbl">Baby’s name</div><input class="txt" id="b-name" type="text" maxlength="30" value="'+esc(b.name||'')+'" autocomplete="off">'+
         '<div class="lbl">Birthday</div><input class="txt" id="b-born" type="date" value="'+esc(b.born||'')+'">'+
-        '<div class="lbl">Weight in kg (optional, sets the daily ml goal)</div><input class="txt" id="b-kg" type="text" inputmode="decimal" maxlength="6" placeholder="e.g. 3,8" value="'+(b.kg?fmtKg(b.kg):'')+'">'+
+        '<div class="lbl">Birth weight in kg (optional)</div><input class="txt" id="b-kg" type="text" inputmode="decimal" maxlength="6" placeholder="e.g. 3,2" value="'+(b.kg?fmtN(+b.kg,2).replace(/,?0+$/,''):'')+'">'+
         '<button class="btn save" data-a="saveBaby">Save</button>'+(d!=null?'<button class="btn" data-a="babyEdit">Cancel</button>':'')+'</div>';
       if(d==null)return h;
     }else{
@@ -2422,7 +2422,7 @@ const VIEWS={
     const bfMin=mm(bfs.reduce((a,e)=>{const t=bfTimes(e);return a+t.L+t.R},0));
     const feedsMeter=meter('feeding',ICON.breastmilk,'Feeds',g.feeds.min+'–'+g.feeds.max+' a day'+(mostlyBF?' · breastfeeds and bottles':' · usually '+g.perFeed+' each'),feeds.length,'feeds',feeds.length/g.feeds.min,feeds.length>=g.feeds.min,'feeds')+(bfs.length?'':'');
     const milkMeter=(g.ml?meter('feeding',ICON.feeding,'Milk from bottles',(mostlyBF?'Bottles only · breastfeeds aren’t measured in '+unitName():'Goal '+amtNum(g.ml.min)+'–'+amt(g.ml.max)+' a day')+(bfs.length?' · + '+pl(bfs.length,'breastfeed')+' ('+dur(bfMin)+')':''),amtNum(ml),unitName(),mostlyBF?0:ml/g.ml.min,!mostlyBF&&ml>=g.ml.min,'milk')
-           :meter('feeding',ICON.feeding,'Milk','Add a weight (Edit, at the bottom) for a daily milk goal'+(bfs.length?' · + '+pl(bfs.length,'breastfeed'):''),amtNum(ml),unitName(),0,false,'milk'));
+           :meter('feeding',ICON.feeding,'Milk','Add a weight in Growth for a daily milk goal'+(bfs.length?' · + '+pl(bfs.length,'breastfeed'):''),amtNum(ml),unitName(),0,false,'milk'));
     h+=meter('nap',ICON.nap,'Sleep',g.sleep.min+'–'+g.sleep.max+' hours a day (only logged naps count)',dur(sleepMin),'slept',sleepMin/60/g.sleep.min,sleepMin/60>=g.sleep.min,'sleep');
     h+=mostlyBF?feedsMeter+milkMeter:milkMeter+feedsMeter;
     if(mostlyBF)h+='<p class="fine" style="margin:-2px 2px 4px">For breastfed babies, wet and dirty diapers and weight gain are the best signs '+PR("she's")+' getting enough.</p>';
@@ -2432,7 +2432,9 @@ const VIEWS={
       h+=meter('meal',ICON.meal,'Meals',g.meals.txt,mn,mn===1?'meal':'meals',g.meals.min?mn/g.meals.min:(mn?1:0),g.meals.min?mn>=g.meals.min:mn>0,'meals');
       const fr=store.events.find(e=>e.cat==='meal'&&e.fresh&&e.fresh.length&&Date.now()-e.at<2*864e5);
       if(fr&&day===0)h+='<div class="mwatch"><i aria-hidden="true"></i><span><b>New '+(dayStartMs(fr.at)===dayStartMs(Date.now())?'today':'yesterday')+': '+esc(fr.fresh.join(', '))+'.</b> Watch for a rash or tummy upset.</span></div>';}
-    h+='</div>'+(day===0?careSection():'')+'<p class="fine">“Pee + Poop” counts toward both diaper goals. Ranges come from NHS and American Academy of Pediatrics guidance for this age (milk: 150–200 ml per kg a day). They’re a gentle guide, not a test. If you’re worried about feeding, diapers or weight, check with your midwife, health visitor or doctor.</p>';
+    {const gw=store.growth.filter(x=>x.kg>0).sort((a,b)=>a.date<b.date?1:-1)[0],bk=+b.kg||0;
+     var wline='<button class="setlink" data-a="go" data-v="growth" style="margin:0"><span>'+(gw?'Goals use '+fmtN(+gw.kg,2).replace(/,?0+$/,'')+' kg<small class="pg-fine">'+PR('pos').replace(/^./,c=>c.toUpperCase())+' latest weight · '+esc(loggedAgo(gw.date)).replace(/^Logged /,'')+'</small>':bk?'Goals use '+fmtN(bk,2).replace(/,?0+$/,'')+' kg<small class="pg-fine">Birth weight · add a new one to update</small>':'Add a weight for milk goals')+'</span><span style="white-space:nowrap">Add ›</span></button>'}
+    h+='</div>'+wline+(day===0?careSection():'')+'<p class="fine">“Pee + Poop” counts toward both diaper goals. Ranges come from NHS and American Academy of Pediatrics guidance for this age (milk: 150–200 ml per kg a day). They’re a gentle guide, not a test. If you’re worried about feeding, diapers or weight, check with your midwife, health visitor or doctor.</p>';
     return h;
   },
   sos(){
@@ -4185,7 +4187,7 @@ const ACT={
   setv(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);SET[k]=x;saveSet();applyLook();render();if(k==='theme')toast((THEMES[x]||{}).em+' '+((THEMES[x]||{}).name||'')+' theme on')},
   setBack(){go(S.setBack&&S.setBack!=='settings'?S.setBack:'home')},
   resetOrder(v){const k=v==='home'?'bl.order':v==='preg'?'bl.pOrder':'bl.hubOrder';if(SBX)lsSet(k,'');else try{localStorage.removeItem(k)}catch(e){}toast((v==='home'?'Home':v==='preg'?'Pregnancy':'Baby')+' tiles are back in their original order');render()},
-  babyDetails(){go('goals');S.babyEdit=true;render()},
+  babyDetails(){go('profile')},
   async updNow(){toast('Checking…');const before=location.href;await checkUpdate();setTimeout(()=>{if(location.href===before)toast('You have the newest version ('+VERSION+')')},800)},
   copyGps(){const L=loadLoc();if(!L)return;const t=L.lat.toFixed(5)+', '+L.lon.toFixed(5);
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('GPS copied')).catch(()=>toast('GPS: '+t))},
@@ -5751,7 +5753,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='282';
+const VERSION='283';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
