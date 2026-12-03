@@ -137,6 +137,64 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 /* MAMA-A / MOM-A: Mama Care */
 .mood5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .mood5 .opt{min-height:52px;padding:4px 2px;font-size:14px}
+/* MOOD: five faces, red (low) to green (great); after a pick the card folds to one small row (tap to change) */
+.mdc{border-radius:20px;padding:12px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 40%,var(--line));display:flex;flex-direction:column;gap:10px}
+.mdc h3{margin:0;font-family:var(--head);font-size:19px;line-height:1.1}
+.mfaces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end}
+.mfaces button{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:13px;color:var(--muted);padding:4px 0;border-radius:14px}
+.mfaces svg{width:48px;height:48px;transition:transform .18s ease}
+.mfaces button.on{color:var(--fg)}.mfaces button.on svg{transform:scale(1.12);border-radius:50%;box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--c)}
+.mdmini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--fg)}
+.mdmini .fs{display:flex;align-items:center;gap:6px}.mdmini .fs svg{width:26px;height:26px;opacity:.35}
+.mdmini .fs svg.on{width:36px;height:36px;opacity:1;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
+.mdmini .tx{flex:1;min-width:0;font-weight:900;font-size:15px;line-height:1.15}.mdmini .tx small{display:block;color:var(--muted);font-weight:800;font-size:12.5px}
+.mdmini .chg{font-weight:900;font-size:13px;padding:7px 11px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);white-space:nowrap}
+.mwk{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:var(--muted)}.mwk em{font-style:normal;margin-right:auto}
+.mwk i{width:15px;height:15px;border-radius:50%;display:block}.mwk i.no{border:1.5px dashed var(--line)}
+/* PERIOD: one card; every day is its own log entry (flow + how you feel, then the big button); no end button */
+.c-mama{--pd:#E5486A;--pds:color-mix(in srgb,#E5486A 14%,var(--card))}
+.pdc{border-radius:20px;padding:12px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.pdc.on{background:var(--pds);border-color:color-mix(in srgb,var(--pd) 45%,var(--line))}
+.pdh{display:flex;align-items:center;gap:10px}.pdh .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pds);color:var(--pd);border:2px dashed var(--pd)}
+.pdc.on .pdh .ic{background:var(--pd);color:#fff;border:0}.pdh .ic svg{width:20px;height:20px}
+.pdh .tt{flex:1;min-width:0}.pdh b{display:block;font-family:var(--head);font-size:19px;line-height:1.1}.pdh small{display:block;color:var(--muted);font-weight:800;font-size:13px}
+.pdh .cal{display:flex;align-items:center;gap:5px;font-weight:900;font-size:13px;padding:8px 11px;border-radius:99px;background:var(--pds);color:var(--pd);white-space:nowrap;flex:none}.pdh .cal svg{width:15px;height:15px}
+.pdwhen{display:flex;gap:8px;flex-wrap:wrap}.pdwhen button{font-weight:900;font-size:14px;padding:9px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);color:var(--fg)}
+.pdwhen button.on{border-color:var(--pd);background:var(--pds)}
+.pflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pflow button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:900;font-size:14px;color:var(--fg)}
+.pflow button i{display:block;height:10px;border-radius:5px;background:var(--pd)}.pflow button.on{border-color:var(--pd);background:var(--pds)}
+.psym{display:flex;flex-wrap:wrap;gap:6px}.psym button{font-weight:900;font-size:14px;padding:9px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);color:var(--fg)}
+.psym button.on{border-color:var(--pd);background:var(--pds)}
+.pdgo{width:100%;min-height:60px;border-radius:18px;background:var(--pd);color:#fff;font-size:21px;font-weight:900}
+.pdgo.done{background:var(--card);color:var(--pd);border:2px solid var(--pd);font-size:18px}
+.pdopen{width:100%;min-height:50px;border-radius:16px;background:var(--card);color:var(--pd);border:2px solid var(--pd);font-size:17px;font-weight:900}
+.pddays{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.pddays::-webkit-scrollbar{display:none}
+.pddays button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px;padding:7px 6px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:900;font-size:12px;color:var(--fg)}
+.pddays button i{display:block;height:7px;border-radius:4px;background:var(--pd)}.pddays button.on{border-color:var(--pd);background:var(--pds)}
+.pdrm{align-self:center;font-weight:900;font-size:14px;color:var(--muted);padding:6px 10px}
+/* Calendar: month grid, and the whole year (last 12 months) */
+.pcgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.pcgrid .wd{font-size:11.5px;font-weight:900;color:var(--muted)}
+.pcgrid button,.pcgrid span.o{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:15px;color:var(--fg);min-width:0}
+.pcgrid button.p{background:var(--pd);color:#fff;font-weight:900}.pcgrid button.e{border:2px dashed var(--pd);color:var(--pd)}
+.pcgrid button.t{box-shadow:0 0 0 3px var(--gold)}.pcgrid button:disabled{opacity:.35}
+.pcmh{display:flex;align-items:center;justify-content:space-between;font-family:var(--head);font-size:20px}
+.pcmh button{width:44px;height:44px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:20px;font-weight:900;color:var(--fg)}
+.pclg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;font-weight:800;color:var(--muted)}.pclg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pclg .gp{background:var(--pd)}.pclg .ge{border:2px dashed var(--pd)}.pclg .gt{box-shadow:0 0 0 2.5px var(--gold) inset}
+.pcsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pcsum div{border-radius:16px;background:var(--card);border:1px solid var(--line);padding:10px 6px;text-align:center}
+.pcsum b{display:block;font-family:var(--head);font-size:21px;line-height:1.05}.pcsum small{font-weight:800;font-size:12px;color:var(--muted)}
+.pcyr{display:flex;flex-direction:column;gap:5px}.pcyr>div{display:grid;grid-template-columns:34px repeat(31,minmax(0,1fr));gap:1.5px;align-items:center}
+.pcyr b{font-size:12px;font-weight:900;color:var(--muted)}.pcyr i{height:14px;border-radius:3px;background:color-mix(in srgb,var(--muted) 16%,transparent)}
+.pcyr i.p{background:var(--pd)}.pcyr i.e{background:transparent;box-shadow:0 0 0 1.5px var(--pd) inset}.pcyr i.t{box-shadow:0 0 0 2px var(--gold) inset}.pcyr i.f{opacity:.45}.pcyr i.n{background:none}
+.pccy{display:flex;flex-direction:column;gap:8px}.pccy>div{display:grid;grid-template-columns:58px 1fr 52px;gap:8px;align-items:center;font-size:13.5px;font-weight:900}
+.pccy small{color:var(--muted);font-weight:800}.pccy .bar{height:16px;border-radius:8px;background:color-mix(in srgb,var(--muted) 16%,transparent);position:relative;overflow:hidden}
+.pccy .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--pd)}.pccy .n{text-align:right}
+.pcpriv{display:flex;flex-direction:column;gap:8px}.pcpriv button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);border:2px solid var(--line);text-align:left;color:var(--fg)}
+.pcpriv button.on{border-color:var(--pd);background:var(--pds)}.pcpriv .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}.pcpriv button.on .rd{border:7px solid var(--pd)}
+.pcpriv b{display:block;font-size:16px}.pcpriv small{display:block;color:var(--muted);font-weight:800;font-size:13px}
+
 .mmcard{border-radius:20px;padding:12px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .mmtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.mmtop .lbl{margin:0}.mmtop small{color:var(--muted);font-weight:800;font-size:12.5px;text-align:right}
 .mmstep{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center}
@@ -584,6 +642,8 @@ html.bg #achban *{animation-play-state:paused!important}
 .swipe .act-copy{background:#5B8DEF}
 .swipe.three.open .row{transform:translateX(-252px)}
 .swipe .act-del{background:var(--danger)}
+.swipe.one.open .row{transform:translateX(-84px)}
+.swipe>.pg-ap{position:relative;z-index:1;touch-action:pan-y;transition:transform .26s cubic-bezier(.2,.8,.2,1)}.swipe.open>.pg-ap{transform:translateX(-168px)}
 .swipe .row{position:relative;z-index:1;touch-action:pan-y;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .swipe.open .row{transform:translateX(-168px)}
 .swipe .crow{position:relative;z-index:1;touch-action:pan-y;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
@@ -1392,10 +1452,10 @@ let dataReady;const DATA_READY=new Promise(r=>{dataReady=r});   // resolves once
   if(!INTRO||document.documentElement.classList.contains('nosplash')){sp.remove();introDone();return}
   const HELLO=typeof INTRO_STYLE!=='undefined'&&INTRO_STYLE==='hello';
   const RUN=HELLO?1250:1634,FADE=300,WAIT=3200,MAXLAG=3000;let started=false,gone=false;
-  // after Goldie has gone, the gold logo screen stays until the log is ready (at most 3 s more), so Home never appears
-  // half-loaded and then jumps; a tap skips straight away
+  // after Goldie has landed, the gold logo screen stays until the log is ready (at most 1 s more), so Home rarely appears
+  // half-loaded; a tap skips straight away
   const out=skip=>{if(gone)return;gone=true;introDone();
-    (skip===true?Promise.resolve():Promise.race([DATA_READY,new Promise(r=>setTimeout(r,3000))]))
+    (skip===true?Promise.resolve():Promise.race([DATA_READY,new Promise(r=>setTimeout(r,1000))]))
       .then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),FADE+80)})))};
   sp.addEventListener('pointerdown',()=>out(true));   // tap to skip
   if(HELLO){
@@ -1405,7 +1465,8 @@ let dataReady;const DATA_READY=new Promise(r=>{dataReady=r});   // resolves once
     const run=sp.querySelector('.ifirst');if(run)run.remove();
     const still=sp.querySelector('.ihfirst'),v=document.createElement('video');
     v.className='ihello';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.disablePictureInPicture=true;
-    v.addEventListener('playing',()=>{if(started||gone)return;started=true;setTimeout(introDone,RUN*.7);
+    v.addEventListener('playing',()=>{if(started||gone)return;started=true;introDone();   // a video doesn't stutter while the app loads, so start connecting now
+     
       if(still)requestAnimationFrame(()=>requestAnimationFrame(()=>still.remove()));
       setTimeout(()=>out(),RUN+MAXLAG)},{once:true});   // in case "ended" never comes
     v.addEventListener('ended',()=>out());v.addEventListener('error',()=>out());
@@ -1736,7 +1797,7 @@ function startLocal(){
     store.baby=data.meta.baby||(FAMILY?store.baby:null)||null;
     store.profile=data.meta.profile||(FAMILY?store.profile:null)||{};store.babyPhoto=lsGet('bl.bphoto.local')||(data.meta.babyphoto&&data.meta.babyphoto.img)||(FAMILY?store.babyPhoto:null)||null;   // on a family phone keep the remembered baby until the family data arrives
     store.presetsAt=data.meta.presets?data.meta.presets.at:null;if(!store.synced)store.synced=Date.now();
-    store.mfolders=data.meta.mfolders||{};store.preg=data.meta.preg||null;store.p_kicks=data.meta.pkicks||{};store.p_appts=data.meta.pappts||{};store.p_places=data.meta.pplaces||{};store.p_names=data.meta.pnames||{};store.p_bag=data.meta.pbag||{};store.p_contr=data.meta.pcontr||{};store.m_check=data.meta.mcheck||{};store.m_weight=data.meta.mweight||{};store.m_prof=data.meta.mprof||{};store.m_sym=data.meta.msym||{};store.m_vit=data.meta.mvit||{};store.s_plan=data.meta.splan||{};store.p_waters=data.meta.pwaters||{};store.p_bagx=data.meta.pbagx||{};store.pregIn=store.babyIn=true;
+    store.mfolders=data.meta.mfolders||{};store.preg=data.meta.preg||null;store.p_kicks=data.meta.pkicks||{};store.p_appts=data.meta.pappts||{};store.p_places=data.meta.pplaces||{};store.p_names=data.meta.pnames||{};store.p_bag=data.meta.pbag||{};store.p_contr=data.meta.pcontr||{};store.m_check=data.meta.mcheck||{};store.m_period=data.meta.mperiod||{};store.m_weight=data.meta.mweight||{};store.m_prof=data.meta.mprof||{};store.m_sym=data.meta.msym||{};store.m_vit=data.meta.mvit||{};store.s_plan=data.meta.splan||{};store.p_waters=data.meta.pwaters||{};store.p_bagx=data.meta.pbagx||{};store.pregIn=store.babyIn=true;
     data.growth=data.growth||{};
     store.growth=Object.keys(data.growth).map(id=>Object.assign({id},data.growth[id]));
     changed();
@@ -2276,7 +2337,7 @@ function napHint(){
     '<br><small style="color:var(--muted);font-weight:700">Based on '+(ns.own?esc(b.name||'your baby')+'’s last '+ns.n+' awake '+(ns.n===1?'stretch':'stretches')+' and awake-time guidance for '+PR('pos')+' age':'awake-time guidance for '+PR('pos')+' age (log more sleeps to make it '+PR('pos')+' own)')+'. Yawning, rubbing eyes or staring away are the best signs.</small>';
 }
 function lastLine(c){
-  if(c==='mama'){const t=(store.m_check||{})[dayStr(Date.now())];return {t:t&&t.mood?'Today: '+MOOD[t.mood-1]+((t.sym||[]).length?' · '+t.sym[0]:''):'How are you today?'}}
+  if(c==='mama'){const t=(store.m_check||{})[dayStr(Date.now())];if(!pregOn()){const I=pdInfo();if(I.on)return {t:'Period · Day '+I.day+(I.D[I.today]?' · '+P_FLOW[I.D[I.today].flow]:' · log today')}}return {t:t&&t.mood?'Today: '+MOOD[t.mood-1]+((t.sym||[]).length?' · '+t.sym[0]:''):'How are you today?'}}
   if(c==='custom'){   // short so it always fits on one line: the timer comes first
     const now=Date.now(),L=medLatest().filter(x=>x.until>now-12*36e5).sort((a,b)=>a.until-b.until),w=L.find(x=>x.until>now);
     if(w)return {t:'Meds '+(w.until-now<6e4?'1m':dur(Math.ceil((w.until-now)/6e4)).replace(/ /g,''))};
@@ -3468,7 +3529,7 @@ function render(){
   bar.hidden=!S.me||(S.view==='home'&&!pregOn()&&needOb());
   keepAwake();
   if(pendingRem&&store.api&&store.mode!=='connecting'){const n=pendingRem;pendingRem=null;remLog(n)}
-  liveTick();try{apRemSchedule()}catch(e){}try{napRemSchedule()}catch(e){}if(pendingNA&&store.api&&store.mode!=='connecting'){const a=pendingNA;pendingNA=null;nativeAction(a)}
+  liveTick();try{apRemSchedule()}catch(e){}try{napRemSchedule()}catch(e){}try{pdRemSchedule()}catch(e){}if(pendingNA&&store.api&&store.mode!=='connecting'){const a=pendingNA;pendingNA=null;nativeAction(a)}
 }
 /* a Home tile's second line always fits: if it would be cut off (small phone, large text, 12-hour clock), its text steps down a little */
 function fitTiles(){app.querySelectorAll('.tiles .tile .tt small').forEach(el=>{if(el.style.fontSize)el.style.fontSize='';
@@ -4756,7 +4817,7 @@ const SORTABLE='.tiles .tile,[data-sort] > [data-k]';
    as it passes their middle; near the top or bottom edge the list scrolls by itself (faster the closer you go);
    on letting go the item glides into its new spot, the rows are put in their new order on screen right away, and
    only then is the change saved, so nothing jumps or flickers. */
-function pressStart(tile,y,x){if(tile.parentNode.dataset.sort==='log'&&(tile.querySelector('[data-love]')||tile.querySelector('.swipe.open')))return;lp={tile,y0:y,x0:x||0,y,dragging:false};lp.timer=setTimeout(()=>{
+function pressStart(tile,y,x){const so=tile.parentNode.dataset.sort;if((so==='log'||so==='plog')&&(tile.querySelector('[data-love],[data-nodrag]')||tile.querySelector('.swipe.open')))return;lp={tile,y0:y,x0:x||0,y,dragging:false};lp.timer=setTimeout(()=>{
   if(!lp||lp.tile!==tile)return;
   const box=tile.closest('.tiles,[data-sort]');lp.kind=box.dataset.sort||'home';
   const tiles=lp.kind==='home'?[...box.querySelectorAll('.tile')]:[...box.querySelectorAll(':scope > [data-k]')];
@@ -4809,6 +4870,7 @@ function pressEnd(){
     else if(d.kind==='hub')lsSet('bl.hubOrder',JSON.stringify(o));
     else if(d.kind==='preg')lsSet('bl.pOrder',JSON.stringify(o));
     else if(d.kind==='log'&&f!==to)logMove(o,to,+t.parentNode.dataset.day);
+    else if(d.kind==='plog'&&f!==to){lsSet('bl.plogTip','1');plogMove(o,to,+t.parentNode.dataset.day)}
     else if(d.kind==='custom'&&f!==to){lsSet('bl.customTip','1');store.labels=o;safe(store.api.setMeta('custom',{labels:o}))}
     S.pending=false;render();
   },ms);
@@ -4937,7 +4999,7 @@ function closeSwipes(except){document.querySelectorAll('.swipe.open').forEach(x=
    glides home at the finger's own speed. */
 const swPos=(s,dx)=>{const w=swW(s.el);let x=s.base+dx;if(x<-w)x=-w-(-w-x)/3;else if(x>0)x=x/4;return Math.round(x*10)/10};
 document.addEventListener('pointerdown',e=>{
-  const row=e.target.closest('.swipe > .row,.swipe > .crow,.swipe > .opt,.swipe > .pgr');
+  const row=e.target.closest('.swipe > .row,.swipe > .crow,.swipe > .opt,.swipe > .pgr,.swipe > .pg-ap');
   if(!row){if(!e.target.closest('.swipe .acts'))closeSwipes();return}
   const el=row.parentNode;sw={el,row,x:e.clientX,y:e.clientY,base:el.classList.contains('open')?-swW(el):0,drag:false,dx:0,v:0,lx:e.clientX,lt:e.timeStamp};row.style.willChange='transform';
 });
@@ -5250,7 +5312,7 @@ function apptsView(){
     '<div class="lbl">When</div><div class="pg-when">'+
       '<label class="apbig"><small>'+esc(isNaN(wd)?'Day':wd.toLocaleDateString(undefined,{weekday:'long'}))+'</small><b>'+esc(isNaN(wd)?'Pick':wd.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+'</b><i>Change</i><input id="ap-d" type="date" aria-label="Day" value="'+esc(d)+'"></label>'+
       '<label class="apbig"><small>Time</small><b>'+esc(isNaN(when)?tm:clock(when.getTime()))+'</b><input id="ap-t" type="time" aria-label="Time" value="'+esc(tm)+'"></label></div>'+
-    '<button class="addnow" data-a="apAdd">Add '+esc(t.toLowerCase())+'</button>';
+    '<button class="addnow" data-a="apAdd">'+(S.apEdit?'Save changes':'Add '+esc(t.toLowerCase()))+'</button>'+(S.apEdit?'<button class="setlink" data-a="apEditX" style="margin:0">Cancel editing<span>✕</span></button>':'');
   // optional, below the button: where + reminders
   const PL=apPlaces(),sel=apPlSel(),R=apRem();
   h+='<div class="aphead"><div class="lbl">Where</div>'+(PL.length?'<button class="apedit" data-a="apPlEd">'+(S.apPlEd?'Done':'Edit')+'</button>':'')+'</div><div class="chips">'+
@@ -5260,9 +5322,9 @@ function apptsView(){
   h+='<div class="lbl">Remind us</div><div class="chips">'+AP_R.map(([k,l])=>opt(l,R.indexOf(k)>=0,'apR',k)).join('')+opt('Off',!R.length,'apR','off')+'</div></div>';
   const pn=id=>{const p=(store.p_places||{})[id];return p&&p.n?p.n:''};
   const row=a=>{const n=Array.isArray(a.r)?a.r.length:0,pl=a.p?pn(a.p)||a.pn||'':'';
-    return '<div class="pg-ap"><div><b>'+esc(a.t)+(pl?' · '+esc(pl):'')+'</b><span>'+esc(dayLabel(a.at))+' · '+clock(a.at)+(a.by?' · '+esc(a.by):'')+'</span>'+
+    return '<div class="swipe'+(S.swipeOpen==='pl:ap:'+a.id?' open':'')+'" data-id="pl:ap:'+esc(a.id)+'"><div class="acts"><button class="act-edit" data-a="plEdit" data-v="ap:'+esc(a.id)+'">Edit</button><button class="act-del" data-a="plDel" data-v="ap:'+esc(a.id)+'">Delete</button></div><div class="pg-ap"><div><b>'+esc(a.t)+(pl?' · '+esc(pl):'')+'</b><span>'+esc(dayLabel(a.at))+' · '+clock(a.at)+(a.by?' · '+esc(a.by):'')+'</span>'+
       (n&&a.at>now?'<span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>'+pl2(n,'reminder')+'</span>':'')+'</div>'+
-      '<button class="pg-del" data-a="apDel" data-v="'+esc(a.id)+'">'+(S.apDel===a.id?'Tap to delete':'Delete')+'</button></div>'};
+      '</div></div>'};
   if(up.length)h+='<div class="lbl">Coming up</div>'+up.map(row).join('');
   if(P&&store.preg){const w=pregInfo().wk,C=P.checks.filter(c=>c[1]>=w).slice(0,4);
     if(C.length)h+='<div class="lbl">Usual check-ups ahead</div>'+C.map(c=>'<div class="wk-next'+(c[0]<=w?' now':'')+'"><span>'+PIC.steth+esc(c[2])+'</span><b>'+c[0]+'–'+c[1]+' weeks</b></div>').join('')+'<p class="fine" style="margin:0">Your doctor will tell you what fits you. Source: HealthHub Singapore, NHS.</p>'}
@@ -5412,12 +5474,111 @@ function mChart(W,G){
   const pts=W.slice(0,12).reverse();if(pts.length<2)return '';
   const v=pts.map(w=>+w.kg),mn=Math.min(...v)-1,mx=Math.max(...v)+1,X=i=>(i/(pts.length-1)*96+2).toFixed(1),Y=k=>(66-(k-mn)/(mx-mn)*60).toFixed(1);
   return '<svg class="mchart" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--c)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="'+pts.map((w,i)=>X(i)+','+Y(+w.kg)).join(' ')+'"/></svg>'}
+
+/* ---------- MOOD (Mama Care): five faces, red → green. After a pick it folds to one small row; tap it to change. ---------- */
+const MOOD_C=['#E5484D','#F08A33','#F2C94C','#86CB55','#1FAE57'];
+const MOOD_M=['M8 16.6q4-3.2 8 0','M8.5 16q3.5-1.6 7 0','M8.5 15.5h7','M8 14.2q4 3.4 8 0','M7.6 13.4q4.4 5.6 8.8 0z'];
+const moodFace=(i,cls)=>'<svg viewBox="0 0 24 24"'+(cls?' class="'+cls+'"':'')+' aria-hidden="true"><circle cx="12" cy="12" r="11" fill="'+MOOD_C[i]+'"/><circle cx="8.6" cy="10" r="1.35" fill="#2A2340"/><circle cx="15.4" cy="10" r="1.35" fill="#2A2340"/><path d="'+MOOD_M[i]+'" stroke="#2A2340" stroke-width="1.7" stroke-linecap="round" fill="'+(i===4?'#2A2340':'none')+'"/></svg>';
+function moodWeek(){const c=store.m_check||{},n=Date.now();let w='';for(let i=6;i>=0;i--){const x=c[dayStr(n-i*864e5)];w+=x&&x.mood?'<i style="background:'+MOOD_C[x.mood-1]+'" title="'+MOOD[x.mood-1]+'"></i>':'<i class="no"></i>'}return '<div class="mwk"><em>This week</em>'+w+'</div>'}
+function moodCard(preg,t){
+  const q='How '+(preg?'do you feel':'are you')+' today?';
+  if(t.mood&&!S.mMoodOpen)return '<div class="mdc"><button class="mdmini" data-a="mMoodOpen" aria-label="'+q+' '+MOOD[t.mood-1]+'. Tap to change"><span class="fs">'+MOOD.map((m,i)=>moodFace(i,t.mood===i+1?'on':'')).join('')+'</span><span class="tx">'+MOOD[t.mood-1]+'<small>Today</small></span><span class="chg">Change</span></button>'+moodWeek()+'</div>';
+  return '<div class="mdc"><h3>'+q+'</h3><div class="mfaces">'+MOOD.map((m,i)=>'<button class="'+(t.mood===i+1?'on':'')+'" data-a="mMood" data-v="'+(i+1)+'" aria-pressed="'+(t.mood===i+1)+'">'+moodFace(i)+m+'</button>').join('')+'</div>'+moodWeek()+'</div>';
+}
+/* ---------- PERIOD (Mama Care, after birth). Every period day is its own entry: {YYYY-MM-DD:{flow 0–3, sym[], by, at}}.
+   Logged days next to each other (up to 2 days apart) make one period; it ends by itself when you stop logging.
+   "Both of us" keeps it in the family's data (meta/mperiod, backed up); "Only on this phone" keeps it here only. ---------- */
+const P_FLOW=['Spotting','Light','Medium','Heavy'],P_FW=[8,16,26,36];
+const P_SYM=['Cramps','Back pain','Headache','Tired','Bloating','Tender breasts','Mood swings','Skin','Nausea'];
+const P_DROP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg>';
+const P_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const pdOnlyMe=()=>lsGet('bl.pdPriv')==='me';
+function pdData(){let d;if(pdOnlyMe()){try{d=JSON.parse(lsGet('bl.pd')||'{}')||{}}catch(e){d={}}}else d=store.m_period||{};
+  const o={};Object.keys(d).forEach(k=>{if(d[k]&&typeof d[k]==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(k))o[k]=d[k]});return o}
+function pdPut(patch){   // {day:{…}} adds or changes, {day:null} removes
+  if(pdOnlyMe()){const d=pdData();Object.keys(patch).forEach(k=>{if(patch[k])d[k]=patch[k];else delete d[k]});lsSet('bl.pd',JSON.stringify(d));render();return Promise.resolve(true)}
+  if(!store.api)return Promise.resolve(false);return safe(store.api.mergeMeta('mperiod',patch))}
+const pdMs=k=>new Date(k+'T12:00').getTime(),pdDiff=(a,b)=>Math.round((pdMs(b)-pdMs(a))/864e5);
+function pdInfo(){
+  const D=pdData(),days=Object.keys(D).sort(),per=[];
+  days.forEach(k=>{const last=per[per.length-1];if(last&&pdDiff(last[last.length-1],k)<=2)last.push(k);else per.push([k])});
+  const starts=per.map(x=>x[0]),gaps=[];for(let i=1;i<starts.length;i++){const g=pdDiff(starts[i-1],starts[i]);if(g>=15&&g<=60)gaps.push(g)}
+  const G=gaps.slice(-6),cyc=G.length?Math.round(G.reduce((a,b)=>a+b,0)/G.length):null;
+  const L=per.slice(-6).filter((x,i,a)=>i<a.length-1||per.length===1).map(x=>pdDiff(x[0],x[x.length-1])+1),len=L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):null;
+  const today=dayStr(Date.now()),last=per[per.length-1],on=!!(last&&pdDiff(last[last.length-1],today)<=1&&pdDiff(last[0],today)>=0);
+  const next=starts.length?dayStr(pdMs(starts[starts.length-1])+(cyc||28)*864e5):null;
+  return {D,per,starts,cyc,len,on,cur:on?last:null,day:on?pdDiff(last[0],today)+1:0,next,today,guess:!cyc}
+}
+const pdNice=k=>new Date(pdMs(k)).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function periodCard(){
+  const I=pdInfo(),D=I.D,open=I.on||S.pdOpen,sel=S.pdDay&&pdDiff(S.pdDay,I.today)>=0?S.pdDay:I.today,have=D[sel];
+  let title,sub;
+  if(I.on){title='Period · Day '+I.day;sub=D[I.today]?'Logged today · '+P_FLOW[D[I.today].flow]:'Log today’s flow below'}
+  else if(!I.starts.length){title='First period back';sub='It may take a while, longer while feeding'}
+  else{const n=pdDiff(I.today,I.next);title='Next period';sub='Around '+pdNice(I.next)+(n>0?' · in '+pl(n,'day'):' · any day now')+(I.guess?' · a first guess':'')}
+  let h='<div class="pdc'+(I.on?' on':'')+'"><div class="pdh"><span class="ic">'+P_DROP+'</span><span class="tt"><b>'+title+'</b><small>'+esc(sub)+'</small></span><button class="cal" data-a="go" data-v="pcal">'+P_CAL+'Calendar</button></div>';
+  if(!open)return h+'<button class="pdopen" data-a="pdOpen">Log period</button></div>';
+  const flow=S.pdFlow!=null?S.pdFlow:have?have.flow:(I.cur&&D[I.cur[I.cur.length-1]]?D[I.cur[I.cur.length-1]].flow:2);
+  const sym=S.pdSym||(have&&have.sym)||[];
+  const yd=dayStr(Date.now()-864e5),other=sel!==I.today&&sel!==yd;
+  h+='<div class="pdwhen">'+[[I.today,'Today'],[yd,'Yesterday']].map(([k,l])=>'<button class="'+(sel===k?'on':'')+'" data-a="pdDay" data-v="'+k+'">'+l+'</button>').join('')+(other?'<button class="on" data-a="pdDay" data-v="'+sel+'">'+pdNice(sel)+'</button>':'')+'</div>';
+  h+='<div class="lbl" style="margin:0">Flow</div><div class="pflow">'+P_FLOW.map((f,i)=>'<button class="'+(flow===i?'on':'')+'" data-a="pdFlow" data-v="'+i+'" aria-pressed="'+(flow===i)+'"><i style="width:'+P_FW[i]+'px"></i>'+f+'</button>').join('')+'</div>';
+  h+='<div class="lbl" style="margin:0">How you feel</div><div class="psym">'+P_SYM.map(x=>'<button class="'+(sym.indexOf(x)>=0?'on':'')+'" data-a="pdSym" data-v="'+esc(x)+'" aria-pressed="'+(sym.indexOf(x)>=0)+'">'+esc(x)+'</button>').join('')+'</div>';
+  const changed=have&&(flow!==have.flow||sym.slice().sort().join()!==(have.sym||[]).slice().sort().join());
+  const dn=(()=>{const per=I.per.find(x=>x.indexOf(sel)>=0)||I.per.find(x=>pdDiff(x[x.length-1],sel)>=1&&pdDiff(x[x.length-1],sel)<=2);return per?pdDiff(per[0],sel)+1:1})();
+  h+=have&&!changed?'<button class="pdgo done" data-a="pdLog">✓ Logged · Day '+dn+' · '+P_FLOW[have.flow]+'</button>':'<button class="pdgo" data-a="pdLog">'+(have?'Save changes · Day ':'Log period · Day ')+dn+'</button>';
+  if(have)h+='<button class="pdrm" data-a="pdDel" data-v="'+sel+'">Remove this day</button>';
+  if(I.cur&&I.cur.length>1||I.cur&&I.cur[0]!==sel)h+='<div class="lbl" style="margin:0">This period</div><div class="pddays">'+I.cur.map((k,i)=>'<button class="'+(k===sel?'on':'')+'" data-a="pdDay" data-v="'+k+'"><i style="width:'+P_FW[D[k].flow]+'px"></i>Day '+(pdDiff(I.cur[0],k)+1)+'</button>').join('')+'</div>';
+  h+='<p class="fine" style="margin:0">Log each day you like. It ends by itself when you stop.</p>';
+  return h+'</div>';
+}
+function pcalView(){
+  const I=pdInfo(),D=I.D,tab=S.pcTab||'month',now=new Date();
+  let h=header()+'<div class="cathead c-mama"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+P_CAL+'</span><h1>Period calendar</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
+  h+='<div class="seg">'+opt('Month',tab==='month','pcTab','month')+opt('Year',tab==='year','pcTab','year')+'</div>';
+  // expected days: the next period, for its usual length
+  const exp={};if(I.next){const L=I.len||5;for(let i=0;i<L;i++){const k=dayStr(pdMs(I.next)+i*864e5);if(!D[k])exp[k]=1}}
+  if(tab==='month'){
+    const off=S.pcM||0,m0=new Date(now.getFullYear(),now.getMonth()+off,1),dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),lead=(m0.getDay()+6)%7;
+    h+='<div class="pcmh"><button data-a="pcM" data-v="-1" aria-label="Earlier month">‹</button>'+esc(m0.toLocaleDateString(undefined,{month:'long',year:'numeric'}))+'<button data-a="pcM" data-v="1" aria-label="Later month">›</button></div>';
+    h+='<div class="pcgrid">'+['M','T','W','T','F','S','S'].map(x=>'<span class="wd">'+x+'</span>').join('')+'<span class="o"></span>'.repeat(lead);
+    for(let d=1;d<=dim;d++){const k=dayStr(new Date(m0.getFullYear(),m0.getMonth(),d,12).getTime()),fut=pdDiff(I.today,k)>0;
+      h+='<button class="'+(D[k]?'p':exp[k]?'e':'')+(k===I.today?' t':'')+'" data-a="pcTap" data-v="'+k+'"'+(fut?' disabled':'')+' aria-label="'+esc(pdNice(k))+(D[k]?', period':'')+'">'+d+'</button>'}
+    h+='</div><div class="pclg"><span><i class="gp"></i>Period</span><span><i class="ge"></i>Expected</span><span><i class="gt"></i>Today</span></div><p class="fine" style="margin:0">Tap a day to add or remove it.</p>';
+  }else{
+    h+='<div class="pcsum"><div><b>'+(I.cyc?I.cyc+' days':'–')+'</b><small>between periods</small></div><div><b>'+(I.len?pl(I.len,'day'):'–')+'</b><small>period length</small></div><div><b>'+(I.next?pdNice(I.next):'–')+'</b><small>next, around</small></div></div>';
+    // from the first month with a logged day (at least 4 months, at most 12), so the view is never mostly empty
+    const f=I.starts.length?new Date(pdMs(I.starts[0])):now,back=Math.max(3,Math.min(11,(now.getFullYear()-f.getFullYear())*12+now.getMonth()-f.getMonth()));
+    h+='<div class="lbl" style="margin:0">'+(back>=11?'The last 12 months':'Month by month')+'</div><div class="pcyr">';
+    for(let mi=back;mi>=0;mi--){const m0=new Date(now.getFullYear(),now.getMonth()-mi,1),dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate();
+      h+='<div><b>'+esc(m0.toLocaleDateString(undefined,{month:'short'}))+'</b>';
+      for(let d=1;d<=31;d++){if(d>dim){h+='<i class="n"></i>';continue}const k=dayStr(new Date(m0.getFullYear(),m0.getMonth(),d,12).getTime());h+='<i class="'+(D[k]?'p':exp[k]?'e':pdDiff(I.today,k)>0?'f':'')+(k===I.today?' t':'')+'"></i>'}
+      h+='</div>'}
+    h+='</div><div class="pclg"><span><i class="gp"></i>Period</span><span><i class="ge"></i>Expected</span><span><i class="gt"></i>Today</span></div>';
+    if(I.per.length){const R=I.per.slice(-6).reverse();h+='<div class="lbl" style="margin:0">Cycle by cycle</div><div class="pccy">'+R.map((x,i)=>{const nx=I.per[I.per.length-1-i+1],c=nx?pdDiff(x[0],nx[0]):null,ln=pdDiff(x[0],x[x.length-1])+1;
+      return '<div><small>'+esc(pdNice(x[0]))+'</small><span class="bar"><i style="width:'+Math.min(100,Math.round(100*ln/(c||I.cyc||28)))+'%"></i></span><span class="n">'+(c?c+' d':I.on&&i===0?'Day '+I.day:(pdDiff(x[0],I.today)+1)+' d')+'</span></div>'}).join('')+'</div>'}
+    h+='<p class="fine" style="margin:0">'+(I.cyc?'From your last '+pl(Math.min(6,I.per.length-1),'cycle')+'. ':'')+'A gentle guide, not a test. Cycles often change after a baby.</p>';
+  }
+  // settings
+  const me=pdOnlyMe(),rem=lsGet('bl.pdRem')==='1';
+  h+='<div class="lbl" style="margin:0">Who sees it</div><div class="pcpriv"><button class="'+(!me?'on':'')+'" data-a="pdPriv" data-v="both"><i class="rd"></i><span><b>Both of us</b><small>Shared with your family’s phones and backed up</small></span></button><button class="'+(me?'on':'')+'" data-a="pdPriv" data-v="me"><i class="rd"></i><span><b>Only on this phone</b><small>Not shared and not backed up</small></span></button></div>';
+  if(HN)h+='<button class="ehrow" data-a="pdRem" role="switch" aria-checked="'+rem+'" style="padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)"><span class="tt"><b>Reminder before it starts</b><small>2 days before, on this phone</small></span><i class="sw'+(rem?' on':'')+'" aria-hidden="true"></i></button>';
+  h+='<button class="helprow" data-a="pdHelp"><span class="hi">i</span>When to get help<span class="chev">'+(S.pdHelp?'Hide':'›')+'</span></button>';
+  if(S.pdHelp)h+='<div class="helps"><span>Contact your doctor if you notice:</span><ul><li>Very heavy bleeding (soaking a pad every hour)</li><li>Bleeding between periods or after sex</li><li>Pain that stops you doing daily things</li><li>No period for 3 months once you’ve stopped breastfeeding</li></ul>'+SOSNOTE+'<p class="fine" style="margin:0">Source: NHS.</p></div>';
+  return h+'</div>';
+}
+let pdRemSig='';
+async function pdRemSchedule(){
+  if(!LN||SBX)return;const on=lsGet('bl.pdRem')==='1'&&!pregOn(),I=on?pdInfo():null;
+  const at=I&&I.next&&!I.on?pdMs(I.next)-2*864e5-3*36e5:0,ok=at>Date.now()+6e4,sig=ok?String(at):'';if(sig===pdRemSig)return;pdRemSig=sig;   // 09:00, two days before
+  try{await LN.cancel({notifications:[{id:9996}]});if(ok)await LN.schedule({notifications:[{id:9996,title:'Period may start soon',body:'Around '+pdNice(I.next)+'. A gentle guide.',schedule:{at:new Date(at),allowWhileIdle:true}}]})}catch(e){console.warn(e)}
+}
 function mamaView(){
   const preg=pregOn(),t=mToday(),W=mWeights(),G=mGuide(),now=Date.now(),day=dayStr(now),vit=(store.m_vit||{})[day];
   const back=preg?'home':'home';
   let h=header()+'<div class="cathead c-mama"><button class="back" data-a="go" data-v="'+back+'" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+PIC.heart+'</span><h1>Mama Care</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
   // check-in
-  h+='<div class="lbl" style="margin:0">How '+(preg?'do you feel':'are you')+' today?</div><div class="mood5">'+MOOD.map((m,i)=>opt(m,t.mood===i+1,'mMood',String(i+1))).join('')+'</div>';
+  h+=moodCard(preg,t);if(!preg)h+=periodCard();
   const SY=mSyms(preg),sel=t.sym||[];
   h+='<div class="aphead"><div class="lbl">'+(preg?'Anything today?':'How is your body?')+'</div><button class="apedit" data-a="mSymEd">'+(S.mSymEd?'Done':'Edit')+'</button></div><div class="chips">'+
     SY.map(x=>S.mSymEd?opt('✕ '+esc(x),false,'mSymDel',x):opt(esc(x),sel.indexOf(x)>=0,'mSym',x)).join('')+(S.mSymNew||S.mSymEd?'':opt('+ Add',false,'mSymNew','1'))+'</div>';
@@ -5529,19 +5690,44 @@ function namesView(){
       '<button class="pg-heart'+(me?' on':'')+'" data-a="nmLove" data-v="'+esc(n.id)+'" aria-pressed="'+me+'" aria-label="Love '+esc(n.n)+'">'+PIC.heart+'</button></div>'+
       (open?'<button class="btn danger" data-a="nmDel" data-v="'+esc(n.id)+'">'+(S.nmDelAsk?'Tap again to remove “'+esc(n.n)+'”':'Remove this name')+'</button>':'')+'</div>'}).join('')+'</div>';
 }
-function plogView(){
-  const now=Date.now(),items=[],byDay={},row=(c,em,t,s,at,v)=>({at,h:'<button class="row full c-'+c+'" data-a="go" data-v="'+v+'"><span class="ic" aria-hidden="true">'+em+'</span><span class="tt"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></span><time>'+clock(at)+'</time></button>'});
+/* Pregnancy log: the same rows as the Event log. Swipe left for Edit / Delete; hold and drag to move an entry within its
+   day (it gets a time halfway between its new neighbours, like the Event log). Keys: pk:<day> a day's kicks · ap:<id>
+   check-up · ph:<id> bump photo (not moved: its week would change) · nm:<id> name idea. */
+function plogItems(){
+  const now=Date.now(),items=[],byDay={};
   pregKicks().forEach(k=>{const d=dayStartMs(k.at);(byDay[d]=byDay[d]||[]).push(k)});
   Object.keys(byDay).forEach(d=>{const L=byDay[d].sort((a,b)=>a.at-b.at),who=[...new Set(L.map(x=>x.by).filter(Boolean))].join(', ');
-    items.push(row('nap',PIC.feet,pl(L.length,'kick')+' noted',(who?who+' · ':'')+(L.length>1?clock(L[0].at)+'–'+clock(L[L.length-1].at):'Kicks'),L[L.length-1].at,'kicks'))});
-  pregAppts().filter(a=>a.at<=now).forEach(a=>items.push(row('pump',PIC.steth,a.t,'Check-ups'+(a.by?' · '+a.by:''),a.at,'appts')));
-  store.photos.filter(p=>p.type==='bump').forEach(p=>items.push(row('feeding',ICON.camera,'Bump photo · week '+pregWeekAt(p.at),'Bump diary'+(p.by?' · '+p.by:''),p.at,'bump')));
-  pregNames().forEach(n=>{if(n.at)items.push(row('custom',PIC.heart,'Name idea: '+n.n,'Names'+(n.by?' · '+n.by:''),n.at,'names'))});
-  let h=header();
+    items.push({k:'pk:'+d,c:'nap',em:PIC.feet,t:pl(L.length,'kick')+' noted',s:(who?who+' · ':'')+(L.length>1?clock(L[0].at)+'–'+clock(L[L.length-1].at):'Kicks'),at:L[L.length-1].at,ids:L.map(x=>x.id),one:true})});
+  pregAppts().filter(a=>a.at<=now).forEach(a=>items.push({k:'ap:'+a.id,c:'pump',em:PIC.steth,t:a.t,s:'Check-ups'+(a.by?' · '+a.by:''),at:a.at}));
+  store.photos.filter(p=>p.type==='bump').forEach(p=>items.push({k:'ph:'+p.id,c:'feeding',em:ICON.camera,t:'Bump photo · week '+pregWeekAt(p.at),s:'Bump diary'+(p.by?' · '+p.by:''),at:p.at,fixed:true}));
+  pregNames().forEach(n=>{if(n.at)items.push({k:'nm:'+n.id,c:'custom',em:PIC.heart,t:'Name idea: '+n.n,s:'Names'+(n.by?' · '+n.by:''),at:n.at})});
+  return items.sort((a,b)=>b.at-a.at);
+}
+function plogView(){
+  const items=plogItems();let h=header();
   if(!items.length)return h+'<div class="empty"><img class="empty-goldie" src="goldie-sleepy.webp" alt="">Nothing here yet. Kicks, check-ups, bump photos and name ideas show up here.</div>';
-  items.sort((a,b)=>b.at-a.at);let cur=null;
-  items.forEach(x=>{const k=dayStartMs(x.at);if(k!==cur){if(cur!==null)h+='</div></section>';cur=k;h+='<section class="day"><div class="dayhead"><h2>'+dayLabel(x.at)+'</h2></div><div class="dlist">'}h+=x.h});
-  return h+'</div></section>';
+  let cur=null;
+  items.forEach(x=>{const k=dayStartMs(x.at);if(k!==cur){if(cur!==null)h+='</div></section>';cur=k;h+='<section class="day"><div class="dayhead"><h2>'+dayLabel(x.at)+'</h2></div><div class="dlist" data-sort="plog" data-day="'+k+'">'}
+    const id='pl:'+x.k;
+    h+='<div data-k="'+esc(x.k)+'" style="'+pawAt(x.k)+'"><div class="swipe'+(x.one?' one':'')+(S.swipeOpen===id?' open':'')+'" data-id="'+esc(id)+'"'+(x.one?' data-w="84"':'')+'><div class="acts">'+
+      (x.one?'':'<button class="act-edit" data-a="plEdit" data-v="'+esc(x.k)+'">Edit</button>')+'<button class="act-del" data-a="plDel" data-v="'+esc(x.k)+'">Delete</button></div>'+
+      '<button class="row full c-'+x.c+'" data-a="plEdit" data-v="'+esc(x.k)+'"'+(x.fixed?' data-nodrag="1"':'')+'><span class="ic" aria-hidden="true">'+x.em+'</span><span class="tt"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><time>'+clock(x.at)+'</time></button></div></div>'});
+  if(!lsGet('bl.plogTip'))h+='</div></section><p class="fine" style="margin:0">Swipe left to edit or delete. Hold and drag to move.</p>';else h+='</div></section>';
+  return h;
+}
+/* moved in the pregnancy log: a time halfway between its new neighbours (a day's kicks move together) */
+async function plogMove(keys,to,day){
+  const L=plogItems(),it=k=>L.find(x=>x.k===k),e=it(keys[to]);if(!e||e.fixed)return;
+  const up=it(keys[to-1]),dn=it(keys[to+1]),d0=new Date(day);d0.setHours(0,0,0,0);
+  const dayStart=d0.getTime(),dayEnd=Math.min(dayStart+864e5-6e4,Date.now()),Q=15*6e4;
+  let at;if(up&&dn)at=(up.at+dn.at)/2;else if(up)at=Math.max(dayStart,up.at-Math.min(Q,(up.at-dayStart)/2));
+  else if(dn)at=Math.min(dayEnd,dn.at+Math.min(Q,Math.max(0,(dayEnd-dn.at)/2)));else return;
+  at=Math.round(at/6e4)*6e4;const delta=at-e.at;if(!delta)return;
+  const id=e.k.slice(3),t=e.k.slice(0,2),M={pk:['pkicks','p_kicks'],ap:['pappts','p_appts'],nm:['pnames','p_names']}[t];if(!M)return;
+  const ids=t==='pk'?e.ids:[id],now={},prev={};
+  ids.forEach(x=>{const o=(store[M[1]]||{})[x];if(!o)return;prev[x]=o;now[x]=Object.assign({},o,{at:Math.max(dayStart,Math.min(dayEnd,o.at+delta))})});
+  store[M[1]]=Object.assign({},store[M[1]],now);   // shown at once; the save follows
+  if(await safe(store.api.mergeMeta(M[0],now)))toast('Moved to '+clock(at),()=>store.api.mergeMeta(M[0],prev));
 }
 function pregSetCard(card,row,link){
   const p=store.preg,born=store.baby&&store.baby.born;
@@ -5558,7 +5744,7 @@ function pregSetCard(card,row,link){
   if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
   return '';
 }
-Object.assign(VIEWS,{myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,mama:mamaView,sleepplan:sleepPlanView,names:namesView});
+Object.assign(VIEWS,{myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,mama:mamaView,pcal:pcalView,sleepplan:sleepPlanView,names:namesView});
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
 Object.assign(ACT,{
   copyId(){const u=window.__mem&&window.__mem.uid;if(!u)return;try{navigator.clipboard.writeText(u).then(()=>toast('Copied this phone’s ID'),()=>toast(u))}catch(e){toast(u)}},
@@ -5618,13 +5804,26 @@ Object.assign(ACT,{
   pwStep(v){const c=Math.max(4,Math.min(40,pregInfo().wk));S.pwk=Math.max(4,Math.min(40,(S.pwk||c)+(+v)));S.wkSrc=false;S.wkScroll=1;render()},
   pwGo(v){S.pwk=+v;S.wkSrc=false;S.wkScroll=1;render();scroller.scrollTo({top:0,behavior:'smooth'})},
   pKick(){const id=store.api.newId();safe(store.api.mergeMeta('pkicks',{[id]:{at:Date.now(),by:S.me}}));toast('Kick noted',()=>store.api.mergeMeta('pkicks',{[id]:null}))},
+  plEdit(k){closeSwipes();const t=k.slice(0,2),id=k.slice(3);lsSet('bl.plogTip','1');
+    if(t==='pk'){go('kicks');return}
+    if(t==='ph'){if(store.photos.find(x=>x.id===id))ACT.pview(id);return}
+    if(t==='nm'){S.nmOpen=id;go('names');return}
+    if(t==='ap'){const a=(store.p_appts||{})[id];if(!a)return;const d=new Date(a.at);S.apEdit=id;S.apT=a.t;S.apD=dayStr(a.at);S.apTm=pad2(d.getHours())+':'+pad2(d.getMinutes());S.apPl=a.p||null;go('appts');scroller.scrollTo(0,0)}},
+  async plDel(k){closeSwipes();const t=k.slice(0,2),id=k.slice(3);lsSet('bl.plogTip','1');
+    if(t==='ph'){if(store.photos.find(x=>x.id===id))askRemovePhoto(id);return}
+    const M={pk:['pkicks','p_kicks'],ap:['pappts','p_appts'],nm:['pnames','p_names']}[t];if(!M)return;
+    const it=plogItems().find(x=>x.k===k),ids=t==='pk'&&it?it.ids:[id],gone={},back={};
+    ids.forEach(x=>{const o=(store[M[1]]||{})[x];if(o){gone[x]=null;back[x]=o}});if(!Object.keys(back).length)return;
+    if(await safe(store.api.mergeMeta(M[0],gone)))toast('Deleted '+(it?it.t.replace(/^Name idea: /,''):''),()=>store.api.mergeMeta(M[0],back))},
+  apEditX(){S.apEdit=null;S.apD=null;S.apTm=null;S.apT=null;render()},
   apT(v){pHarvest();S.apT=v;render()},
   apAdd(){pHarvest();const d=S.apD||dayStr(Date.now()+7*864e5),at=new Date(d+'T'+(S.apTm||'09:00')).getTime();if(isNaN(at))return toast('Pick a day.',null,true);
     const pl=apPlSel(),R=apRem().slice(),o={t:S.apT||'Check-up',at,by:S.me,r:R};if(pl){o.p=pl;o.pn=((store.p_places||{})[pl]||{}).n||''}
-    const id=store.api.newId();safe(store.api.mergeMeta('pappts',{[id]:o}));if(pl)safe(store.api.mergeMeta('pplaces',{[pl]:Object.assign({},store.p_places[pl],{at:Date.now()})}));
+    const ed=S.apEdit&&(store.p_appts||{})[S.apEdit]?S.apEdit:null;if(ed){const old=store.p_appts[ed];o.by=old.by||S.me;if(!pl&&old.p){o.p=old.p;o.pn=old.pn||''}}S.apEdit=null;
+    const id=ed||store.api.newId();safe(store.api.mergeMeta('pappts',{[id]:o}));if(pl)safe(store.api.mergeMeta('pplaces',{[pl]:Object.assign({},store.p_places[pl],{at:Date.now()})}));
     lsSet('bl.apR',JSON.stringify(R));S.apD=null;S.apTm=null;
     if(R.length&&LN&&!SBX)LN.requestPermissions().then(()=>{apRemSig='';apRemSchedule.no=0;apRemSchedule()}).catch(()=>{});
-    toast((S.apT||'Check-up')+' added for '+dayLabel(at)+' '+clock(at))},
+    toast((S.apT||'Check-up')+(ed?' saved for ':' added for ')+dayLabel(at)+' '+clock(at));if(ed)S.apT=null},
   apPl(v){pHarvest();S.apPl=apPlSel()===v?null:v;render()},
   apPlNew(){pHarvest();S.apPlNew=true;S.apPlEd=false;render();setTimeout(()=>{const el=document.getElementById('ap-pl');if(el)el.focus()},50)},
   apPlAdd(){pHarvest();const el=document.getElementById('ap-pl'),n=(el&&el.value||'').trim().slice(0,40);S.apPlNew=false;if(!n){render();return}
@@ -5649,7 +5848,26 @@ Object.assign(ACT,{
   spRem(){const on=lsGet('bl.napRem')==='1';lsSet('bl.napRem',on?'0':'1');if(!on&&LN)LN.requestPermissions().catch(()=>{});napRemSig='x';render()},
   spSafe(){S.spSafe=!S.spSafe;render()},
   mSet(o){const d=dayStr(Date.now()),cur=Object.assign({},(store.m_check||{})[d]||{},o,{by:S.me||'',at:Date.now()});safe(store.api.mergeMeta('mcheck',{[d]:cur}))},
-  mMood(v){const t=mToday(),m=+v;ACT.mSet({mood:t.mood===m?null:m})},
+  mMood(v){const t=mToday(),m=+v;S.mMoodOpen=false;if(t.mood!==m)ACT.mSet({mood:m});else render()},
+  mMoodOpen(){S.mMoodOpen=true;render()},
+  pdOpen(){S.pdOpen=true;render()},
+  pdDay(v){S.pdDay=v;S.pdFlow=null;S.pdSym=null;S.pdOpen=true;render()},
+  pdFlow(v){S.pdFlow=+v;render()},
+  pdSym(v){const I=pdInfo(),sel=S.pdDay||I.today,a=(S.pdSym||((I.D[sel]||{}).sym)||[]).slice(),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);S.pdSym=a;render()},
+  async pdLog(){const I=pdInfo(),sel=S.pdDay&&pdDiff(S.pdDay,I.today)>=0?S.pdDay:I.today,old=I.D[sel]||null;
+    const flow=S.pdFlow!=null?S.pdFlow:old?old.flow:(I.cur&&I.D[I.cur[I.cur.length-1]]?I.D[I.cur[I.cur.length-1]].flow:2),sym=S.pdSym||(old&&old.sym)||[];
+    const o={flow,sym,by:S.me||'',at:Date.now()};S.pdFlow=null;S.pdSym=null;try{buzz(12)}catch(e){}
+    if(await pdPut({[sel]:o})){const J=pdInfo(),per=J.per.find(x=>x.indexOf(sel)>=0);toast((old?'Saved':'Logged')+' · Day '+(per?pdDiff(per[0],sel)+1:1)+' · '+P_FLOW[flow],()=>pdPut({[sel]:old}))}},
+  async pdDel(v){const old=pdInfo().D[v];if(!old)return;S.pdFlow=null;S.pdSym=null;if(S.pdDay===v)S.pdDay=null;if(await pdPut({[v]:null}))toast('Removed '+pdNice(v),()=>pdPut({[v]:old}))},
+  pcTab(v){S.pcTab=v;render()},
+  pcM(v){S.pcM=Math.min(0,(S.pcM||0)+ +v);render()},
+  async pcTap(v){const D=pdInfo().D,old=D[v];if(old){if(await pdPut({[v]:null}))toast('Removed '+pdNice(v),()=>pdPut({[v]:old}))}else if(await pdPut({[v]:{flow:2,sym:[],by:S.me||'',at:Date.now()}}))toast('Added '+pdNice(v)+' · Medium',()=>pdPut({[v]:null}))},
+  async pdPriv(v){const me=pdOnlyMe();if((v==='me')===me)return;const D=pdData();
+    if(v==='me'){lsSet('bl.pd',JSON.stringify(D));lsSet('bl.pdPriv','me');const gone={};Object.keys(D).forEach(k=>{gone[k]=null});if(Object.keys(gone).length&&store.api)await safe(store.api.mergeMeta('mperiod',gone));toast('Now only on this phone')}
+    else{lsSet('bl.pdPriv','both');if(Object.keys(D).length&&store.api)await safe(store.api.mergeMeta('mperiod',D));lsSet('bl.pd','');toast('Now shared with your family')}
+    render()},
+  pdRem(){const on=lsGet('bl.pdRem')!=='1';lsSet('bl.pdRem',on?'1':'0');if(on&&LN)LN.requestPermissions().catch(()=>{});pdRemSig='';render()},
+  pdHelp(){S.pdHelp=!S.pdHelp;render()},
   mSym(v){const t=mToday(),a=(t.sym||[]).slice(),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);ACT.mSet({sym:a})},
   mSymEd(){S.mSymEd=!S.mSymEd;S.mSymNew=false;render()},
   mSymNew(){S.mSymNew=true;S.mSymEd=false;render();setTimeout(()=>{const el=document.getElementById('m-sym');if(el)el.focus()},50)},
@@ -5781,22 +5999,32 @@ async function famGate(F,fs,base,app,FB){
     ask:async()=>{try{await F.deleteDoc(memRef)}catch(e){}await F.setDoc(memRef,Object.assign(mine(),{status:'pending',at:Date.now()}));S.join='wait';render()},
     cancel:async()=>{try{await F.deleteDoc(memRef)}catch(e){}try{localStorage.removeItem('bl.fam')}catch(e){}location.reload()}
   };
+  // already allowed before on this phone: open the log at once from the saved copy and check with the server alongside
+  // (if this phone was removed, the family list below shows that; if anything else changed, the app reopens and asks)
+  const okKey='bl.memok',okVal=FAMILY+':'+uid;
+  if(lsGet(okKey)===okVal){
+    timeout(F.getDoc(memRef),15000).then(sn=>{const x=sn.exists()?sn.data():null;
+      if(x&&x.status==='ok'){if(Date.now()-(x.last||0)>6*36e5||x.name!==(S.me||''))F.updateDoc(memRef,mine()).catch(()=>{});return}
+      if(x&&x.status==='removed')return;   // the family list shows the removed screen
+      try{localStorage.removeItem(okKey)}catch(e){}location.reload()}).catch(()=>{});
+    return uid;
+  }
   let snap=null;try{snap=await timeout(F.getDoc(memRef),8000)}catch(e){}
   const st=snap&&snap.exists()?snap.data().status:null;
-  if(st==='ok'){const d=snap.data();if(Date.now()-(d.last||0)>6*36e5||d.name!==(S.me||''))F.updateDoc(memRef,mine()).catch(()=>{});return uid}
+  if(st==='ok'){lsSet(okKey,okVal);const d=snap.data();if(Date.now()-(d.last||0)>6*36e5||d.name!==(S.me||''))F.updateDoc(memRef,mine()).catch(()=>{});return uid}
   if(!st){
     let sec=null;try{sec=await timeout(F.getDoc(secRef),8000)}catch(e){}
     if(!sec||!sec.exists()){   // the first phone to get this version starts the family's list
       const b=F.writeBatch(fs);b.set(secRef,{owner:uid,at:Date.now()});b.set(memRef,Object.assign(mine(),{status:'ok',at:Date.now()}));
-      try{await b.commit()}catch(e){console.warn(e)}return uid}
+      try{await b.commit();lsSet(okKey,okVal)}catch(e){console.warn(e)}return uid}
     const used=!!(lsGet('bl.full.ev.'+FAMILY)||lsGet('bl.achKnown3')||lsGet('bl.backup.last'));
-    if(used){try{await F.setDoc(memRef,Object.assign(mine(),{status:'ok',at:Date.now(),legacy:true}))}catch(e){}return uid}   // already in the family before
+    if(used){try{await F.setDoc(memRef,Object.assign(mine(),{status:'ok',at:Date.now(),legacy:true}));lsSet(okKey,okVal)}catch(e){}return uid}   // already in the family before
     try{await F.setDoc(memRef,Object.assign(mine(),{status:'pending',at:Date.now()}))}catch(e){console.warn(e)}
   }
   // wait here until someone in the family taps Allow
   S.join=st==='removed'?'removed':st==='declined'?'declined':'wait';render();
   await new Promise(res=>{const un=F.onSnapshot(memRef,d=>{const x=d.exists()?d.data().status:'declined';
-    if(x==='ok'){un();S.join=null;if(!S.me&&S.joinName)setMe(S.joinName);res()}else{S.join=x==='pending'?'wait':x;render()}},()=>{})});
+    if(x==='ok'){un();lsSet(okKey,okVal);S.join=null;if(!S.me&&S.joinName)setMe(S.joinName);res()}else{S.join=x==='pending'?'wait':x;render()}},()=>{})});
   return uid;
 }
 /* keep a list of documents in step with the server while downloading as little as possible (see startFirebase) */
@@ -5957,7 +6185,7 @@ async function startFirebase(){
   meta('babyphoto',d=>{store.babyPhoto=(d&&d.img)||null;if(FAMILY)lsSet('bl.bphoto.'+FAMILY,store.babyPhoto||'')});
   // baby + pregnancy: also note when the server (not just this phone's copy) has answered, so a new family's first question never flashes up by mistake
   const metaS=(n,fn)=>F.onSnapshot(F.doc(fs,base+'/meta/'+n),{includeMetadataChanges:true},s=>{fn(s.exists()?s.data():null,!s.metadata.fromCache);changed()},e=>console.error(e));
-  [['splan','s_plan'],['mcheck','m_check'],['mweight','m_weight'],['mprof','m_prof'],['msym','m_sym'],['mvit','m_vit']].forEach(([n,k])=>meta(n,d=>{store[k]=d||{}}));
+  [['splan','s_plan'],['mperiod','m_period'],['mcheck','m_check'],['mweight','m_weight'],['mprof','m_prof'],['msym','m_sym'],['mvit','m_vit']].forEach(([n,k])=>meta(n,d=>{store[k]=d||{}}));
   let pregL=false;store.pregListen=()=>{if(pregL)return;pregL=true;[['pkicks','p_kicks'],['pappts','p_appts'],['pplaces','p_places'],['pnames','p_names'],['pbag','p_bag'],['pbagx','p_bagx'],['pcontr','p_contr'],['pwaters','p_waters']].forEach(([n,k])=>meta(n,d=>{store[k]=d||{}}))};
   metaS('preg',(d,srv)=>{store.preg=d;if(srv)store.pregIn=true;if(d)store.pregListen()});
   metaS('baby',(d,srv)=>{store.baby=d;if(srv)store.babyIn=true;try{const j=JSON.stringify(d);if(j.length<4000)lsSet('bl.baby.'+FAMILY,j)}catch(e){}});
@@ -5965,7 +6193,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='290';
+const VERSION='292';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
