@@ -28,7 +28,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 
 ## Voice in the app — on every screen and every new line of text
 - Encourage, never compare. Talk to the parent about their own baby: no "most babies", "many babies", "typical", "average", rankings or "behind/ahead".
-- Say what they'll likely see ("It's highly likely you'll see her…") only when the source backs it (e.g. CDC milestones); otherwise "you may…".
+- Suggestive, never certain: "it's likely you'll begin to see signs of…", "there's a chance you'll notice…", "you may…". Never "highly likely". Use "likely" only when the source backs it (e.g. CDC milestones).
 - Nothing to pass or fail: no checklists or scores about the baby's development. Goals and ranges are "a gentle guide, not a test".
 - Changes over time compare the baby only with their own past, in kind words; drops are shown calmly, not in alarm colours.
 - Use she/he from the chosen gender (fall back to "your baby"/"their"); never hard-code a name.

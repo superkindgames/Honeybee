@@ -6,8 +6,9 @@ in November 2026. Only these sources are used; nothing is taken from general mem
 ## How it is written
 
 - It talks to you about your own baby. No "most babies", "many babies", "typical" or other comparisons with other children.
-- "It's highly likely you'll see…" is used only for CDC milestones, which at least 3 in 4 children reach by that age.
-  Things that vary more say "you may…", or give the full healthy age range (WHO motor windows).
+- Suggestive, never certain: CDC milestones (which at least 3 in 4 children reach by that age) say "it's likely you'll begin
+  to see…", "you may start to notice…" or "there's a chance you'll see…", with the age ("by about 4 months").
+  Never "highly likely". Things that vary more say "you may…", or give the full healthy age range (WHO motor windows).
 - No checklists or scores: nothing to pass or fail.
 - The doctor box appears only for real warning signs (fever under 6 months, urgent crying or vomiting signs, eye alignment
   from 6 months, colic after 4 months) and at the check-up weeks.
