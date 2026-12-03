@@ -4,10 +4,10 @@
   "webDir": "www",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#F5A524"
+    "backgroundColor": "#E6BC62"
   },
   "android": {
-    "backgroundColor": "#F5A524"
+    "backgroundColor": "#E6BC62"
   },
   "plugins": {
     "LocalNotifications": {
