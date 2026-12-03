@@ -669,6 +669,15 @@ html.bg #achban *{animation-play-state:paused!important}
 
 .day{display:flex;flex-direction:column;gap:8px}
 .logmore{width:100%;margin:4px 0 2px}
+/* while a row is swiped or a tile is held, glows, shines and fliers hold still, so the phone spends every frame on the finger */
+html.gest *,html.gest *::before,html.gest *::after{animation-play-state:paused!important}
+#prpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:99px;background:#2A2340;color:#fff;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+#prpill i{width:9px;height:9px;border-radius:50%;background:#FF5A5F;flex:none}
+#prpill button{background:var(--gold);color:#2A2340;font-weight:900;border-radius:99px;padding:7px 14px;font-size:14px}
+#prres{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}
+#prres .card{width:100%;max-width:380px;background:var(--card);color:var(--fg);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px}
+#prres h2{margin:0 0 4px;font-size:20px}#prres .ln{display:flex;justify-content:space-between;gap:10px;font-weight:700}#prres .ln b{font-weight:900}
+#prres small{color:var(--muted);font-weight:700}
 .dlist{display:flex;flex-direction:column;gap:8px}.dlist>[data-k]>*{transition:transform .16s ease-out}.dropping{position:relative;z-index:5}
 .dlist>[data-k]{transition:transform .22s cubic-bezier(.2,.8,.2,1);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dlist>.lifting{transition:none;position:relative;z-index:5}.dlist>.lifting>*{transform:scale(1.03);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.35);outline:3px solid var(--c,#FFC21F)}
@@ -2373,7 +2382,7 @@ const VIEWS={
       row('Achievement pop-ups','',onoff('achpop'))+
       row('Vibration','Android only.',onoff('buzz')));
     h+=fold('data','Backup & reset','',link('backupFile','Save a backup file')+link('resetOrder','Reset Home tile order','↺','home')+link('resetOrder','Reset Baby tile order','↺','hub')+(store.preg&&!(store.baby&&store.baby.born)?link('resetOrder','Reset pregnancy tile order','↺','preg'):''));
-    h+=fold('about','About','v'+VERSION,'<div class="setstat"><span>Version</span><b>'+VERSION+'</b></div>'+(window.__mem&&window.__mem.uid?'<button class="setlink" data-a="copyId"><span>This phone’s ID<small class="pg-fine">For the owners list in Firebase</small></span><span>Copy</span></button>':'')+link('updNow','Check for updates'));
+    h+=fold('about','About','v'+VERSION,'<div class="setstat"><span>Version</span><b>'+VERSION+'</b></div>'+(window.__mem&&window.__mem.uid?'<button class="setlink" data-a="copyId"><span>This phone’s ID<small class="pg-fine">For the owners list in Firebase</small></span><span>Copy</span></button>':'')+link('updNow','Check for updates')+link('perfRec','Smoothness check'));
     h+='<p class="fine" style="text-align:center">Saved on this phone only. Your partner picks their own.</p></div>';
     return h;
   },
@@ -3518,6 +3527,43 @@ function freshScan(){
 }
 /* Copy is offered for finished entries (not photos, milestones or a sleep/breastfeed that's still running) */
 const canCopy=e=>e&&e.cat!=='photo'&&e.cat!=='milestone'&&!((e.cat==='nap'||e.type==='breastfeed')&&!e.end);
+function gestOn(){document.documentElement.classList.add('gest')}
+function gestOff(){document.documentElement.classList.remove('gest')}
+document.addEventListener('touchstart',()=>{if(!(lp&&lp.dragging)&&!(sw&&sw.drag))gestOff()},{passive:true,capture:true});   // never left paused by an interrupted gesture
+/* Smoothness check (Settings → About → Smoothness check). Does nothing until switched on. While on, it notes, only
+   while a finger is on the screen: how long each frame took, how late each finger move reached the app, how long the
+   app's own code took per move, and any screen rebuilds. Done shows the numbers to screenshot. Nothing is sent anywhere. */
+let PRC=null;
+function prStart(){
+  if(PRC)return;PRC={f:[],late:[],js:[],r:[],on:false,end:0,last:0,t0:0,gest:0,orig:render};
+  render=function(){const t=performance.now();PRC.orig.apply(this,arguments);if(PRC&&(PRC.on||performance.now()<PRC.end))PRC.r.push(performance.now()-t)};
+  const loop=t=>{if(!PRC)return;if(PRC.on||t<PRC.end){if(PRC.last)PRC.f.push(t-PRC.last);PRC.last=t}else PRC.last=0;PRC.raf=requestAnimationFrame(loop)};PRC.raf=requestAnimationFrame(loop);
+  const pill=document.createElement('div');pill.id='prpill';pill.innerHTML='<i></i><span>Swipe and drag a few times</span><button type="button">Done</button>';
+  pill.querySelector('button').addEventListener('click',e=>{e.stopPropagation();prStop()});document.body.appendChild(pill);
+}
+const prMs=x=>Math.round(x)+' ms';
+function prStop(){
+  const P=PRC;if(!P)return;PRC=null;cancelAnimationFrame(P.raf);render=P.orig;const pill=document.getElementById('prpill');if(pill)pill.remove();
+  const f=P.f.filter(x=>x>0&&x<2000),n=f.length,avg=n?f.reduce((a,b)=>a+b,0)/n:0,ok=f.filter(x=>x<=avg*1.6+2).length;
+  const srt=a=>a.slice().sort((x,y)=>x-y),mid=a=>a.length?srt(a)[a.length>>1]:null,top=a=>a.length?Math.max.apply(null,a):null;
+  const late=P.late.filter(x=>x>=0&&x<3000),js=P.js.filter(x=>x>=0&&x<3000);
+  const ln=(k,v)=>'<div class="ln"><span>'+k+'</span><b>'+v+'</b></div>';
+  const box=document.createElement('div');box.id='prres';
+  box.innerHTML='<div class="card"><h2>Smoothness check</h2>'+
+    (n<20?'<small>Not enough to measure. Try again and swipe and drag a few times.</small>':
+    ln('Smooth frames',Math.round(100*ok/n)+'%')+ln('Screen speed',Math.round(1000/avg)+' fps')+ln('Longest freeze',prMs(top(f)))+
+    ln('Touch delay (usual / worst)',late.length?prMs(mid(late))+' / '+prMs(top(late)):'–')+
+    ln('App work (usual / worst)',js.length?prMs(mid(js))+' / '+prMs(top(js)):'–')+
+    ln('Rebuilds while touching',P.r.length+(P.r.length?' (slowest '+prMs(top(P.r))+')':''))+
+    ln('Swipes + drags',P.gest)+ln('Items on screen',document.querySelectorAll('#app *').length)+
+    ln('Screen',S.view+' · v'+VERSION+' · fliers '+SET.fly+' · Goldie '+SET.goldie))+
+    '<small>Send Claude a screenshot of this.</small><button class="btn save" type="button">Close</button></div>';
+  box.querySelector('button').addEventListener('click',e=>{e.stopPropagation();box.remove()});document.body.appendChild(box);
+}
+document.addEventListener('touchstart',()=>{if(PRC)PRC.on=true},{passive:true,capture:true});
+document.addEventListener('touchend',e=>{if(PRC&&!e.touches.length){PRC.on=false;PRC.end=performance.now()+400;if(lp&&lp.dragging)PRC.gest++}},{passive:true,capture:true});
+window.addEventListener('pointermove',e=>{if(PRC&&PRC.on){PRC.t0=performance.now();const l=PRC.t0-e.timeStamp;if(l>=0&&l<3000)PRC.late.push(l)}},{passive:true,capture:true});
+window.addEventListener('touchmove',()=>{if(PRC&&PRC.on&&PRC.t0){PRC.js.push(performance.now()-PRC.t0);PRC.t0=0}},{passive:true});
 const PAWS=[[0,0],[-83,-41],[-157,-119],[-37,-173],[-121,-67],[-199,-23],[-61,-211]];
 function pawAt(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;const q=PAWS[Math.abs(h)%7];return '--px:'+q[0]+'px;--py:'+q[1]+'px'}
 /* Event log: opens with the latest 3 days only (fast however long the history is); scrolling near the end adds 7 more */
@@ -4286,6 +4332,7 @@ const ACT={
     const has=!!(d&&((d.events&&Object.keys(d.events).length)||(d.growth&&Object.keys(d.growth).length)||(d.meta&&Object.keys(d.meta).length)));
     goFamily(newFamCode(),name,has)},
   helloJoin(){S.hjoin=!S.hjoin;render();if(S.hjoin)setTimeout(()=>{const i=document.getElementById('fam-in');if(i)i.focus()},60)},
+  perfRec(){go('home');setTimeout(prStart,300)},
   logMore(){S.logN=(S.logN||LOG_FIRST)+7;render();setTimeout(logNear,60)},
   invHide(){lsSet('bl.invHide','1');render()},
   setv(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);SET[k]=x;saveSet();applyLook();render();if(k==='theme')toast((THEMES[x]||{}).em+' '+((THEMES[x]||{}).name||'')+' theme on')},
@@ -4716,7 +4763,7 @@ function pressStart(tile,y,x){if(tile.parentNode.dataset.sort==='log'&&(tile.que
   lp.tiles=tiles;lp.rects=tiles.map(t=>t.getBoundingClientRect());lp.from=tiles.indexOf(tile);lp.to=lp.from;lp.shift=tiles.map(()=>0);lp.sc0=scroller.scrollTop;
   lp.step=tiles.length>1?lp.rects[1].top-lp.rects[0].top:0;
   lp.gap=tiles.length>1?Math.max(0,lp.rects[1].top-lp.rects[0].bottom):8;
-  lp.dragging=true;rpKill();tile.style.willChange='transform';tile.classList.add('lifting');
+  lp.dragging=true;rpKill();gestOn();tile.style.willChange='transform';tile.classList.add('lifting');
   try{buzz(12)}catch(e){}
   lp.raf=requestAnimationFrame(lpEdge);
 },380)}
@@ -4756,7 +4803,7 @@ function pressEnd(){
     // put the rows in their new order on screen first (no animation, they're already there), then save
     d.tiles.forEach(x=>{x.style.transition='none';x.style.transform=''});
     if(to!==f){const ref=d.tiles[to],box=ref.parentNode;if(t.parentNode===box)box.insertBefore(t,to>f?ref.nextSibling:ref)}
-    void t.offsetHeight;d.tiles.forEach(x=>{x.style.transition=''});t.style.willChange='';t.classList.remove('dropping');
+    void t.offsetHeight;d.tiles.forEach(x=>{x.style.transition=''});t.style.willChange='';t.classList.remove('dropping');gestOff();
     const o=d.tiles.map(x=>d.kind==='home'?x.dataset.cat:x.dataset.k),[m]=o.splice(f,1);o.splice(to,0,m);
     if(d.kind==='home'){lsSet('bl.order',JSON.stringify(o));lsSet('bl.orderTip','1')}
     else if(d.kind==='hub')lsSet('bl.hubOrder',JSON.stringify(o));
@@ -4897,7 +4944,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{
   if(!sw)return;if((lp&&lp.dragging)||(ag&&ag.lift)){sw.row.style.willChange='';sw=null;return}const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
   if(!sw.drag){
-    if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){sw.drag=true;sw.row.style.transition='none';rpKill();if(lp&&!lp.dragging){clearTimeout(lp.timer);lp=null}
+    if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){sw.drag=true;sw.row.style.transition='none';rpKill();gestOn();if(lp&&!lp.dragging){clearTimeout(lp.timer);lp=null}
       document.querySelectorAll('.bee-fly,.ghop').forEach(x=>x.classList.add('held'));closeSwipes(sw.el)}
     else{if(Math.abs(dy)>8){sw.row.style.willChange='';sw=null}return}
   }
@@ -4905,7 +4952,7 @@ document.addEventListener('pointermove',e=>{
   sw.dx=dx;sw.row.style.transform='translate3d('+swPos(sw,dx)+'px,0,0)';
 });
 function endSwipe(e){
-  if(!sw)return;const s=sw;sw=null;if(s.drag)document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'));if(!s.drag){s.row.style.willChange='';return}
+  if(!sw)return;const s=sw;sw=null;if(s.drag){gestOff();if(PRC)PRC.gest++;document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'))}if(!s.drag){s.row.style.willChange='';return}
   const w=swW(s.el),at=swPos(s,s.dx),v=e&&e.type==='pointerup'&&e.timeStamp-s.lt<90?s.v:0;
   const open=v<-.3?true:v>.3?false:at<-w*.4;
   const dist=Math.abs((open?-w:0)-at),ms=Math.round(Math.max(160,Math.min(320,dist/Math.max(Math.abs(v),.7)*1.8)));
@@ -5918,7 +5965,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='288';
+const VERSION='289';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
