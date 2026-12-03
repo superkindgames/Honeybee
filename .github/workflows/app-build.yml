@@ -2,15 +2,25 @@
 #  - iPhone: once the Apple upload key is saved in GitHub Secrets, every run sends a new
 #    build to TestFlight. Until then it only checks that the app builds.
 #  - Android: makes an installable test file (APK) you can download from the run page.
-# When it runs (fewer builds = fewer Apple emails and TestFlight notices):
-#  - every night at about 03:00 Singapore time, only if something changed since the last build
-#  - on demand: Actions -> "App build" -> Run workflow (Claude does this when you say "ship it now")
+# When it runs:
+#  - straight away whenever a change to the app itself reaches main (the app page, its pictures, or the app/ folder);
+#    changes to notes, mockups or docs don't start a build
+#  - on demand: Actions -> "App build" -> Run workflow
+# If a build is already running, it finishes; the newest change waits and builds right after (older waiting ones are dropped).
 name: App build
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '7 19 * * *'   # 19:07 UTC = 03:07 Singapore time
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'version.json'
+      - 'app/**'
+      - '*.webp'
+      - '*.png'
+      - '*.jpg'
+      - '*.mp4'
 
 permissions:
   contents: read
@@ -22,7 +32,7 @@ defaults:
 
 concurrency:
   group: app-build
-  cancel-in-progress: true
+  cancel-in-progress: false   # never stop a build mid-upload
 
 jobs:
   changed:
