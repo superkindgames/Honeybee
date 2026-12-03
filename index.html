@@ -584,14 +584,14 @@ html.bg #achban *{animation-play-state:paused!important}
 .swipe .act-copy{background:#5B8DEF}
 .swipe.three.open .row{transform:translateX(-252px)}
 .swipe .act-del{background:var(--danger)}
-.swipe .row{position:relative;z-index:1;touch-action:pan-y;transition:transform .2s ease-out}
+.swipe .row{position:relative;z-index:1;touch-action:pan-y;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .swipe.open .row{transform:translateX(-168px)}
-.swipe .crow{position:relative;z-index:1;touch-action:pan-y;transition:transform .2s ease-out}
+.swipe .crow{position:relative;z-index:1;touch-action:pan-y;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .swipe.two.open .crow{transform:translateX(-176px)}
 .swipe.two .acts button{width:88px}
 .swipe.amts{border-radius:18px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .swipe.amts .acts button{width:60px;font-size:15px;border-radius:0 18px 18px 0;background:var(--c)}
-.swipe.amts > .opt{position:relative;z-index:1;width:100%;touch-action:pan-y;transition:transform .2s ease-out,width .2s ease-out}
+.swipe.amts > .opt{position:relative;z-index:1;width:100%;touch-action:pan-y;transition:transform .26s cubic-bezier(.2,.8,.2,1),width .26s cubic-bezier(.2,.8,.2,1)}
 .swipe.amts.open > .opt{transform:none;width:calc(100% - 58px);border-radius:18px 0 0 18px;font-size:15px;padding:4px 2px;white-space:nowrap}
 .swipe.amts.lifting{overflow:visible;z-index:5;transition:none}
 .swipe.amts.lifting > .opt{box-shadow:0 10px 26px rgba(0,0,0,.28);outline:3px solid var(--c);transform:scale(1.06)}
@@ -668,8 +668,9 @@ html.bg #achban *{animation-play-state:paused!important}
 .link{color:var(--muted);text-decoration:underline;font-size:15px;padding:6px 2px;align-self:flex-start}
 
 .day{display:flex;flex-direction:column;gap:8px}
-.dlist{display:flex;flex-direction:column;gap:8px}.dlist>[data-k]{transition:transform .18s ease-out;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.dlist>.lifting{transition:none;position:relative;z-index:5;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.35);outline:3px solid var(--c,#FFC21F)}
+.dlist{display:flex;flex-direction:column;gap:8px}.dlist>[data-k]>*{transition:transform .16s ease-out}.dropping{position:relative;z-index:5}
+.dlist>[data-k]{transition:transform .22s cubic-bezier(.2,.8,.2,1);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dlist>.lifting{transition:none;position:relative;z-index:5}.dlist>.lifting>*{transform:scale(1.03);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.35);outline:3px solid var(--c,#FFC21F)}
 .dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 0}
 .goalbar{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px 0 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--muted)}
 .goalbar .gt{width:64px;height:7px;border-radius:999px;background:var(--line);overflow:hidden}.goalbar .gt i{display:block;height:100%;border-radius:999px;background:var(--diaper)}
@@ -1275,7 +1276,7 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .pg-check i{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid color-mix(in srgb,var(--diaper) 70%,transparent);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:17px;color:#2A2340}
 .pg-check .on{background:color-mix(in srgb,var(--diaper) 14%,var(--card))}.pg-check .on i{background:var(--diaper);border-color:var(--diaper)}
 /* hospital bag: swipe a row left for Edit / Delete; + Add your own at the end of each group */
-.pg-check .swipe{border-radius:16px}.pg-check .swipe>.pgr{position:relative;z-index:1;touch-action:pan-y;transition:transform .2s ease-out}
+.pg-check .swipe{border-radius:16px}.pg-check .swipe>.pgr{position:relative;z-index:1;touch-action:pan-y;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .pg-check .swipe.open>.pgr{transform:translateX(-176px)}.pg-check .swipe.one.open>.pgr{transform:translateX(-88px)}
 .pg-check .acts button{width:88px;min-height:0;padding:0;border:0;border-radius:0;justify-content:center;color:#fff;font-size:16px;font-weight:900}
 .pg-check .pgadd{border:2px dashed color-mix(in srgb,var(--diaper) 55%,var(--line));color:var(--fg);justify-content:center;background:transparent}
@@ -2701,7 +2702,7 @@ const VIEWS={
           else if(e.cat==='nap'){sm+=((e.end||now)-e.at)/60000;r=sm/60/gl.sleep.min}
           if(r!=null)fillOf[e.id]=Math.round(20+80*Math.min(1,r))});}
       h+='<section class="day"><div class="dayhead"><h2>'+dayLabel(d.at)+'</h2></div><div class="dlist" data-sort="log" data-day="'+d.at+'">'+
-        d.items.map(e=>e.cat==='growth'?growthRow(e):'<div data-k="'+esc(e.id)+'">'+(()=>{
+        d.items.map(e=>e.cat==='growth'?growthRow(e):'<div data-k="'+esc(e.id)+'" style="'+pawAt(e.id)+'">'+(()=>{
           const t=e.cat==='nap'&&e.end?clock(e.at)+'<br>– '+clock(e.end):clock(e.at);
           const sleeping=e.cat==='nap'&&!e.end;
           return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canCopy(e)?' three':'')+(S.swipeOpen===e.id?' open':'')+'" data-id="'+esc(e.id)+'"'+(canCopy(e)?' data-w="252"':'')+'><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+'<button class="act-edit" data-a="edit" data-v="'+esc(e.id)+'">Edit</button><button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · ⚡ Quick add':'')+'</small>'+medChip(e)+'</span><time>'+t+'</time>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'');
@@ -3505,6 +3506,8 @@ function freshScan(){
 }
 /* Copy is offered for finished entries (not photos, milestones or a sleep/breastfeed that's still running) */
 const canCopy=e=>e&&e.cat!=='photo'&&e.cat!=='milestone'&&!((e.cat==='nap'||e.type==='breastfeed')&&!e.end);
+const PAWS=[[0,0],[-83,-41],[-157,-119],[-37,-173],[-121,-67],[-199,-23],[-61,-211]];
+function pawAt(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;const q=PAWS[Math.abs(h)%7];return '--px:'+q[0]+'px;--py:'+q[1]+'px'}
 function freshCls(id){if(freshMap[id]==null)return '';const d=(freshN++)/10;return ' fresh" style="--fd:'+d.toFixed(1)+'s'}
 function freshFx(id){if(freshMap[id]==null)return '';return '<span class="fsh" aria-hidden="true"><i style="left:12%;top:18%;--sd:.15s"></i><i style="left:58%;top:62%;--sd:.35s"></i><i style="left:86%;top:22%;--sd:.55s"></i></span>'}
 let toastTimer=null,undoFn=null;
@@ -4684,33 +4687,66 @@ bar.addEventListener('touchcancel',()=>{tabT=null});
 /* ---------- press, hold and slide home tiles to reorder ---------- */
 let lp=null,lastTouch=0;
 const SORTABLE='.tiles .tile,[data-sort] > [data-k]';
-function pressStart(tile,y,x){if(tile.parentNode.dataset.sort==='log'&&(tile.querySelector('[data-love]')||tile.querySelector('.swipe.open')))return;lp={tile,y0:y,x0:x||0,dragging:false};lp.timer=setTimeout(()=>{
+/* Press and hold, then drag. The held item stays exactly under the finger; the others slide out of its way as soon
+   as it passes their middle; near the top or bottom edge the list scrolls by itself (faster the closer you go);
+   on letting go the item glides into its new spot, the rows are put in their new order on screen right away, and
+   only then is the change saved, so nothing jumps or flickers. */
+function pressStart(tile,y,x){if(tile.parentNode.dataset.sort==='log'&&(tile.querySelector('[data-love]')||tile.querySelector('.swipe.open')))return;lp={tile,y0:y,x0:x||0,y,dragging:false};lp.timer=setTimeout(()=>{
+  if(!lp||lp.tile!==tile)return;
   const box=tile.closest('.tiles,[data-sort]');lp.kind=box.dataset.sort||'home';
   const tiles=lp.kind==='home'?[...box.querySelectorAll('.tile')]:[...box.querySelectorAll(':scope > [data-k]')];
-  lp.tiles=tiles;lp.rects=tiles.map(t=>t.getBoundingClientRect());lp.from=tiles.indexOf(tile);lp.to=lp.from;
-  lp.step=tiles.length>1?lp.rects[1].top-lp.rects[0].top:0;lp.dragging=true;tile.classList.add('lifting');
+  lp.tiles=tiles;lp.rects=tiles.map(t=>t.getBoundingClientRect());lp.from=tiles.indexOf(tile);lp.to=lp.from;lp.shift=tiles.map(()=>0);lp.sc0=scroller.scrollTop;
+  lp.step=tiles.length>1?lp.rects[1].top-lp.rects[0].top:0;
+  lp.gap=tiles.length>1?Math.max(0,lp.rects[1].top-lp.rects[0].bottom):8;
+  lp.dragging=true;rpKill();tile.style.willChange='transform';tile.classList.add('lifting');
   try{buzz(12)}catch(e){}
+  lp.raf=requestAnimationFrame(lpEdge);
 },380)}
+function lpLayout(){
+  const d=lp,dy=d.y-d.y0+(scroller.scrollTop-d.sc0);
+  d.tile.style.transform='translate3d(0,'+dy+'px,0)';
+  const R=d.rects,f=d.from,c=R[f].top+R[f].height/2+dy;let to=f;
+  for(let i=f+1;i<R.length;i++)if(c>R[i].top+R[i].height/2)to=i;
+  for(let i=f-1;i>=0;i--)if(c<R[i].top+R[i].height/2)to=i;
+  if(to!==d.to){d.to=to;try{buzz(4)}catch(e){}}
+  const st=d.kind==='home'?d.step:R[f].height+d.gap;
+  d.tiles.forEach((t,i)=>{if(i===f)return;let sh=0;
+    if(f<to&&i>f&&i<=to)sh=-st;if(f>to&&i>=to&&i<f)sh=st;
+    if(d.shift[i]!==sh){d.shift[i]=sh;t.style.transform=sh?'translate3d(0,'+sh+'px,0)':''}});
+}
+function lpEdge(){   // near the top or bottom edge: scroll the list by itself
+  if(!lp||!lp.dragging)return;
+  const top=scroller.getBoundingClientRect().top,bot=Math.min(innerHeight,(bar&&bar.getBoundingClientRect().top)||innerHeight),E=90;
+  const lb=lp.tile.parentNode.getBoundingClientRect();   // only as far as this list goes
+  let v=0;if(lp.y>bot-E&&lb.bottom>bot-24)v=Math.min(1,(lp.y-bot+E)/E);else if(lp.y<top+E&&lb.top<top+24)v=-Math.min(1,(top+E-lp.y)/E);
+  if(v){const b=scroller.scrollTop;scroller.scrollTop=b+Math.round(v*Math.abs(v)*20+(v>0?1:-1));if(scroller.scrollTop!==b)lpLayout()}
+  lp.raf=requestAnimationFrame(lpEdge);
+}
 function pressMove(y,x){
-  if(!lp)return;const dy=y-lp.y0;
-  if(!lp.dragging){if(Math.abs(dy)>8||(x!=null&&Math.abs(x-lp.x0)>8)){clearTimeout(lp.timer);lp=null}return}
-  lp.tile.style.transform='translateY('+dy+'px)';
-  const r=lp.rects[lp.from],c=r.top+r.height/2+dy;
-  let to=lp.rects.findIndex(x=>c<x.top+x.height);if(to<0)to=lp.rects.length-1;lp.to=to;
-  lp.tiles.forEach((t,i)=>{if(i===lp.from)return;let sh=0;
-    const st=lp.kind==='log'?lp.rects[lp.from].height+8:lp.step;
-    if(lp.from<to&&i>lp.from&&i<=to)sh=-st;if(lp.from>to&&i>=to&&i<lp.from)sh=st;
-    t.style.transform=sh?'translateY('+sh+'px)':''});
+  if(!lp)return;
+  if(!lp.dragging){if(Math.abs(y-lp.y0)>8||(x!=null&&Math.abs(x-lp.x0)>8)){clearTimeout(lp.timer);lp=null}return}
+  lp.y=y;lpLayout();
 }
 function pressEnd(){
-  if(!lp)return;clearTimeout(lp.timer);const d=lp;lp=null;if(!d.dragging)return;
-  const o=d.tiles.map(t=>d.kind==='home'?t.dataset.cat:t.dataset.k),[m]=o.splice(d.from,1);o.splice(d.to,0,m);
-  if(d.kind==='home'){lsSet('bl.order',JSON.stringify(o));lsSet('bl.orderTip','1')}
-  else if(d.kind==='hub')lsSet('bl.hubOrder',JSON.stringify(o));
-  else if(d.kind==='preg')lsSet('bl.pOrder',JSON.stringify(o));
-  else if(d.kind==='log'&&d.from!==d.to)logMove(o,d.to,+d.tiles[0].parentNode.dataset.day);
-  else if(d.kind==='custom'&&d.from!==d.to){lsSet('bl.customTip','1');store.labels=o;safe(store.api.setMeta('custom',{labels:o}))}
-  swallowClick=true;setTimeout(()=>{swallowClick=false},120);S.pending=false;render();
+  if(!lp)return;clearTimeout(lp.timer);cancelAnimationFrame(lp.raf);const d=lp;lp=null;if(!d.dragging)return;
+  swallowClick=true;setTimeout(()=>{swallowClick=false},300);
+  const R=d.rects,f=d.from,to=d.to,t=d.tile,off=to>f?R[to].bottom-R[f].bottom:to<f?R[to].top-R[f].top:0;
+  const now=d.y-d.y0+(scroller.scrollTop-d.sc0),ms=Math.round(Math.max(170,Math.min(300,150+Math.abs(off-now)*.4)));
+  t.classList.add('dropping');t.classList.remove('lifting');
+  t.style.transition='transform '+ms+'ms cubic-bezier(.2,.8,.2,1)';t.style.transform=off?'translate3d(0,'+off+'px,0)':'';
+  setTimeout(()=>{
+    // put the rows in their new order on screen first (no animation, they're already there), then save
+    d.tiles.forEach(x=>{x.style.transition='none';x.style.transform=''});
+    if(to!==f){const ref=d.tiles[to],box=ref.parentNode;if(t.parentNode===box)box.insertBefore(t,to>f?ref.nextSibling:ref)}
+    void t.offsetHeight;d.tiles.forEach(x=>{x.style.transition=''});t.style.willChange='';t.classList.remove('dropping');
+    const o=d.tiles.map(x=>d.kind==='home'?x.dataset.cat:x.dataset.k),[m]=o.splice(f,1);o.splice(to,0,m);
+    if(d.kind==='home'){lsSet('bl.order',JSON.stringify(o));lsSet('bl.orderTip','1')}
+    else if(d.kind==='hub')lsSet('bl.hubOrder',JSON.stringify(o));
+    else if(d.kind==='preg')lsSet('bl.pOrder',JSON.stringify(o));
+    else if(d.kind==='log'&&f!==to)logMove(o,to,+t.parentNode.dataset.day);
+    else if(d.kind==='custom'&&f!==to){lsSet('bl.customTip','1');store.labels=o;safe(store.api.setMeta('custom',{labels:o}))}
+    S.pending=false;render();
+  },ms);
 }
 document.addEventListener('touchstart',e=>{lastTouch=Date.now();const t=!e.target.closest('.tctl')&&e.target.closest(SORTABLE);if(t&&e.touches.length===1)pressStart(t,e.touches[0].clientY,e.touches[0].clientX)},{passive:true});
 document.addEventListener('touchmove',e=>{if(!lp)return;if(lp.dragging)e.preventDefault();pressMove(e.touches[0].clientY,e.touches[0].clientX)},{passive:false});
@@ -4757,6 +4793,7 @@ async function logMove(ids,to,day){
   at=Math.round(at/6e4)*6e4;const delta=at-e.at;if(!delta)return;
   const prev={at:e.at},patch={at};
   ['end','segAt'].forEach(k=>{if(typeof e[k]==='number'){prev[k]=e[k];patch[k]=Math.min(Date.now(),e[k]+delta)}});
+  Object.assign(e,patch);
   if(await safe(store.api.update(e.id,patch)))toast('Moved to '+clock(at),()=>store.api.update(e.id,prev));
 }
 /* press and hold an element with data-hold="action" (e.g. a name) to run that action instead of the tap */
@@ -4787,17 +4824,19 @@ document.addEventListener('pointerup',remSwipeEnd);document.addEventListener('po
 const SW=168;let sw=null,swallowClick=false;
 let scr=null;
 let rp=null;
+function rpKill(){if(rp){clearTimeout(rp.t);rp=null}document.querySelectorAll('.rpl').forEach(x=>x.remove())}
 const RP_SEL='button,a[href],[data-a],[role="button"],.tile,.row,.opt';
 document.addEventListener('pointerdown',e=>{
   if(e.button>0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const el=e.target.closest(RP_SEL);if(!el||el.closest('[data-scrub],input,textarea,select,#splash')||el.disabled)return;
   const x=e.clientX,y=e.clientY,r=el.getBoundingClientRect(),rad=getComputedStyle(el).borderRadius;if(!r.width||!r.height)return;clearTimeout(rp&&rp.t);
-  rp={x,y,t:setTimeout(()=>{rp=null;
+  const inSw=!!el.closest('.swipe,[data-sort]');
+  rp={x,y,sw:inSw,t:setTimeout(()=>{rp=null;
     const w=document.createElement('span');w.className='rpl';w.style.width=r.width+'px';w.style.height=r.height+'px';w.style.transform='translate('+r.left+'px,'+r.top+'px)';
     w.style.borderRadius=rad;const c=document.createElement('i');c.style.left=(x-r.left)+'px';c.style.top=(y-r.top)+'px';
-    c.style.setProperty('--s',Math.ceil(Math.hypot(r.width,r.height)/10)+1);w.appendChild(c);document.body.appendChild(w);setTimeout(()=>w.remove(),620)},60)};
+    c.style.setProperty('--s',Math.ceil(Math.hypot(r.width,r.height)/10)+1);w.appendChild(c);document.body.appendChild(w);setTimeout(()=>w.remove(),620)},inSw?110:60)};   // rows you can swipe wait a moment longer, so a swipe never shows a tap ripple
 },true);
-document.addEventListener('pointermove',e=>{if(rp&&(Math.abs(e.clientX-rp.x)>8||Math.abs(e.clientY-rp.y)>8)){clearTimeout(rp.t);rp=null}},true);
+document.addEventListener('pointermove',e=>{const m=rp&&rp.sw?4:8;if(rp&&(Math.abs(e.clientX-rp.x)>m||Math.abs(e.clientY-rp.y)>m)){clearTimeout(rp.t);rp=null}},true);
 document.addEventListener('pointercancel',()=>{if(rp){clearTimeout(rp.t);rp=null}},true);
 function scrubAt(S0,cx){
   const c=S0.c,r=c.getBoundingClientRect();
@@ -4828,24 +4867,34 @@ document.addEventListener('pointerup',scrubUp);document.addEventListener('pointe
 document.addEventListener('touchmove',e=>{if(scr&&scr.on)e.preventDefault()},{passive:false});
 const swW=el=>+(el.dataset.w||SW);
 function closeSwipes(except){document.querySelectorAll('.swipe.open').forEach(x=>{if(x!==except)x.classList.remove('open')});if(!except)S.swipeOpen=null}
+/* Swipe: the row is moved straight from the finger (no waiting for the next frame), stretches softly past the
+   buttons, and on letting go a quick flick decides (open or close), otherwise how far it was pulled. It then
+   glides home at the finger's own speed. */
+const swPos=(s,dx)=>{const w=swW(s.el);let x=s.base+dx;if(x<-w)x=-w-(-w-x)/3;else if(x>0)x=x/4;return Math.round(x*10)/10};
 document.addEventListener('pointerdown',e=>{
   const row=e.target.closest('.swipe > .row,.swipe > .crow,.swipe > .opt,.swipe > .pgr');
   if(!row){if(!e.target.closest('.swipe .acts'))closeSwipes();return}
-  const el=row.parentNode;sw={el,row,x:e.clientX,y:e.clientY,base:el.classList.contains('open')?-swW(el):0,drag:false,dx:0};row.style.willChange='transform';
+  const el=row.parentNode;sw={el,row,x:e.clientX,y:e.clientY,base:el.classList.contains('open')?-swW(el):0,drag:false,dx:0,v:0,lx:e.clientX,lt:e.timeStamp};row.style.willChange='transform';
 });
 document.addEventListener('pointermove',e=>{
-  if(!sw)return;if((lp&&lp.dragging)||(ag&&ag.lift)){sw=null;return}const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw)return;if((lp&&lp.dragging)||(ag&&ag.lift)){sw.row.style.willChange='';sw=null;return}const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
   if(!sw.drag){
-    if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){sw.drag=true;sw.row.style.transition='none';document.querySelectorAll('.bee-fly,.ghop').forEach(x=>x.classList.add('held'));closeSwipes(sw.el)}
-    else if(Math.abs(dy)>10){sw.row.style.willChange='';sw=null;return}
+    if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){sw.drag=true;sw.row.style.transition='none';rpKill();if(lp&&!lp.dragging){clearTimeout(lp.timer);lp=null}
+      document.querySelectorAll('.bee-fly,.ghop').forEach(x=>x.classList.add('held'));closeSwipes(sw.el)}
+    else{if(Math.abs(dy)>8){sw.row.style.willChange='';sw=null}return}
   }
-  if(sw.drag){if(lp&&!lp.dragging){clearTimeout(lp.timer);lp=null}sw.dx=dx;if(!sw.raf){const s=sw;s.raf=requestAnimationFrame(()=>{s.raf=0;if(s.done)return;s.row.style.transform='translate3d('+Math.max(-swW(s.el)-20,Math.min(0,s.base+s.dx))+'px,0,0)'})}}
+  const dt=e.timeStamp-sw.lt;if(dt>0){const v=(e.clientX-sw.lx)/dt;sw.v=sw.v*.35+v*.65}sw.lx=e.clientX;sw.lt=e.timeStamp;
+  sw.dx=dx;sw.row.style.transform='translate3d('+swPos(sw,dx)+'px,0,0)';
 });
-function endSwipe(){
-  if(!sw)return;const s=sw;sw=null;s.done=true;if(s.raf)cancelAnimationFrame(s.raf);if(s.drag)document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'));if(!s.drag){s.row.style.willChange='';return}
-  const open=s.base+s.dx<-swW(s.el)/2.5;
-  s.row.style.transition='';s.row.style.transform='';setTimeout(()=>{s.row.style.willChange=''},260);if(S.pending){S.pending=false;setTimeout(render,260)}
+function endSwipe(e){
+  if(!sw)return;const s=sw;sw=null;if(s.drag)document.querySelectorAll('.held').forEach(x=>x.classList.remove('held'));if(!s.drag){s.row.style.willChange='';return}
+  const w=swW(s.el),at=swPos(s,s.dx),v=e&&e.type==='pointerup'&&e.timeStamp-s.lt<90?s.v:0;
+  const open=v<-.3?true:v>.3?false:at<-w*.4;
+  const dist=Math.abs((open?-w:0)-at),ms=Math.round(Math.max(160,Math.min(320,dist/Math.max(Math.abs(v),.7)*1.8)));
+  s.row.style.transition='transform '+ms+'ms cubic-bezier(.2,.8,.2,1)';s.row.style.transform='';
   s.el.classList.toggle('open',open);S.swipeOpen=open?s.el.dataset.id:null;
+  setTimeout(()=>{if(sw&&sw.row===s.row)return;s.row.style.transition='';s.row.style.willChange=''},ms+30);
+  if(S.pending){S.pending=false;setTimeout(render,ms+30)}
   swallowClick=true;setTimeout(()=>{swallowClick=false},80);
 }
 document.addEventListener('pointerup',endSwipe);document.addEventListener('pointercancel',endSwipe);
@@ -5851,7 +5900,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='285';
+const VERSION='286';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
