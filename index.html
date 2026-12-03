@@ -1358,7 +1358,16 @@ function applyLook(){
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{const dk=/dark/.test(m.media||'');const want=mode==='auto'?(dk?'D':'L'):(mode==='dark'?'D':'L');m.content=(T[want].bg)||(want==='D'?'#141B26':'#FFF6E9')});
 }
 applyLook();
-function buzz(p){if(SET.buzz==='off')return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+/* a small vibration. In the phone apps it uses the phone's own haptics (iPhone has no web vibration): tiny values are a
+   crisp "tick" (like rows swapping), the rest a light or medium tap; a pattern [a,gap,b] taps twice. Off in Settings → buzz. */
+let hapSel=null;
+function buzz(p){if(SET.buzz==='off')return;
+  const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics,q=x=>{if(x&&x.catch)x.catch(()=>{})};
+  if(H){try{
+    const one=n=>{if(n<=6){if(!hapSel)hapSel=Promise.resolve(H.selectionStart()).catch(()=>{});hapSel.then(()=>q(H.selectionChanged()))}else q(H.impact({style:n>=15?'MEDIUM':'LIGHT'}))};
+    if(Array.isArray(p)){one(p[0]);if(p[2])setTimeout(()=>one(p[2]),p[0]+(p[1]||0))}else one(p);
+  }catch(e){}return}
+  try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 /* ---------- launch animation (INTRO_STYLE in <head>: 'hello' plays goldie-hello.mp4, see the HELLO part below; 'run' is
    the description that follows). The page opens on solid gold with the Goldfox logo (already drawn, see #splash), so the
@@ -4851,7 +4860,7 @@ function scrubAt(S0,cx){
   const ln=o.querySelector('.csl');ln.style.top=(q.top-r.top+(+c.dataset.pt||0)*k).toFixed(1)+'px';ln.style.height=(((+c.dataset.pb||0)-(+c.dataset.pt||0))*k).toFixed(1)+'px';ln.style.transform='translateX('+px.toFixed(1)+'px)';o.querySelector('.csd').style.transform='translate('+px.toFixed(1)+'px,'+py.toFixed(1)+'px)';
   {const gs=document.querySelector('.gsum');if(gs&&best.s)gs.innerHTML=best.s}   // the number box above follows the finger
   tip.innerHTML=best.h;const tw=tip.offsetWidth||180;tip.style.transform='translate('+Math.round(Math.max(4,Math.min(r.width-tw-4,px-tw/2)))+'px,'+Math.round(py>120?Math.max(4,py-tip.offsetHeight-16):py+16)+'px)';
-  if(navigator.vibrate)try{navigator.vibrate(4)}catch(e){}
+  buzz(4);
 }
 function scrubStart(S0){S0.on=true;S0.c.classList.add('scrubbing');if(S0.kind==='line')try{S0.pts=JSON.parse(S0.c.dataset.pts)}catch(e){S0.pts=[]}scrubAt(S0,S0.x)}
 function scrubEnd(S0){S0.c.classList.remove('scrubbing');const cur=S0.cur;
@@ -5900,7 +5909,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='286';
+const VERSION='287';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
