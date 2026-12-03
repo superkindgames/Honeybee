@@ -17,7 +17,7 @@
 <script>/* INTRO_STYLE: 'hello' = INTRO-A2, Goldie laughs with her bottle (about 1.25 s, Dec 2026).
    'run' = INTRO-RUN, Goldie hops and runs off (about 2.3 s), kept as-is for later. See docs/intro.md. */
 var INTRO_STYLE='hello';
-try{var d=document.documentElement;d.className+=' i-'+INTRO_STYLE;var o=JSON.parse(localStorage.getItem('bl.set')||'{}')||{};if(o.intro==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)d.className+=' nosplash';
+try{var d=document.documentElement;d.className+=' i-'+INTRO_STYLE;var o=JSON.parse(localStorage.getItem('bl.set')||'{}')||{};var q=sessionStorage.getItem('bl.quick');if(q)sessionStorage.removeItem('bl.quick');if(q||o.intro==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)d.className+=' nosplash';
   else if(INTRO_STYLE==='run'){var l=document.createElement('link');l.rel='preload';l.href='goldie-run.webp';l.as='image';l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -739,6 +739,20 @@ html.bg #achban *{animation-play-state:paused!important}
 @keyframes beeflap{to{transform:scaleY(.3)}}
 @keyframes beebob{from{transform:translateY(-5px) rotate(-4deg)}to{transform:translateY(5px) rotate(4deg)}}
 @media (prefers-reduced-motion: reduce){.bee-fly{display:none}}
+.hello{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:8px 4px 24px}
+.hello .jg{width:128px;height:128px;border-radius:32px}.hello h1{margin:0;font-size:30px;line-height:1.1}
+.hello p{margin:0;color:var(--muted);font-weight:700;max-width:30ch;line-height:1.45}
+.hello .form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;text-align:left;margin-top:8px}
+.hello .addnow{margin-top:2px;--c:var(--gold);--on:#2A2340}
+.hjoin{width:100%;min-height:56px;padding:0 16px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);font-weight:900;font-size:16.5px;color:var(--fg);display:flex;align-items:center;justify-content:center;gap:8px}
+.hjoin .hjx{margin-left:auto;font-size:18px;color:var(--muted)}
+.hjbox{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:18px;background:var(--card);border:1.5px solid var(--gold)}
+.hjbox small{color:var(--muted);font-weight:700;line-height:1.4}
+.invite{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line))}
+.invite .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 22%,var(--card));color:var(--gold-deep);flex:none}.invite .ic svg{width:22px;height:22px}
+.invite .tt{display:flex;flex-direction:column;min-width:0;flex:1}.invite b{font-size:16px}.invite small{color:var(--muted);font-weight:700;font-size:13px}
+.invite .go{font-weight:900;font-size:14px;padding:10px 14px;border-radius:99px;background:var(--gold);color:#2A2340;white-space:nowrap}
+.invite .x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:16px;font-weight:900;flex:none}
 .joinv{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px 8px}
 .joinv .jg{width:120px;height:120px;border-radius:30px}.joinv h1{margin:0;font-size:26px}.joinv p{margin:0;color:var(--muted);font-weight:700;max-width:30ch;line-height:1.45}
 .joinv .txt,.joinv .btn{width:100%;max-width:340px}
@@ -1417,10 +1431,41 @@ function familyInner(withName){
   if(FIREBASE_CONFIG){
     f+='<div class="setstat"><span>Sync</span><b>'+syncTxt+'</b></div>';
     if(FAMILY)f+=link('famShare','Share family link','Add a phone ›')+link('famSw',S.famSw?'Hide switch family':'Switch family',S.famSw?'×':'›');
+    if(!FAMILY&&!S.famSw)f+=link('famNew','Start a new family');
     if(!FAMILY||S.famSw)f+='<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste family link or code"><button class="btn save" data-a="famJoin">Connect</button>';
   }
   if(withName)f+=link('who','My name',esc(S.me||'')+' ›');
   return f+link('babyDetails','Baby’s name and birthday');
+}
+/* ---------- New family, dead simple: a brand-new phone asks one thing (your name) and has one big Start button.
+   Start makes a new private family (a long random code, the same kind as a family link), so "Share family link" works
+   straight away for the partner. "My partner already uses Goldfox" opens the paste box instead. Anything already logged
+   on this phone comes along into the new family (see carry in startFirebase). ---------- */
+const JOIN_HOW='On their phone: Settings ⚙ → <b>Share family link</b>. Paste it here.';
+const joinBox=()=>'<div class="hjbox"><small>'+JOIN_HOW+'</small><input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste family link"><button class="btn save" data-a="famJoin">Join</button></div>';
+const joinToggle=()=>'<button class="hjoin" data-a="helloJoin" aria-expanded="'+!!S.hjoin+'">'+(S.hjoin?'Join my partner<span class="hjx" aria-hidden="true">✕</span>':'My partner already uses Goldfox ›')+'</button>';
+function helloView(){
+  return header()+'<div class="hello"><img class="jg" src="goldie-awake.webp" alt="Goldie"><h1>Welcome to Goldfox</h1><p>Log feeds, sleep and diapers together, on both phones.</p>'+
+    '<div class="form"><div class="lbl">Your name</div><input class="txt" id="hello-name" type="text" maxlength="24" placeholder="Your first name" autocomplete="given-name">'+
+    (S.hjoin?'':'<button class="addnow" data-a="famNew">Start</button>')+joinToggle()+(S.hjoin?joinBox():'')+'</div></div>';
+}
+function startCard(){
+  return '<div class="setcard" style="gap:10px"><h2>Log together on both phones</h2>'+(S.hjoin?'':'<small style="color:var(--muted);font-weight:700;line-height:1.4">Start your family, then send your partner the link. Everything logged here comes along.</small><button class="btn save" data-a="famNew">Start a family</button>')+
+    joinToggle()+(S.hjoin?joinBox():'')+'</div>';
+}
+const ICON_DUO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.8 19c.6-3.3 2.9-5 5.7-5s5.1 1.7 5.7 5M14.5 14.3c.6-.2 1.3-.3 2-.3 2.4 0 4.2 1.5 4.7 4.5"/></svg>';
+function inviteCard(){
+  if(SBX||!FAMILY||!window.__mem||lsGet('bl.invHide')==='1')return '';
+  if(store.members.filter(m=>m.status==='ok').length!==1)return '';   // only while this phone is alone in the family
+  return '<div class="invite"><span class="ic" aria-hidden="true">'+ICON_DUO+'</span><span class="tt"><b>Log together</b><small>Send your partner the family link</small></span><button class="go" data-a="famShare">Share ›</button><button class="x" data-a="invHide" aria-label="Hide">✕</button></div>';
+}
+function newFamCode(){const a=new Uint8Array(16);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}   // 22 random characters
+function helloName(){const el=document.getElementById('hello-name');if(!el)return S.me||'';const n=el.value.trim().slice(0,24);if(!n){toast('Add your name first.',null,true);el.focus()}return n}
+function goFamily(code,name,carry){
+  if(name){S.me=name;lsSet('bl.me',name)}
+  lsSet('bl.addme','1');if(carry)lsSet('bl.carry','1');
+  try{localStorage.setItem('bl.fam',code);sessionStorage.setItem('bl.quick','1')}catch(e){}
+  toast(carry?'Starting your family…':'Connecting…');setTimeout(()=>location.reload(),400);
 }
 function connectBox(sw){return '<div class="setcard" style="gap:10px"><h2>'+(sw?'Switch to another family':'Connect to your family')+'</h2><small style="color:var(--muted);font-weight:700;line-height:1.4">On a phone that already shows your family’s log, open Settings ⚙ → <b>Share family link</b>, then paste it here. Everything you’ve logged appears right away.</small>'+
   '<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste family link or code"><button class="btn save" data-a="famJoin">Connect</button></div>'}
@@ -1646,7 +1691,8 @@ const S={
   view:'home', me:lsGet('bl.me')||'', feedType:FEED[lsGet('bl.feedType')]?lsGet('bl.feedType'):'formula',
   sel:null, newAmt:'', pumpSide:PUMP[lsGet('bl.pumpSide')]?lsGet('bl.pumpSide'):'both', newLabel:'', adding:false, editList:false, edit:null, pending:false
 };
-if(!S.me) S.view='who';
+const nameView=()=>FIREBASE_CONFIG&&!FAMILY&&!SBX?'hello':'who';   // a brand-new phone (no family yet) gets the welcome screen
+if(!S.me) S.view=nameView();
 
 /* ---------- data store: shared (Firebase) or this-phone-only fallback ---------- */
 const store={mode:'connecting',members:[],events:[],people:[],labels:[],amounts:[],pumpAmounts:[],amountsOrder:null,pumpOrder:null,baby:null,growth:[],sos:{},moments:[],photos:[],stale:false,error:null,api:null};
@@ -2247,7 +2293,7 @@ function header(){
   const warn=t=>'<div class="netwarn" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 22.4 20.8H1.6z" fill="#F7C531" stroke="#B88A00" stroke-width="1.4" stroke-linejoin="round"/><rect x="11" y="9" width="2" height="6.4" rx="1" fill="#2A1C00"/><circle cx="12" cy="17.9" r="1.2" fill="#2A1C00"/></svg><span>'+t+'</span></div>';
   const syncing=t=>'<div class="netwarn sync" role="status"><i class="spin" aria-hidden="true"></i><span>'+t+'</span></div>';
   if(SBX)h+=sbxBar();
-  else if(store.mode==='local')h+=FIREBASE_CONFIG&&FAMILY?syncing('Waiting to sync · saved on this phone'):warn('Saved on this phone only');
+  else if(store.mode==='local')h+=FIREBASE_CONFIG&&FAMILY?syncing('Waiting to sync · saved on this phone'):FIREBASE_CONFIG?'':warn('Saved on this phone only');
   else if(store.error)h+=syncing('Reconnecting… reopen if it stays');
   else if(store.catchUp==='off')h+='<div class="cpill off" role="status"><span>Offline · showing this phone’s copy</span></div>';
   else if(store.stale)h+='<div class="netwarn sync" role="status"><i class="spin" aria-hidden="true"></i><span>Syncing in progress…</span></div>';
@@ -2330,6 +2376,7 @@ const VIEWS={
     h+='<button class="setlink" data-a="resetOrder" data-v="home">Reset Home tile order<span>↺</span></button>';
     return h;
   },
+  hello(){return helloView()},
   who(){
     const names=store.people;
     return header()+'<div class="cathead">'+(S.me?'<button class="back" data-a="go" data-v="home" aria-label="Back">'+BACK+'</button>':'')+'<h1>Who’s logging?</h1></div>'+
@@ -2349,7 +2396,7 @@ const VIEWS={
     if(pregOn())return pregHome();
     if(needOb())return obView();
     const t0=dayStartMs(Date.now()),t1=dayStartMs(t0+36*36e5),today=store.events.filter(e=>e.at>=t0&&e.at<t1).length;   // same as dayLabel()==='Today', without making a Date per event
-    return header()+(FIREBASE_CONFIG&&!FAMILY&&!SBX?connectBox():'')+joinReqs()+
+    return header()+(FIREBASE_CONFIG&&!FAMILY&&!SBX?startCard():'')+joinReqs()+inviteCard()+
       '<div class="tiles">'+homeOrder().filter(c=>hiddenTiles().indexOf(c)<0).map((c,ti,TA)=>{const l=lastLine(c);return '<button class="tile c-'+c+(l&&l.live?' going':'')+'" data-a="'+(c==='nap'?'sleepTap':'go')+'" data-v="'+c+'" data-cat="'+c+'"><span class="ic">'+ICON[c]+'</span><span class="tt"><b>'+TILE[c]+'</b>'+(l?'<small'+(l.live?' class="live'+(l.big?' napnow':'')+'"':'')+'>'+esc(l.t)+'</small>':'')+'</span><span class="chev">›</span>'+(ti===TA.length-1?'<span class="tpen" role="button" data-a="go" data-v="edithome" aria-label="Edit Home tiles">✎</span>':'')+(l&&l.live?'<i class=\"sheen\" aria-hidden=\"true\"></i>':'')+'</button>'}).join('')+'</div>'+'<button class="qlink" data-a="go" data-v="edithome">✎ Edit tiles</button>';
   },
   feeding(){return S.feedType==='breastfeed'?nurseScreen():amountScreen('feeding','Type',FEED,S.feedType,'feedType')},
@@ -3086,14 +3133,14 @@ const mm=ms=>Math.max(0,Math.round(ms/60000));
 function bfText(e){const t=bfTimes(e),o=(e.first||'L')==='R'?['R','L']:['L','R'],p=o.filter(k=>t[k]>=30000);if(!p.length)p.push(o[0]);return p.map(k=>bfSide(k)+' '+dur(mm(t[k]))).join(', ')}
 function bfNext(){const last=store.events.find(e=>isBF(e)&&e.end);if(!last)return null;const first=last.first||last.side||'L';return {last:first,next:first==='L'?'R':'L',ended:last.side}}
 function nurseBar(){
-  const a=activeBF();if(!a||!S.me||S.view==='who')return '';
+  const a=activeBF();if(!a||!S.me||S.view==='who'||S.view==='hello')return '';
   const t=bfTimes(a),tot=mm(t.L+t.R);
   return '<div class="sleepbar nursebar" role="status"><span class="sb-main" style="cursor:default">'+ICON.breastmilk+
     '<span class="sb-tx"><b id="nb-t">'+bfSide(a.side)+' · '+dur(mm(Date.now()-a.segAt))+'</b><small id="nb-s">Breastfeeding'+(tot?' · '+dur(tot):'')+'</small></span></span>'+
     '<button class="sb-wake nb-sw" data-a="bfSwitch" aria-label="Switch to the '+bfSide(a.side==='L'?'R':'L').toLowerCase()+' side">⇄ '+bfSide(a.side==='L'?'R':'L')+'</button><button class="sb-wake" data-a="bfDone">Done</button><i class="sheen" aria-hidden="true"></i></div>';
 }
 function sleepBar(){
-  const a=activeNap();if(!a||!S.me||S.view==='who'||S.view==='log')return '';   // the log has its own Woke up button on the sleep row
+  const a=activeNap();if(!a||!S.me||S.view==='who'||S.view==='hello'||S.view==='log')return '';   // the log has its own Woke up button on the sleep row
   const long=sleepLong(a),mins=(Date.now()-a.at)/60000;
   return '<div class="sleepbar'+(long?' long':'')+'" role="status">'+
     '<button class="sb-main" data-a="sbToggle" aria-label="Sleep options" aria-expanded="'+(S.sbOpen?'true':'false')+'"><img class="sb-goldie" src="goldie-sleepy.webp" alt="">'+
@@ -3357,7 +3404,7 @@ function patchHTML(el,html){patchTpl.innerHTML=html;const f=document.importNode(
 function joinView(){
   const st=S.join,img='<img class="jg" src="goldie-awake.webp" alt="Goldie">';
   if(st==='wait')return '<div class="joinv">'+img+'<h1>Asking your family…</h1><p>Someone already in the family needs to tap <b>Allow</b> on their phone.</p>'+
-    '<input class="txt" id="join-name" type="text" maxlength="30" placeholder="Your name (so they know it’s you)" value="'+esc(S.me||S.joinName||'')+'"><button class="btn save" data-a="joinName">Request access</button>'+
+    (S.me?'<p>They’ll see <b>'+esc(S.me)+'</b> asking to join.</p>':'<input class="txt" id="join-name" type="text" maxlength="30" placeholder="Your name (so they know it’s you)" value="'+esc(S.joinName||'')+'"><button class="btn save" data-a="joinName">Request access</button>')+
     '<div class="jdots" aria-hidden="true"><i></i><i></i><i></i></div><button class="btn" data-a="joinCancel">Cancel</button></div>';
   return '<div class="joinv">'+img+'<h1>'+(st==='removed'?'This phone was removed from the family':'Not let in this time')+'</h1><p>'+(st==='removed'?'Someone in the family removed this phone. You can ask to join again.':'Someone in the family declined. Check with them, then ask again.')+'</p>'+
     '<button class="btn save" data-a="joinAgain">Ask to join again</button><button class="btn" data-a="joinCancel">Use a different family link</button></div>';
@@ -4201,7 +4248,7 @@ const ACT={
   editList(){S.editList=!S.editList;S.adding=false;render()},
   backupFile(){saveBackupFile()},
   async famShare(){const url=famLink();
-    try{if(navigator.share){await navigator.share({title:'Goldfox family link',text:'Open this to join our Goldfox log:',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{if(navigator.share){await navigator.share({title:'Goldfox family link',text:'Join our Goldfox family: in the app tap “My partner already uses Goldfox” and paste this link.',url});return}}catch(e){if(e&&e.name==='AbortError')return}
     try{await navigator.clipboard.writeText(url);toast('Family link copied. Paste it into the app.')}catch(e){prompt('Copy this family link:',url)}},
   memAllow(v){if(window.__mem){window.__mem.allow(v);toast('Allowed. They’re in.')}},
   memDecline(v){if(window.__mem)window.__mem.decline(v)},
@@ -4210,9 +4257,16 @@ const ACT={
   joinCancel(){if(window.__mem)window.__mem.cancel();else{try{localStorage.removeItem('bl.fam')}catch(e){}location.reload()}},
   joinAgain(){if(window.__mem)window.__mem.ask()},
   famSw(){S.famSw=!S.famSw;render();if(S.famSw)setTimeout(()=>{const e=document.getElementById('fam-in');if(e)e.focus()},50)},
-  famJoin(){const v=(document.getElementById('fam-in')||{}).value,c=famCodeFrom(v);
+  famJoin(){const name=helloName();if(!name&&document.getElementById('hello-name'))return;
+    const v=(document.getElementById('fam-in')||{}).value,c=famCodeFrom(v);
     if(!c)return toast('That doesn’t look like a family link. Copy it again from the other phone.',null,true);
-    try{localStorage.setItem('bl.fam',c)}catch(e){}toast('Connecting…');setTimeout(()=>location.reload(),400)},
+    goFamily(c,name,false)},
+  famNew(){if(!S.me&&!document.getElementById('hello-name'))return go(nameView());const name=helloName();if(!name)return;
+    let d=null;try{d=JSON.parse(lsGet('bl.local')||'null')}catch(e){}
+    const has=!!(d&&((d.events&&Object.keys(d.events).length)||(d.growth&&Object.keys(d.growth).length)||(d.meta&&Object.keys(d.meta).length)));
+    goFamily(newFamCode(),name,has)},
+  helloJoin(){S.hjoin=!S.hjoin;render();if(S.hjoin)setTimeout(()=>{const i=document.getElementById('fam-in');if(i)i.focus()},60)},
+  invHide(){lsSet('bl.invHide','1');render()},
   setv(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);SET[k]=x;saveSet();applyLook();render();if(k==='theme')toast((THEMES[x]||{}).em+' '+((THEMES[x]||{}).name||'')+' theme on')},
   setBack(){go(S.setBack&&S.setBack!=='settings'?S.setBack:'home')},
   resetOrder(v){const k=v==='home'?'bl.order':v==='preg'?'bl.pOrder':'bl.hubOrder';if(SBX)lsSet(k,'');else try{localStorage.removeItem(k)}catch(e){}toast((v==='home'?'Home':v==='preg'?'Pregnancy':'Baby')+' tiles are back in their original order');render()},
@@ -4419,7 +4473,7 @@ const ACT={
   liveOffHide(){lsSet('bl.liveOffHide',String(Date.now()+3*864e5));render()},
   // Sleep tile on Home: one tap starts a sleep, or ends the one that's running (no menu)
   async sleepTap(){
-    if(!S.me)return go('who');
+    if(!S.me)return go(nameView());
     const api=store.api,now=Date.now(),a=activeNap();
     try{buzz(12)}catch(e){}
     if(a){const w=await napWake(now);if(w)toast('Woke up · slept '+dur((now-w.at)/60000),()=>api.update(w.id,{end:null}))}
@@ -4940,7 +4994,7 @@ const fsDone=msg2=>{S.fsheet=null;S.msel=null;folderSheet();render();if(msg2)toa
    SBX ('preg' or 'baby') is read once when the app opens. In a practice copy the app never connects to the family
    database at all (nothing can be sent), keeps its pretend data and its per-phone memory under its own keys
    (bl.sbx.<kind>.…), leaves the lock screen, widgets, reminders and backups alone, and can't change the family. */
-const SBX_BLOCK=['famShare','memAllow','memDecline','memRemove','joinName','joinCancel','joinAgain','famSw','famJoin','pushSet','liveFix','updNow'];
+const SBX_BLOCK=['famNew','famShare','memAllow','memDecline','memRemove','joinName','joinCancel','joinAgain','famSw','famJoin','pushSet','liveFix','updNow'];
 function sbxSeed(){
   if(lsGet('bl.local'))return;
   const me=S.me||'Me',now=Date.now(),H=36e5,D=864e5,ev={},meta={people:{names:[me]}};let growth={};
@@ -5012,7 +5066,7 @@ function bagGroups(P){const x=store.p_bagx||{};
 function pregBag(P){const d=store.p_bag||{};let n=0,done=0;bagGroups(P).forEach(G=>G.it.forEach(o=>{n++;if(d[o.k])done++}));return {n,done}}
 // a brand-new family (nothing logged, no baby, nothing planned) gets one question first; only once the server has answered
 function needOb(){return !!(S.me&&!S.join&&store.api&&store.synced&&store.pregIn&&store.babyIn&&!store.preg&&!(store.baby&&(store.baby.born||store.baby.name))&&!store.events.length&&!lsGet('bl.ob'))}
-const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','sos','edittiles','mama']);
+const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama']);
 function pregRoute(){
   if(pregOn()){const m={baby:'pweek',log:'plog'}[S.view];if(m)S.view=m;else if(PREG_OK.indexOf(S.view)<0)S.view='home'}
   else if(PREG_ONLY.indexOf(S.view)>=0)S.view='home';
@@ -5751,6 +5805,21 @@ async function startFirebase(){
   Object.assign(store.api,evApi);
   const meta=(n,fn)=>F.onSnapshot(F.doc(fs,base+'/meta/'+n),s=>{fn(s.exists()?s.data():null);changed()},e=>console.error(e));
   meta('people',d=>{store.people=(d&&d.names)||[]});
+  // just started or joined a family: add this phone's name to the family's name buttons (added, never replacing others)
+  if(lsGet('bl.addme')==='1'&&S.me)F.setDoc(F.doc(fs,base+'/meta/people'),{names:F.arrayUnion(S.me)},{merge:true}).then(()=>lsSet('bl.addme',''),e=>console.warn('addme',e));
+  // just started a new family on a phone that was used on its own: everything logged here comes along (once; safe to repeat)
+  if(lsGet('bl.carry')==='1')(async()=>{try{
+    const d=JSON.parse(lsGet('bl.local')||'null');let n=0;
+    if(d){const w=[];
+      Object.keys(d.events||{}).forEach(id=>{w.push(['events/'+id,d.events[id]]);evSync.put(id,d.events[id]);n++});
+      Object.keys(d.growth||{}).forEach(id=>w.push(['growth/'+id,d.growth[id]]));
+      Object.keys(d.meta||{}).forEach(k=>{if(k!=='people')w.push(['meta/'+k,d.meta[k]])});
+      const ph=lsGet('bl.bphoto.local');if(ph)w.push(['meta/babyphoto',{img:ph,at:Date.now()}]);
+      for(let i=0;i<w.length;i+=400){const b=F.writeBatch(fs);w.slice(i,i+400).forEach(x=>b.set(F.doc(fs,base+'/'+x[0]),x[1]));await b.commit()}
+      const pn=d.meta&&d.meta.people&&d.meta.people.names;if(pn&&pn.length)await F.setDoc(F.doc(fs,base+'/meta/people'),{names:F.arrayUnion.apply(null,pn)},{merge:true});
+    }
+    lsSet('bl.carry','');if(n)toast('Everything you logged is in your family now.');
+  }catch(e){console.warn('carry',e)}})();
   meta('custom',d=>{store.labels=(d&&d.labels)||[];store.labelsLoaded=true;hygToCustom()});
   meta('presets',d=>{store.presetsAt=d&&d.at||null});
   // one time per family: add the care presets to Add Custom, keeping everything already saved there
@@ -5782,7 +5851,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='284';
+const VERSION='285';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
