@@ -668,6 +668,7 @@ html.bg #achban *{animation-play-state:paused!important}
 .link{color:var(--muted);text-decoration:underline;font-size:15px;padding:6px 2px;align-self:flex-start}
 
 .day{display:flex;flex-direction:column;gap:8px}
+.logmore{width:100%;margin:4px 0 2px}
 .dlist{display:flex;flex-direction:column;gap:8px}.dlist>[data-k]>*{transition:transform .16s ease-out}.dropping{position:relative;z-index:5}
 .dlist>[data-k]{transition:transform .22s cubic-bezier(.2,.8,.2,1);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dlist>.lifting{transition:none;position:relative;z-index:5}.dlist>.lifting>*{transform:scale(1.03);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.35);outline:3px solid var(--c,#FFC21F)}
@@ -2688,7 +2689,8 @@ const VIEWS={
     const oldest=store.events.length?store.events[store.events.length-1].at:0;
     store.events.concat(growthRows().filter(g=>g.at>=oldest)).sort((a,b)=>b.at-a.at).forEach(e=>{const k=new Date(e.at).toDateString();if(!cur||cur.k!==k){cur={k,at:e.at,items:[]};days.push(cur)}cur.items.push(e)});
     let tipShown=false;
-    days.forEach(d=>{
+    const nDays=S.logN||LOG_FIRST;   // only the latest few days are built when the log opens; earlier days are added as you scroll
+    days.slice(0,nDays).forEach(d=>{
       const f=d.items.filter(e=>e.cat==='feeding'),ml=f.reduce((s,e)=>s+(+e.ml||0),0);
       const dp=d.items.filter(e=>e.cat==='diaper').length;
       const sl=d.items.filter(e=>e.cat==='nap'&&e.end).reduce((s,e)=>s+(e.end-e.at)/60000,0);
@@ -2717,6 +2719,7 @@ const VIEWS={
           return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canCopy(e)?' three':'')+(S.swipeOpen===e.id?' open':'')+'" data-id="'+esc(e.id)+'"'+(canCopy(e)?' data-w="252"':'')+'><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+'<button class="act-edit" data-a="edit" data-v="'+esc(e.id)+'">Edit</button><button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · ⚡ Quick add':'')+'</small>'+medChip(e)+'</span><time>'+t+'</time>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'');
         })()+'</div>').join('')+'</div></section>';
     });
+    if(days.length>nDays)h+='<button class="btn logmore" data-a="logMore">Show earlier days ›</button>';
     let last=null;try{last=+localStorage.getItem('bl.backup.last')||null}catch(e){}
     h+='<div class="backup"><b>Backup</b><span>'+(last?'This phone keeps an automatic copy of the log (last updated '+ago(last)+', last 7 days kept).':'This phone will keep an automatic copy of the log.')+' You can also save a file to iCloud Drive, Google Drive or Files.</span>'+
       '<button class="btn" data-a="backupFile">Save a backup file</button></div>';
@@ -3517,6 +3520,11 @@ function freshScan(){
 const canCopy=e=>e&&e.cat!=='photo'&&e.cat!=='milestone'&&!((e.cat==='nap'||e.type==='breastfeed')&&!e.end);
 const PAWS=[[0,0],[-83,-41],[-157,-119],[-37,-173],[-121,-67],[-199,-23],[-61,-211]];
 function pawAt(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;const q=PAWS[Math.abs(h)%7];return '--px:'+q[0]+'px;--py:'+q[1]+'px'}
+/* Event log: opens with the latest 3 days only (fast however long the history is); scrolling near the end adds 7 more */
+const LOG_FIRST=3;
+let logMoreT=0;
+function logNear(){if(S.view!=='log'||logMoreT||!document.querySelector('.logmore'))return;
+  if(scroller.scrollTop+scroller.clientHeight>scroller.scrollHeight-1400){logMoreT=requestAnimationFrame(()=>{logMoreT=0;ACT.logMore()})}}
 function freshCls(id){if(freshMap[id]==null)return '';const d=(freshN++)/10;return ' fresh" style="--fd:'+d.toFixed(1)+'s'}
 function freshFx(id){if(freshMap[id]==null)return '';return '<span class="fsh" aria-hidden="true"><i style="left:12%;top:18%;--sd:.15s"></i><i style="left:58%;top:62%;--sd:.35s"></i><i style="left:86%;top:22%;--sd:.55s"></i></span>'}
 let toastTimer=null,undoFn=null;
@@ -4134,7 +4142,7 @@ function askRemovePhoto(pid){
   sheetEl.hidden=false;
 }
 function toEditor(){const g=document.querySelector('.gform');if(g)g.scrollIntoView({block:'center'});else scroller.scrollTo(0,0)}
-function go(v){track('v-'+v);if(S.view==='settings'&&v!=='settings')S.setRet=['home','baby','log','pweek','plog'].indexOf(v)<0?{v,y:scroller.scrollTop}:null;const setY=v==='settings'&&S.setRet&&S.setRet.v===S.view?S.setRet.y:null;if(v==='settings')S.setRet=null;if(v==='myreports'){fbRefresh(true);setTimeout(()=>{const L=myFb();L.forEach(x=>{if(x.answerAt)x.seen=x.answerAt});lsSet('bl.myfb',JSON.stringify(L));render()},2500)}if(v==='inbox'&&S.view!=='inbox'){S.inbox=null;S.usage=null}S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
+function go(v){track('v-'+v);if(v==='log'&&S.view!=='log')S.logN=0;if(S.view==='settings'&&v!=='settings')S.setRet=['home','baby','log','pweek','plog'].indexOf(v)<0?{v,y:scroller.scrollTop}:null;const setY=v==='settings'&&S.setRet&&S.setRet.v===S.view?S.setRet.y:null;if(v==='settings')S.setRet=null;if(v==='myreports'){fbRefresh(true);setTimeout(()=>{const L=myFb();L.forEach(x=>{if(x.answerAt)x.seen=x.answerAt});lsSet('bl.myfb',JSON.stringify(L));render()},2500)}if(v==='inbox'&&S.view!=='inbox'){S.inbox=null;S.usage=null}S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
   if((v==='moments'||v==='milestones')&&S.view!==v){S.mEdit=null;S.mDel=false;S.stage=null;S.wk=null;S.wkSrc=false;S.wkScroll=1}if(v==='growth'&&S.view!=='growth'){S.gBack=S.view==='who'?'home':S.view;S.gDate=null;S.gPick=null;S.gDel=null}S.view=v;S.sel=null;S.multi=[];S.selTpl=null;S.newAmt='';S.adding=false;S.newLabel='';S.editList=false;scroller.scrollTo(0,0);render();if(setY!=null)scroller.scrollTo(0,setY)}
 function focusNew(){const el=document.getElementById('new-label');if(!el)return;el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
   setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350)}   // keep it clear of the keyboard
@@ -4278,6 +4286,7 @@ const ACT={
     const has=!!(d&&((d.events&&Object.keys(d.events).length)||(d.growth&&Object.keys(d.growth).length)||(d.meta&&Object.keys(d.meta).length)));
     goFamily(newFamCode(),name,has)},
   helloJoin(){S.hjoin=!S.hjoin;render();if(S.hjoin)setTimeout(()=>{const i=document.getElementById('fam-in');if(i)i.focus()},60)},
+  logMore(){S.logN=(S.logN||LOG_FIRST)+7;render();setTimeout(logNear,60)},
   invHide(){lsSet('bl.invHide','1');render()},
   setv(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);SET[k]=x;saveSet();applyLook();render();if(k==='theme')toast((THEMES[x]||{}).em+' '+((THEMES[x]||{}).name||'')+' theme on')},
   setBack(){go(S.setBack&&S.setBack!=='settings'?S.setBack:'home')},
@@ -4760,7 +4769,7 @@ function pressEnd(){
 document.addEventListener('touchstart',e=>{lastTouch=Date.now();const t=!e.target.closest('.tctl')&&e.target.closest(SORTABLE);if(t&&e.touches.length===1)pressStart(t,e.touches[0].clientY,e.touches[0].clientX)},{passive:true});
 document.addEventListener('touchmove',e=>{if(!lp)return;if(lp.dragging)e.preventDefault();pressMove(e.touches[0].clientY,e.touches[0].clientX)},{passive:false});
 document.addEventListener('touchend',pressEnd);document.addEventListener('touchcancel',pressEnd);
-scroller.addEventListener('scroll',()=>{if(lp&&!lp.dragging){clearTimeout(lp.timer);lp=null}},{passive:true});
+scroller.addEventListener('scroll',()=>{if(lp&&!lp.dragging){clearTimeout(lp.timer);lp=null}logNear()},{passive:true});
 document.addEventListener('mousedown',e=>{if(Date.now()-lastTouch<800||e.button!==0)return;const t=!e.target.closest('.tctl')&&e.target.closest(SORTABLE);if(t)pressStart(t,e.clientY,e.clientX)});
 document.addEventListener('mousemove',e=>{if(lp&&Date.now()-lastTouch>800)pressMove(e.clientY,e.clientX)});
 document.addEventListener('mouseup',()=>{if(Date.now()-lastTouch>800)pressEnd()});
@@ -5909,7 +5918,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='287';
+const VERSION='288';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
