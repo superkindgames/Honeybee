@@ -55,7 +55,7 @@ jobs:
     name: iPhone (TestFlight)
     needs: changed
     if: needs.changed.outputs.go == 'true'
-    runs-on: macos-26   # newest image: has Xcode 27 (Apple wants the iOS 27 SDK from April 2027)
+    runs-on: macos-15   # standard Apple machine (always available; has Xcode 26). macos-26 kept timing out waiting for a machine
     timeout-minutes: 45
     defaults:
       run:
