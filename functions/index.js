@@ -171,7 +171,88 @@ function contrStart(before, after, now) {
 }
 const contrPayload = c => ({ aps: { alert: { title: '⏱ ' + (c.by || 'Your partner'), body: 'Contractions started. Open Goldfox to time them together.' }, sound: SOUND, 'thread-id': 'goldfox-contr' } });
 
-module.exports = { contrStart, contrPayload, describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend };
+
+/* PNOTE-A: gentle period heads-ups for the partner. She switches them on in her Period calendar
+   (meta/mperiod._hu = {v:'pre'|'all'|'off', by: her name, dev: her phone, tz}). Her logged days stay in meta/mperiod.
+   - 'pre': about a week, 3 days and 1 day before the next expected period
+   - 'all': also day 1 (once she logs it), day 2, and when it ends (only after we said it started)
+   At most one a day, 09:00–20:00 on her clock, never about a late or missed period. Titles say what's happening;
+   the line under it alternates an action idea and kind words (MIX-A), and rotates so it rarely repeats. */
+const PN_HOURS = [9, 20];
+const pnMs = k => Date.parse(k + 'T12:00:00Z'), pnDiff = (a, b) => Math.round((pnMs(b) - pnMs(a)) / 864e5);
+const pnDay = ms => new Date(ms).toISOString().slice(0, 10);
+function dayIn(tz, now) {
+  try { return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz || 'Asia/Singapore' }).format(now) }
+  catch (e) { return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Singapore' }).format(now) }
+}
+/* the same reading of her days as the app's period card (pdInfo) */
+function pnInfo(D, today) {
+  const days = Object.keys(D || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && D[k] && typeof D[k] === 'object' && pnDiff(k, today) >= 0).sort(), per = [];
+  days.forEach(k => { const l = per[per.length - 1]; if (l && pnDiff(l[l.length - 1], k) <= 2) l.push(k); else per.push([k]) });
+  if (!per.length) return null;
+  const starts = per.map(x => x[0]), gaps = [];
+  for (let i = 1; i < starts.length; i++) { const g = pnDiff(starts[i - 1], starts[i]); if (g >= 15 && g <= 60) gaps.push(g) }
+  const G = gaps.slice(-6), cyc = G.length ? Math.round(G.reduce((a, b) => a + b, 0) / G.length) : 28;
+  const last = per[per.length - 1], lastStart = last[0], lastDay = last[last.length - 1];
+  const on = pnDiff(lastDay, today) <= 1;
+  return { on, lastStart, lastDay, len: pnDiff(lastStart, lastDay) + 1, day: pnDiff(lastStart, today) + 1, next: pnDay(pnMs(lastStart) + cyc * 864e5) };
+}
+/* which heads-up today (or null). st = what was already sent: {last, s1, s2, se, pw, pf, pd} */
+function pnTier(I, hu, st, today) {
+  st = st || {};
+  if (!I || !hu || hu === 'off' || st.last === today) return null;
+  if (I.on) {
+    if (hu !== 'all') return null;
+    if (I.day <= 2 && st.s1 !== I.lastStart) return '1';
+    if (I.day === 2 && st.s2 !== I.lastStart) return '2';
+    return null;
+  }
+  const gone = pnDiff(I.lastDay, today);
+  if (hu === 'all' && st.s1 === I.lastStart && st.se !== I.lastStart && gone >= 2 && gone <= 4) return 'e';
+  const n = pnDiff(today, I.next), t = { 7: 'w', 3: 'f', 1: 'd' }[n];
+  return t && st['p' + t] !== I.next ? t : null;
+}
+function pnMark(st, tier, I, today) {
+  const o = Object.assign({}, st || {}, { last: today, n: ((st && st.n) || 0) + 1 });
+  if (tier === '1') o.s1 = I.lastStart; else if (tier === '2') o.s2 = I.lastStart; else if (tier === 'e') o.se = I.lastStart; else o['p' + tier] = I.next;
+  return o;
+}
+const PN_NICE = k => new Date(pnMs(k)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+function pnText(tier, name, n, I) {
+  const N = String(name || '').trim().slice(0, 30), P = N ? N + '’s period' : 'Her period';
+  const T = {
+    w: [P + ' due in 7 days', P + ' due in about a week', 'About a week until ' + (N ? N + '’s' : 'her') + ' period'],
+    f: [P + ' due in 3 days', P + ' in about 3 days', '3 days until ' + (N ? N + '’s' : 'her') + ' period'],
+    d: [P + ' due tomorrow', P + ' may start tomorrow', 'Heads-up: ' + (N ? N + '’s' : 'her') + ' period tomorrow'],
+    1: [P + ' started', 'Day 1 for ' + (N || 'her'), P + ' began today'],
+    2: [P + ': day 2', 'Day 2 for ' + (N || 'her'), (N ? N + '’s' : 'She’s') + ' on day 2'],
+    e: [P + ' is over', P + ' has ended', 'All done for this cycle'] };
+  const A = {
+    w: ['Nothing to do yet. Just good to know.', 'A good week to keep evenings light.', 'Maybe plan something fun this weekend?'],
+    f: ['A quiet evening could be nice.', 'Maybe take the first night feed?', 'Her favourite snack could be a kind touch.', 'Maybe keep weekend plans flexible.', 'Bath time on you tonight?'],
+    d: ['Ask if she needs anything from the shop.', 'A hot water bottle might be handy.', 'Maybe take the morning with the baby?', 'Maybe pick up her favourite treat?'],
+    1: ['Ask what would help most today.', 'A warm drink or a quiet hour may help.', 'Dinner on you tonight?', 'Maybe take the night feed tonight?'],
+    2: ['Some extra rest could help her.', 'Maybe take the baby for a while?', 'Her favourite takeaway, maybe?', 'A warm drink may be welcome.'],
+    e: [I && I.next ? 'Next one due around ' + PN_NICE(pnDay(pnMs(I.lastStart) + Math.max(15, pnDiff(I.lastStart, I.next)) * 864e5)) + '.' : 'Thanks for being there.', 'Nice time for a date night?'] };
+  const K = {
+    w: ['Small gestures can mean a lot.', 'A kind word goes a long way.', 'Thanks for looking out for her.'],
+    f: ['A little extra patience can help.', 'Small gestures can mean a lot.', 'A hug might be welcome.'],
+    d: ['A little extra care goes far.', 'Thanks for being so thoughtful.', 'A kind word goes a long way.'],
+    1: ['A hug might be welcome.', 'Being there is often enough.', 'Let her know you’ve got her back.'],
+    2: ['Being there is often enough.', 'Your care really shows.', 'Small gestures can mean a lot.'],
+    e: ['Thanks for being there.', 'You’re a great team.', 'Your support made a difference.'] };
+  n = Math.max(0, n | 0);
+  const titles = T[tier], title = tier === '1' && I && I.day === 2 ? titles[0] : titles[n % titles.length];
+  const L = n % 2 === 0 ? A[tier] : K[tier];
+  return { title, body: L[Math.floor(n / 2) % L.length] };
+}
+const pnPayload = m => ({ aps: { alert: { title: m.title, body: m.body }, sound: SOUND, 'thread-id': 'goldfox-pnote' } });
+/* the partner's phones: not hers, with an Apple push address; muted with pnote:false (or all pings off, unless pnote:true) */
+const pnRecipients = (devs, hu) => devs.filter(d => d.token && d.platform === 'ios' && d.id !== hu.dev && !(hu.by && d.name === hu.by) &&
+  (d.pnote === true || (d.pnote !== false && d.notify !== false)));
+const pnAwake = (tz, now) => { const h = hourIn(tz, now); return h >= PN_HOURS[0] && h < PN_HOURS[1] };
+
+module.exports = { contrStart, pnInfo, pnTier, pnMark, pnText, pnPayload, pnRecipients, pnAwake, dayIn, contrPayload, describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend };
 
 /* ---------- the Firebase trigger (only loaded when deployed) ---------- */
 if (!process.env.GOLDFOX_TEST) {
@@ -236,6 +317,49 @@ if (!process.env.GOLDFOX_TEST) {
     if (!devs.length) return;
     const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
     await Promise.all(devs.map(d => apnsSend('api.push.apple.com', jwt, d.token, contrPayload(c))));
+  });
+
+
+  /* PNOTE-A: keep a small index of families with heads-ups on (pnote/<family>, server-only), and send day 1 straight away */
+  const { onSchedule } = require('firebase-functions/v2/scheduler');
+  async function pnSend(db, fam, hu, st, D, now) {
+    const today = dayIn(hu.tz, now), I = pnInfo(D, today), tier = pnTier(I, hu.v, st, today);
+    if (!tier || !pnAwake(hu.tz, now)) return null;
+    const snap = await db.collection('families/' + fam + '/devices').get();
+    const devs = pnRecipients(snap.docs.map(d => Object.assign({ id: d.id, ref: d.ref }, d.data())), hu);
+    const next = pnMark(st, tier, I, today);
+    await db.doc('pnote/' + fam).set({ st: next }, { merge: true });   // marked first: never twice, even if a send fails
+    if (!devs.length) return tier;
+    const m = pnText(tier, hu.by, (st && st.n) || 0, I);
+    const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
+    await Promise.all(devs.map(async d => {
+      const r = await apnsSend('api.push.apple.com', jwt, d.token, pnPayload(m));
+      if (r.status === 410 || /BadDeviceToken|Unregistered/.test(r.data || '')) await d.ref.update({ token: admin.firestore.FieldValue.delete() });
+      else if (r.status !== 200) console.warn('apns pnote', d.id, r.status, r.data || r.err);
+    }));
+    return tier;
+  }
+  exports.pnoteSync = onDocumentWritten({ document: 'families/{fam}/meta/mperiod', region: REGION, secrets: [APNS_KEY, APNS_KEY_ID, APPLE_TEAM_ID], memory: '256MiB', maxInstances: 2 }, async ev => {
+    const db = admin.firestore(), fam = ev.params.fam, ref = db.doc('pnote/' + fam);
+    const D = ev.data.after.exists ? ev.data.after.data() : null, hu = D && D._hu;
+    if (!hu || !hu.v || hu.v === 'off') { const s = await ref.get(); if (s.exists) await ref.delete(); return }
+    const cur = await ref.get(), st = (cur.exists && cur.data().st) || {};
+    await ref.set({ hu: { v: hu.v, by: String(hu.by || ''), dev: String(hu.dev || ''), tz: String(hu.tz || 'Asia/Singapore') }, on: true, at: Date.now() }, { merge: true });
+    if (hu.v === 'all') {   // she just logged day 1: tell him now (within 09:00–20:00), not at the next hourly check
+      const today = dayIn(hu.tz, Date.now()), I = pnInfo(D, today);
+      if (I && I.on && I.day === 1) await pnSend(db, fam, hu, st, D, Date.now());
+    }
+  });
+  exports.pnoteTick = onSchedule({ schedule: 'every 60 minutes', region: REGION, secrets: [APNS_KEY, APNS_KEY_ID, APPLE_TEAM_ID], memory: '256MiB', maxInstances: 1 }, async () => {
+    const db = admin.firestore(), now = Date.now();
+    const q = await db.collection('pnote').where('on', '==', true).get();
+    for (const doc of q.docs) {
+      const x = doc.data(), hu = x.hu || {};
+      if (!pnAwake(hu.tz, now)) continue;   // only while it's day for her: no reads at night
+      if ((x.st || {}).last === dayIn(hu.tz, now)) continue;   // already sent one today
+      try { const m = await db.doc('families/' + doc.id + '/meta/mperiod').get(); if (m.exists) await pnSend(db, doc.id, hu, x.st || {}, m.data(), now) }
+      catch (e) { console.warn('pnote', doc.id, e) }
+    }
   });
 
   /* FBPING-A: new feedback → the owner's phones (listed by sign-in ID in admin/owners). One small search per report. */

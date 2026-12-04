@@ -76,6 +76,40 @@ ok(od.map(d => d.id).join() === 'a', 'only the owner’s phone with notification
   ok(F.contrPayload({ by: 'Mama Fox' }).aps.sound, 'always with sound');
 }
 
+
+// PNOTE-A: partner heads-ups
+{
+  const D = {}; ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04', '2026-10-29', '2026-10-30', '2026-10-31'].forEach(k => D[k] = { flow: 2 });
+  D._hu = { v: 'all', by: 'Vivi', dev: 'mama' };
+  const I = F.pnInfo(D, '2026-11-18');
+  ok(I && !I.on && I.next === '2026-11-26' && I.lastStart === '2026-10-29', 'cycle of 28 days: next period around 26 Nov');
+  ok(F.pnTier(I, 'pre', {}, '2026-11-18') === null && F.pnTier(F.pnInfo(D, '2026-11-19'), 'pre', {}, '2026-11-19') === 'w', 'a week before: "w"; 8 days before: nothing');
+  ok(F.pnTier(F.pnInfo(D, '2026-11-23'), 'pre', {}, '2026-11-23') === 'f' && F.pnTier(F.pnInfo(D, '2026-11-25'), 'all', {}, '2026-11-25') === 'd', '3 days before: "f"; the day before: "d"');
+  ok(F.pnTier(F.pnInfo(D, '2026-11-23'), 'pre', { pf: '2026-11-26' }, '2026-11-23') === null, 'never the same step twice');
+  ok(F.pnTier(F.pnInfo(D, '2026-11-23'), 'pre', { last: '2026-11-23' }, '2026-11-23') === null, 'at most one a day');
+  ok(F.pnTier(F.pnInfo(D, '2026-11-28'), 'all', {}, '2026-11-28') === null && F.pnTier(F.pnInfo(D, '2026-12-05'), 'all', {}, '2026-12-05') === null, 'late period: nothing, ever');
+  const D2 = Object.assign({}, D, { '2026-11-27': { flow: 2 } });
+  ok(F.pnTier(F.pnInfo(D2, '2026-11-27'), 'all', {}, '2026-11-27') === '1' && F.pnTier(F.pnInfo(D2, '2026-11-27'), 'pre', {}, '2026-11-27') === null, 'she logs day 1: "1" (only with "before and during")');
+  const st1 = F.pnMark({}, '1', F.pnInfo(D2, '2026-11-27'), '2026-11-27');
+  ok(F.pnTier(F.pnInfo(D2, '2026-11-28'), 'all', st1, '2026-11-28') === '2', 'next day: "2"');
+  const st2 = F.pnMark(st1, '2', F.pnInfo(D2, '2026-11-28'), '2026-11-28'), D3 = Object.assign({}, D2, { '2026-11-28': { flow: 3 }, '2026-11-29': { flow: 1 } });
+  ok(F.pnTier(F.pnInfo(D3, '2026-11-30'), 'all', st2, '2026-11-30') === null && F.pnTier(F.pnInfo(D3, '2026-12-01'), 'all', st2, '2026-12-01') === 'e', 'two days after her last logged day: "e"');
+  ok(F.pnTier(F.pnInfo(D3, '2026-12-01'), 'all', {}, '2026-12-01') === null, 'no "is over" unless we said it started');
+  const m0 = F.pnText('f', 'Vivi', 0, I), m1 = F.pnText('f', 'Vivi', 1, I), m2 = F.pnText('f', 'Vivi', 2, I);
+  ok(m0.title === 'Vivi’s period due in 3 days' && m0.body === 'A quiet evening could be nice.', '"Vivi’s period due in 3 days / A quiet evening could be nice."');
+  ok(m1.title !== m0.title && m1.body === 'A little extra patience can help.' && m2.body === 'Maybe take the first night feed?', 'next time: new title, kind words, then a new action idea (MIX-A)');
+  const all = []; ['w', 'f', 'd', '1', '2', 'e'].forEach(k => { for (let n = 0; n < 12; n++) { const m = F.pnText(k, 'Vivi', n, I); all.push(m.title, m.body) } });
+  ok(!all.some(x => /\p{Extended_Pictographic}/u.test(x)), 'no emojis anywhere');
+  ok(!all.some((x, i) => i % 2 && /great team/.test(x) && Math.floor(i / 24) !== 5), '"You’re a great team" only when it ends');
+  const ps = F.pnPayload(m0);
+  ok(ps.aps.alert.title === m0.title && ps.aps.sound === 'ping.caf' && ps.aps['thread-id'] === 'goldfox-pnote', 'sent with the soft bell, grouped on its own');
+  const pdev = [{ id: 'mama', token: 'a', platform: 'ios', name: 'Vivi' }, { id: 'mama2', token: 'b', platform: 'ios', name: 'Vivi' }, { id: 'papa', token: 'c', platform: 'ios', name: 'Stefan' },
+    { id: 'mute', token: 'd', platform: 'ios', name: 'Grandma', pnote: false }, { id: 'quiet', token: 'e', platform: 'ios', name: 'Aunt', notify: false }, { id: 'quiet2', token: 'f', platform: 'ios', name: 'Uncle', notify: false, pnote: true }];
+  ok(F.pnRecipients(pdev, D._hu).map(d => d.id).join() === 'papa,quiet2', 'only the partner’s phones: not hers, not muted');
+  ok(F.pnAwake('Asia/Singapore', at(9, 0)) && F.pnAwake('Asia/Singapore', at(19, 59)) && !F.pnAwake('Asia/Singapore', at(20, 0)) && !F.pnAwake('Asia/Singapore', at(8, 59)), 'only 09:00–20:00 on her clock');
+  ok(F.dayIn('Asia/Singapore', Date.parse('2026-11-26T17:00:00Z')) === '2026-11-27', 'her date, on her clock');
+}
+
 // Apple push: signed request to a stand-in server
 (async () => {
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });

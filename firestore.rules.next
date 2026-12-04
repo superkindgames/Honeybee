@@ -61,5 +61,68 @@ service cloud.firestore {
       allow create, update: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.resource.data.size() <= 400;
       allow read: if isOwner();
     }
+    // VILLAGE-START: the anonymous parent chat (index.html "VILLAGE"). Any signed-in phone can read and post;
+    // counters only go up by one, together with the hug, reply or report that goes with them; owners can hide things.
+    function vgIn() { return request.auth != null; }
+    function vgOwner() {
+      return request.auth != null && exists(/databases/$(database)/documents/admin/owners)
+        && request.auth.uid in get(/databases/$(database)/documents/admin/owners).data.uids;
+    }
+    function vgSp(sp) { return sp in ['ex', 'bb']; }
+    function vgTxt(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi && !v.matches('(?s).*(https?://|www[.]).*'); }
+    function vgWho(d) {
+      return d.by is string && d.by.size() <= 30 && d.c is int && d.c >= 0 && d.c < 8 && d.st is int && d.st >= 0 && d.st <= 61
+        && d.uid == request.auth.uid && d.at == request.time && d.flags == 0;
+    }
+    function vgOne(k) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(k); }
+    function vgHid() { return vgOwner() && vgOne(['hid']) && request.resource.data.hid is bool; }
+    match /village/{sp}/posts/{pid} {
+      allow read: if vgIn() && vgSp(sp);
+      allow create: if vgIn() && vgSp(sp)
+        && request.resource.data.keys().hasOnly(['by', 'c', 'st', 'cat', 't', 'x', 'vent', 'uid', 'at', 'last', 'hugs', 'reps', 'flags'])
+        && vgWho(request.resource.data) && request.resource.data.cat in ['fe', 'bo', 'pl', 'sl', 'fd']
+        && vgTxt(request.resource.data.t, 1, 100) && vgTxt(request.resource.data.x, 1, 2000) && request.resource.data.vent is bool
+        && request.resource.data.hugs == 0 && request.resource.data.reps == 0 && request.resource.data.last == request.time;
+      allow update: if vgIn() && vgSp(sp) && (
+        (vgOne(['hugs']) && request.resource.data.hugs == resource.data.hugs + 1
+          && !exists(/databases/$(database)/documents/village/$(sp)/posts/$(pid)/hugs/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/village/$(sp)/posts/$(pid)/hugs/$(request.auth.uid)))
+        || (vgOne(['reps', 'last', 'lr']) && request.resource.data.reps == resource.data.reps + 1 && request.resource.data.last == request.time
+          && request.resource.data.lr is string
+          && !exists(/databases/$(database)/documents/village/$(sp)/posts/$(pid)/replies/$(request.resource.data.lr))
+          && getAfter(/databases/$(database)/documents/village/$(sp)/posts/$(pid)/replies/$(request.resource.data.lr)).data.uid == request.auth.uid)
+        || (vgOne(['flags']) && request.resource.data.flags == resource.data.flags + 1
+          && !exists(/databases/$(database)/documents/vreports/$(sp + '_' + pid + '_-_' + request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/vreports/$(sp + '_' + pid + '_-_' + request.auth.uid)))
+        || vgHid());
+      allow delete: if vgIn() && (resource.data.uid == request.auth.uid || vgOwner());
+      match /replies/{rid} {
+        allow read: if vgIn() && vgSp(sp);
+        allow create: if vgIn() && vgSp(sp) && request.resource.data.keys().hasOnly(['by', 'c', 'st', 'x', 'uid', 'at', 'flags'])
+          && vgWho(request.resource.data) && vgTxt(request.resource.data.x, 1, 1000)
+          && exists(/databases/$(database)/documents/village/$(sp)/posts/$(pid));
+        allow update: if vgIn() && vgSp(sp) && (
+          (vgOne(['flags']) && request.resource.data.flags == resource.data.flags + 1
+            && !exists(/databases/$(database)/documents/vreports/$(sp + '_' + pid + '_' + rid + '_' + request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/vreports/$(sp + '_' + pid + '_' + rid + '_' + request.auth.uid)))
+          || vgHid());
+        allow delete: if vgIn() && (resource.data.uid == request.auth.uid || vgOwner());
+      }
+      match /hugs/{uid} {
+        allow get: if vgIn() && uid == request.auth.uid;
+        allow create: if vgIn() && vgSp(sp) && uid == request.auth.uid && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+          && getAfter(/databases/$(database)/documents/village/$(sp)/posts/$(pid)).data.hugs == get(/databases/$(database)/documents/village/$(sp)/posts/$(pid)).data.hugs + 1;
+      }
+    }
+    match /vreports/{id} {
+      allow create: if vgIn() && request.resource.data.keys().hasOnly(['sp', 'pid', 'r', 'uid', 'why', 't', 'at', 'status'])
+        && vgSp(request.resource.data.sp) && request.resource.data.pid is string && request.resource.data.r is string
+        && id == request.resource.data.sp + '_' + request.resource.data.pid + '_' + request.resource.data.r + '_' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'new' && request.resource.data.at == request.time
+        && request.resource.data.why is string && request.resource.data.why.size() <= 60 && request.resource.data.t is string && request.resource.data.t.size() <= 400;
+      allow read: if vgOwner();
+      allow update: if vgOwner() && vgOne(['status']) && request.resource.data.status in ['new', 'hidden', 'kept'];
+    }
+    // VILLAGE-END
   }
 }

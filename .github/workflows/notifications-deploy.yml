@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['functions/**', 'firebase.json', 'firestore.indexes.json', '.github/workflows/notifications-deploy.yml']
+    paths: ['functions/**', 'firebase.json', 'firestore.indexes.json', 'firestore.rules', 'firestore.rules.next', 'tools/rules-deploy.js', '.github/workflows/notifications-deploy.yml']
 
 jobs:
   deploy:
@@ -52,6 +52,11 @@ jobs:
           $FB deploy --only functions --project $PROJECT --non-interactive --force
           # the search the feedback ping uses (owner phones by sign-in ID); never deletes other indexes (no --force)
           $FB deploy --only firestore:indexes --project $PROJECT --non-interactive
+      - name: Database rules (only when the live rules match the repo; never overwrites hand edits)
+        if: steps.chk.outputs.skip != '1'
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          node tools/rules-deploy.js
       - name: Nightly backup (BACKUP-A)
         if: steps.chk.outputs.skip != '1'
         run: |

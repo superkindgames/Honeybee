@@ -20,6 +20,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Logging screens always follow the easy-add order: pick what → amount → the big log button. Anything optional (extras, notes, details) goes below that button, never above it.
 - Big, easy controls over tiny ones: prefer − / + steppers and full-size buttons to small edit icons.
 - Choosing never flashes: picking a chip, tab or type (on screens and in sheets) updates in place, with no blink, replayed slide-in or lost keyboard. Open sheets are patched, not rebuilt.
+- No emojis in the design (app screens, mockups, notifications we add): reuse an icon the app already has for the same thing, or draw a new bespoke icon in the same line style. Brand consistency over speed.
 - Close buttons: the ✕ always sits on the far right; any other buttons (Log, See, Undo…) go to its left.
 - Mockups and choices: every choice gets a unique code (e.g. MEALS-A), and list only the open picks in chat.
 - Mockups go two places: first, send just the new mockups straight into the chat as their own page (SendUserFile, shown inline), with only this round's ideas and picks; then also add them to the master page as the second, keep-everything copy.
