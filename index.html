@@ -325,6 +325,7 @@ body.typing .c-custom .addnow{position:static;box-shadow:none}
 
 .cathead{display:flex;align-items:center;gap:12px}
 .back{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:30px;line-height:1;font-weight:900}
+.ic img.pfox{width:92%;height:92%;object-fit:contain;display:block;margin-top:2%}
 .cathead .ic{width:52px;height:52px}.cathead .ic svg{width:28px;height:28px}
 .cathead h1{margin:0;font-size:30px;font-weight:900}
 .lbl{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 2px -6px}
@@ -5929,6 +5930,7 @@ function moodChart(N){
 const P_FLOW=['Spotting','Light','Medium','Heavy'],P_FW=[8,16,26,36];
 const P_SYM=['Cramps','Bloating','Sore breasts','Headache','Back pain','Breakouts','Tired','Cravings','Nausea','Mood swings'];
 const P_SYM_OLD={'Skin':'Breakouts','Tender breasts':'Sore breasts'};   // PSYM-A renames; old days show the new word
+const P_FOX='<img class="pfox" src="goldie-period.webp" alt="">';   // period icon for now (owner's own fox art)
 const P_DROP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg>';
 const P_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const pdOnlyMe=()=>lsGet('bl.pdPriv')==='me';
@@ -5960,7 +5962,7 @@ function periodCard(){
     title='Next period: <em>'+(n>1?n+' days':n===1?'tomorrow':n===0?'today':'any day now')+'</em>';
     sub=n>14?'Around '+on:n>7?'Coming up · around '+on:n>3?'Likely within a week':n>1?'Likely coming soon':n>=0?'Any day now':n>=-7?'Expected around '+on:'Cycles can change after a baby';
     if(I.guess&&n>=0)sub+=' · first guess'}
-  let h='<div class="pdc'+(I.on?' on':'')+'"><div class="pdh"><span class="ic">'+P_DROP+'</span><span class="tt"><b>'+title+'</b><small>'+esc(sub)+'</small></span>'+(S.view==='pcal'?'':'<button class="cal" data-a="go" data-v="pcal" aria-label="Period calendar">'+P_CAL+'</button>')+'</div>';
+  let h='<div class="pdc'+(I.on?' on':'')+'"><div class="pdh"><span class="ic">'+P_FOX+'</span><span class="tt"><b>'+title+'</b><small>'+esc(sub)+'</small></span>'+(S.view==='pcal'?'':'<button class="cal" data-a="go" data-v="pcal" aria-label="Period calendar">'+P_CAL+'</button>')+'</div>';
   if(!open)return h+'<button class="pdopen" data-a="pdOpen">Log period</button></div>';
   const flow=S.pdFlow!=null?S.pdFlow:have?have.flow:(I.cur&&D[I.cur[I.cur.length-1]]?D[I.cur[I.cur.length-1]].flow:2);
   const sym=S.pdSym||(have&&have.sym)||[];
@@ -5978,7 +5980,7 @@ function periodCard(){
 }
 function pcalView(){
   const I=pdInfo(),D=I.D,tab=S.pcTab||'month',now=new Date();
-  let h=header()+'<div class="cathead c-mama"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+P_DROP+'</span><h1>Period</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">'+periodCard();
+  let h=header()+'<div class="cathead c-mama"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+P_FOX+'</span><h1>Period</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">'+periodCard();
   h+='<div class="seg">'+opt('Month',tab==='month','pcTab','month')+opt('Year',tab==='year','pcTab','year')+'</div>';
   // expected days: the next period, for its usual length
   const exp={};if(I.next){const L=I.len||5;for(let i=0;i<L;i++){const k=dayStr(pdMs(I.next)+i*864e5);if(!D[k])exp[k]=1}}
@@ -6027,7 +6029,7 @@ function mamaView(){
   const sym=(t.sym||[]).slice(0,2).join(', '),last=W[0];
   const I=preg?null:pdInfo(),pd=!I?'':I.on?'Day '+I.day+(I.D[I.today]?' · logged today':' · log today'):!I.starts.length?'First period back · Log it':(()=>{const n=pdDiff(I.today,I.next);return n>1?'Next in '+n+' days':n===1?'Next: tomorrow':n===0?'Next: today':'Any day now'})();
   const T={mood:['m-mood',PIC.smile,'Mood',t.mood?'Today: '+MOOD[t.mood-1]:preg?'How do you feel today?':'How are you today?','mmood'],
-    period:['m-period',P_DROP,'Period',pd,'pcal'],
+    period:['m-period',P_FOX,'Period',pd,'pcal'],
     body:['m-body',PIC.body,'Body',sym?'Today: '+esc(sym):last&&!mHideW()?'Last '+fmtN(+last.kg,1)+' kg'+(vit?' · vitamin ✓':''):'Symptoms, weight, vitamin','mbody'],
     village:['m-vg',PIC.talk,'Village','Anonymous chat with parents','village']};
   h+='<div class="hub" data-sort="mama">'+mamaTiles().filter(k=>tileOn('mama',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink" data-a="etOpen" data-v="mama">✎ Edit tiles</button>';
@@ -6748,7 +6750,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='304';
+const VERSION='305';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
