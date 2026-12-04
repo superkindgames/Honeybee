@@ -5968,8 +5968,8 @@ function pdInfo(){
 const pdNice=k=>new Date(pdMs(k)).toLocaleDateString(undefined,{day:'numeric',month:'short'});
 const PD_HEART='<path d="M6 10.5C2.5 8 1 6 1 4.2 1 2.4 2.4 1 4 1c1 0 1.6.5 2 1.2C6.4 1.5 7 1 8 1c1.6 0 3 1.4 3 3.2 0 1.8-1.5 3.8-5 6.3z"/>';
 // Fox by period day, following a typical period: cramps peak in the first day or two and flow is heaviest on days 1-2,
-// then both ease off (NHS, ACOG). 0 calm, 1 sad, 2 tired, 3 lying down, 4 crying.
-const PD_FOX=[3,4,3,2,1,0];
+// then both ease off (NHS, ACOG). 0 calm, 1 sad, 2 tired, 3 lying down, 4 crying. Owner picked crying for Day 1.
+const PD_FOX=[4,3,3,2,1,0];
 function pdArtSvg(dn){   // PDAY-C: the owner's foxes, hearts rising
   const f=dn?PD_FOX[Math.min(dn,PD_FOX.length)-1]:0;
   return '<img class="f'+f+'" src="goldie-period'+(f?'-'+f:'')+'.webp" alt=""><svg class="pdhs" viewBox="0 0 64 64" aria-hidden="true"><g class="h1" fill="#fff">'+PD_HEART+'</g><g class="h2" fill="#fff">'+PD_HEART+'</g><g class="h3" fill="#fff">'+PD_HEART+'</g></svg>'}
@@ -6778,7 +6778,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='310';
+const VERSION='311';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
