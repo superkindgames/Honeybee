@@ -1,5 +1,5 @@
 // WATCH-A: Goldfox on Apple Watch. Four big tiles (same colours as the lock screen): one tap logs, like the lock-screen
-// buttons. A running sleep fills the screen with a big timer and a Woke up button. The iPhone app sends the family
+// buttons. In pregnancy (when the iPhone app is in pregnancy mode) it shows Kicks and Contractions instead. A running sleep fills the screen with a big timer and a Woke up button. The iPhone app sends the family
 // settings and latest times (Watch Connectivity); the watch saves straight to the family log (works via the iPhone
 // or on its own over Wi-Fi).
 import SwiftUI
@@ -25,6 +25,9 @@ private let feedSoft = Color(red: 0x64/255, green: 0x36/255, blue: 0x4A/255)
 private let diaperSoft = Color(red: 0x64/255, green: 0x50/255, blue: 0x2F/255)
 private let pumpSoft = Color(red: 0x18/255, green: 0x54/255, blue: 0x64/255)
 private let napSoft = Color(red: 0x45/255, green: 0x3E/255, blue: 0x78/255)
+private let contrCoral = Color(red: 0xFF/255, green: 0x7A/255, blue: 0x59/255)
+private let contrDeep = Color(red: 0xD9/255, green: 0x4A/255, blue: 0x2B/255)
+private let contrSoft = Color(red: 0x5E/255, green: 0x32/255, blue: 0x26/255)
 
 final class GFWatchStore: NSObject, ObservableObject, WCSessionDelegate {
     static let shared = GFWatchStore()
@@ -79,6 +82,7 @@ final class GFWatchStore: NSObject, ObservableObject, WCSessionDelegate {
     private func value(_ v: Any) -> [String: Any] {
         switch v {
         case let s as String: return ["stringValue": s]
+        case let d as [String: Any]: return ["mapValue": ["fields": d.mapValues { value($0) }]]
         case let n as NSNumber:
             if CFGetTypeID(n) == CFBooleanGetTypeID() { return ["booleanValue": n.boolValue] }
             return ["integerValue": String(n.int64Value)]
@@ -116,6 +120,49 @@ final class GFWatchStore: NSObject, ObservableObject, WCSessionDelegate {
         }
         guard let top = out.map({ $0.1 }).max() else { return [] }
         return out.filter { $0.1 >= top - 86_400_000 }.sorted { $0.1 < $1.1 }
+    }
+    /// a field name the database accepts in an update list (names that start with a digit need `quotes`)
+    private func fp(_ id: String) -> String { id.range(of: "^[A-Za-z_][A-Za-z0-9_]*$", options: .regularExpression) != nil ? id : "`" + id + "`" }
+    private func metaWrite(_ doc: String, _ f: [String: Any], mask: [String]) async -> Bool {
+        var q: [URLQueryItem] = []
+        for m in mask { q.append(URLQueryItem(name: "updateMask.fieldPaths", value: m)) }
+        let r = await request("/meta/\(doc)", method: "PATCH", body: ["fields": f.mapValues { value($0) }], query: q)
+        return (r?.1 ?? 500) < 300
+    }
+    var preg: Bool { (hub["preg"] as? NSNumber)?.boolValue ?? false }
+    var ctOn: Bool { (hub["ctOn"] as? NSNumber)?.boolValue ?? false }
+    /// kicks noted today (resets at midnight even before the iPhone sends a new count)
+    func kicksToday(_ now: Date) -> Int {
+        let d0 = Calendar.current.startOfDay(for: now).timeIntervalSince1970 * 1000
+        guard let day = (hub["kickDay"] as? NSNumber)?.doubleValue, day >= d0 - 1000 else { return 0 }
+        return (hub["kicksToday"] as? NSNumber)?.intValue ?? 0
+    }
+
+    /// pregnancy: one tap notes a kick; Contraction starts one, the next tap stops it (same records as the iPhone)
+    @MainActor func pregLog(_ kind: String) async {
+        if busy || !ready { return }
+        busy = true; defer { busy = false }
+        let now = Date(), msD = now.timeIntervalSince1970 * 1000, ms = NSNumber(value: Int64(msD)), me = (cfg["me"] as? String) ?? ""
+        var ok = false, msg = ""
+        if kind == "kick" {
+            let id = "w" + newId(), n = kicksToday(now)
+            ok = await metaWrite("pkicks", [id: ["at": ms, "by": me]], mask: [fp(id)])
+            if ok { hub["kickAt"] = ms; hub["kicksToday"] = NSNumber(value: n + 1); hub["kickDay"] = NSNumber(value: Calendar.current.startOfDay(for: now).timeIntervalSince1970 * 1000); msg = "Kick noted" }
+            WKInterfaceDevice.current().play(ok ? .click : .failure)
+        } else if let id = hub["ctId"] as? String, !id.isEmpty, date("ctAt") != nil {
+            ok = await metaWrite("pcontr", [id: ["end": ms]], mask: [fp(id) + ".end"])
+            if ok { hub["ctAt"] = nil; hub["ctId"] = nil; hub["ctEnd"] = ms; msg = "Contraction stopped" }
+            WKInterfaceDevice.current().play(ok ? .stop : .failure)
+        } else {
+            let id = "w" + newId()
+            ok = await metaWrite("pcontr", [id: ["at": ms, "end": NSNull(), "by": me, "dev": "watch"]], mask: [fp(id)])
+            if ok { hub["ctAt"] = ms; hub["ctId"] = id; hub["ctHour"] = NSNumber(value: ((hub["ctHour"] as? NSNumber)?.intValue ?? 0) + 1); msg = "Contraction started" }
+            WKInterfaceDevice.current().play(ok ? .start : .failure)
+        }
+        note = ok ? "✓ " + msg : "Couldn’t save · check iPhone"
+        save()
+        let shown = note
+        Task { try? await Task.sleep(nanoseconds: 2_500_000_000); if self.note == shown { self.note = "" } }
     }
     private func newId() -> String { String((0..<20).map { _ in Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789").randomElement()! }) }
 
@@ -173,6 +220,8 @@ struct GFWatchHome: View {
                         Image(systemName: "iphone").font(.system(size: 28))
                         Text("Open Goldfox on your iPhone once.").font(.system(size: 15, weight: .bold, design: .rounded)).multilineTextAlignment(.center)
                     }
+                } else if store.preg {
+                    pregView(now)
                 } else if let sl = store.date("sleepAt") {
                     VStack(spacing: 6) {
                         Text("SLEEPING NOW").font(.system(size: 12, weight: .black, design: .rounded)).foregroundColor(.white.opacity(0.9))
@@ -202,6 +251,53 @@ struct GFWatchHome: View {
                 }
             }
         }
+    }
+    /// pregnancy: a running contraction fills the screen (big timer + Stopped); otherwise Kick and Contraction tiles
+    @ViewBuilder private func pregView(_ now: Date) -> some View {
+        if let ct = store.date("ctAt"), now.timeIntervalSince(ct) < 20 * 60 {
+            VStack(spacing: 6) {
+                Text("CONTRACTION").font(.system(size: 12, weight: .black, design: .rounded)).foregroundColor(.white.opacity(0.9))
+                Text(timerInterval: ct...Date.distantFuture, countsDown: false)
+                    .font(.system(size: 34, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white)
+                Button { Task { await store.pregLog("contr") } } label: {
+                    Text("Stopped").font(.system(size: 17, weight: .black, design: .rounded)).foregroundColor(contrDeep)
+                        .frame(maxWidth: .infinity, minHeight: 44).background(Color.white, in: Capsule())
+                }.buttonStyle(.plain).disabled(store.busy)
+                if !store.note.isEmpty { Text(store.note).font(.system(size: 12, weight: .bold, design: .rounded)) }
+            }
+            .padding(10).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(LinearGradient(colors: [contrCoral, contrDeep], startPoint: .topLeading, endPoint: .bottomTrailing)))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(goldGlow, lineWidth: 2.5))
+        } else {
+            let k = store.kicksToday(now)
+            VStack(spacing: 6) {
+                bigTile({ await store.pregLog("kick") }, "Kick", "shoeprints.fill", sleepBlue, napSoft, k == 0 ? "Tap" : "\(k) today")
+                if store.ctOn {
+                    let h = (store.hub["ctHour"] as? NSNumber)?.intValue ?? 0
+                    bigTile({ await store.pregLog("contr") }, "Contraction", "timer", contrCoral, contrSoft,
+                            store.date("ctEnd").map { "Last " + since($0, now) + " ago" + (h > 1 ? " · \(h)/h" : "") } ?? "Start")
+                }
+                if !store.note.isEmpty { Text(store.note).font(.system(size: 12, weight: .bold, design: .rounded)) }
+            }
+        }
+    }
+    private func bigTile(_ act: @escaping () async -> Void, _ name: String, _ symbol: String, _ tint: Color, _ bg: Color, _ big: String) -> some View {
+        Button { Task { await act() } } label: {
+            HStack(spacing: 8) {
+                ZStack { Circle().fill(tint).frame(width: 30, height: 30); Image(systemName: symbol).font(.system(size: 14, weight: .bold)).foregroundColor(ink) }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(name).font(.system(size: 14, weight: .heavy, design: .rounded)).foregroundColor(.white.opacity(0.9))
+                    Text(big).font(.system(size: 16, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(bg))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(tint.opacity(0.6), lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .disabled(store.busy)
     }
     private func tile(_ k: String, _ name: String, _ symbol: String, _ tint: Color, _ bg: Color, _ big: String) -> some View {
         Button { Task { await store.log(k) } } label: {

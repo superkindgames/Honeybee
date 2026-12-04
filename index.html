@@ -3357,6 +3357,9 @@ function quickHub(nap,baby){
     feedMl:nearAmts('feeding',t.feed.ml,6),pumpMl:nearAmts('pump',t.pump.ml,4),pumpSide:PUMP[t.pump.side]||'Both',flashKind:q?({feeding:'feed',nap:'sleep'}[q.cat]||q.cat):null};
   hub.feedLbls=hub.feedMl.map(amt);hub.pumpLbls=hub.pumpMl.map(amt);
   {const st=!nap&&!activeBF()&&napState();if(st){hub.napFrom=st.from;hub.napTo=st.to;hub.napNow=!!(st.now||st.late);hub.napLate=!!(st.late||st.due)}}
+  if(pregOn()){   // WATCH-A: in pregnancy the watch shows Kicks and Contractions
+    const d0=dayStartMs(Date.now()),K=pregKicks(),C=pContr(),r=ctRun();hub.preg=1;hub.kickAt=K.length?K[0].at:null;hub.kicksToday=K.filter(k=>k.at>=d0).length;hub.kickDay=d0;
+    hub.ctOn=tileOn('preg','contr')||C.length>0;hub.ctAt=r?r.at:null;hub.ctId=r?r.id:null;const ce=C.find(c=>c.end);hub.ctEnd=ce?ce.end:null;hub.ctHour=C.filter(c=>Date.now()-c.at<36e5).length}
   const bf=activeBF();if(bf){hub.bfSide=bf.side||'L';hub.bfL=+bf.l||0;hub.bfR=+bf.r||0;hub.bfSeg=bf.segAt||bf.at;hub.bfAt=bf.at}
   Object.keys(hub).forEach(k=>{if(hub[k]==null)delete hub[k]});
   const quick={project:FIREBASE_CONFIG.projectId,apiKey:FIREBASE_CONFIG.apiKey,family:FAMILY,me:S.me||'',tpl:t,napId:nap?nap.id:'',dev:DEV_ID};
@@ -3400,7 +3403,7 @@ function widgetTick(baby){
   if(!PUSH_OK||!HN||!FIREBASE_CONFIG||!FAMILY||SBX||document.hidden)return;
   // at most once every 2 s (render runs often); a late call catches the last change
   const t=Date.now();if(t-(widgetTick.t||0)<2000){if(!widgetTick.p)widgetTick.p=setTimeout(()=>{widgetTick.p=0;widgetTick(baby)},2000);return}widgetTick.t=t;
-  if(!store.events.length)return;   // wait until the log has loaded (otherwise the widgets would get empty times)
+  if(!store.events.length&&!pregOn())return;   // wait until the log has loaded (otherwise the widgets would get empty times)
   let q;try{q=quickHub(activeNap(),baby)}catch(e){return}
   const hub=Object.assign({},q.hub);delete hub.cfg;
   const sig=JSON.stringify([q.quick,hub,baby]);
@@ -6505,7 +6508,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='296';
+const VERSION='297';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
