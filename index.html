@@ -4425,6 +4425,13 @@ function askRemovePhoto(pid){
     '<div class="actions"><button class="btn" data-a="phNo">No, keep it</button><button class="btn del armed" data-a="phYes">Yes, delete</button></div></div>';
   sheetEl.hidden=false;
 }
+function askRemoveDay(v){
+  S.askDay=v;
+  sheetEl.innerHTML='<div class="sheet-bg" data-a="pdNo"></div><div class="sheet anim h-mo" role="alertdialog" aria-label="Remove day">'+
+    '<h2>Remove '+pdNice(v)+'?</h2><p class="by">It will be taken off your period log.</p>'+
+    '<div class="actions"><button class="btn" data-a="pdNo">No, keep it</button><button class="btn del armed" data-a="pdYes">Yes, remove</button></div></div>';
+  sheetEl.hidden=false;
+}
 function toEditor(){const g=document.querySelector('.gform');if(g)g.scrollIntoView({block:'center'});else scroller.scrollTo(0,0)}
 function go(v){track('v-'+v);if(v==='village'&&S.view!=='village'&&S.view!=='vpost'&&!S.vgFromJ){S.vgYours=false;S.vgCatF=null}S.vgFromJ=0;if(v!=='village'&&v!=='vpost'){S.vgPeek=null;if(S.vgSheet)vgClose()}if(v==='log'&&S.view!=='log')S.logN=0;if(S.view==='settings'&&v!=='settings')S.setRet=['home','baby','log','pweek','plog'].indexOf(v)<0?{v,y:scroller.scrollTop}:null;const setY=v==='settings'&&S.setRet&&S.setRet.v===S.view?S.setRet.y:null;if(v==='settings')S.setRet=null;if(v==='myreports'){fbRefresh(true);setTimeout(()=>{const L=myFb();L.forEach(x=>{if(x.answerAt)x.seen=x.answerAt});lsSet('bl.myfb',JSON.stringify(L));render()},2500)}if(v==='inbox'&&S.view!=='inbox'){S.inbox=null;S.usage=null}S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
   if((v==='moments'||v==='milestones')&&S.view!==v){S.mEdit=null;S.mDel=false;S.stage=null;S.wk=null;S.wkSrc=false;S.wkScroll=1}if(v==='growth'&&S.view!=='growth'){S.gBack=S.view==='who'?'home':S.view;S.gDate=null;S.gPick=null;S.gDel=null}S.view=v;S.sel=null;S.multi=[];S.selTpl=null;S.newAmt='';S.adding=false;S.newLabel='';S.editList=false;scroller.scrollTo(0,0);render();if(setY!=null)scroller.scrollTo(0,setY)}
@@ -6343,10 +6350,13 @@ Object.assign(ACT,{
     const flow=S.pdFlow!=null?S.pdFlow:old?old.flow:(I.cur&&I.D[I.cur[I.cur.length-1]]?I.D[I.cur[I.cur.length-1]].flow:2),sym=S.pdSym||(old&&old.sym)||[];
     const o={flow,sym,by:S.me||'',at:Date.now()};S.pdFlow=null;S.pdSym=null;try{buzz(12)}catch(e){}
     if(await pdPut({[sel]:o})){const J=pdInfo(),per=J.per.find(x=>x.indexOf(sel)>=0);toast((old?'Saved':'Logged')+' · Day '+(per?pdDiff(per[0],sel)+1:1)+' · '+P_FLOW[flow],()=>pdPut({[sel]:old}))}},
-  async pdDel(v){const old=pdInfo().D[v];if(!old)return;S.pdFlow=null;S.pdSym=null;if(S.pdDay===v)S.pdDay=null;if(await pdPut({[v]:null}))toast('Removed '+pdNice(v),()=>pdPut({[v]:old}))},
+  pdDel(v){if(pdInfo().D[v])askRemoveDay(v)},
+  pdNo(){S.askDay=null;sheetEl.hidden=true;sheetEl.innerHTML=''},
+  pdYes(){const v=S.askDay;S.askDay=null;sheetEl.hidden=true;sheetEl.innerHTML='';if(v)ACT.pdRm(v)},
+  async pdRm(v){const old=pdInfo().D[v];if(!old)return;S.pdFlow=null;S.pdSym=null;if(S.pdDay===v)S.pdDay=null;if(await pdPut({[v]:null}))toast('Removed '+pdNice(v),()=>pdPut({[v]:old}))},
   pcTab(v){S.pcTab=v;render()},
   pcM(v){S.pcM=Math.min(0,(S.pcM||0)+ +v);render()},
-  async pcTap(v){const D=pdInfo().D,old=D[v];if(old){if(await pdPut({[v]:null}))toast('Removed '+pdNice(v),()=>pdPut({[v]:old}))}else if(await pdPut({[v]:{flow:2,sym:[],by:S.me||'',at:Date.now()}}))toast('Added '+pdNice(v)+' · Medium',()=>pdPut({[v]:null}))},
+  async pcTap(v){const D=pdInfo().D,old=D[v];if(old)askRemoveDay(v);else if(await pdPut({[v]:{flow:2,sym:[],by:S.me||'',at:Date.now()}}))toast('Added '+pdNice(v)+' · Medium',()=>pdPut({[v]:null}))},
   async pdPriv(v){const me=pdOnlyMe();if((v==='me')===me)return;const D=pdData();
     if(v==='me'){lsSet('bl.pd',JSON.stringify(D));lsSet('bl.pdPriv','me');const gone={_hu:null};Object.keys(D).forEach(k=>{gone[k]=null});if(store.api)await safe(store.api.mergeMeta('mperiod',gone));toast('Now only on this phone')}
     else{lsSet('bl.pdPriv','both');if(Object.keys(D).length&&store.api)await safe(store.api.mergeMeta('mperiod',D));lsSet('bl.pd','');toast('Now shared with your family')}
@@ -6737,7 +6747,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='302';
+const VERSION='303';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
