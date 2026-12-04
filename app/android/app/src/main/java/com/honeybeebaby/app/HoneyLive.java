@@ -172,8 +172,8 @@ public class HoneyLive {
         if (nf > 0 && nt > 0) {   // thin gold bar above the buttons: the next nap (the app's estimate)
             boolean now = h.optBoolean("napNow", false);
             boolean late = h.optBoolean("napLate", false);
-            v.setTextViewText(R.id.napline, late ? "✨ NAP TIME NOW" : now ? "😴 Getting tired now · nap by " + clock(nt) : "🌙 Next nap ~" + clock(nf) + " – " + clock(nt));
-            v.setTextViewTextSize(R.id.napline, android.util.TypedValue.COMPLEX_UNIT_SP, late ? 17 : 14);
+            v.setTextViewText(R.id.napline, late ? "Good time for a nap" : now ? "Sleepy window now · until " + clock(nt) : "Sleepy window " + clock(nf) + " – " + clock(nt));
+            v.setTextViewTextSize(R.id.napline, android.util.TypedValue.COMPLEX_UNIT_SP, 14);
             v.setInt(R.id.napline, "setBackgroundResource", now ? R.drawable.napbar_now : R.drawable.napbar);
             v.setViewVisibility(R.id.napline, View.VISIBLE);
         }
@@ -224,7 +224,7 @@ public class HoneyLive {
         JSONArray ml = arr(h, "feedMl"), lb = arr(h, "feedLbls");
         String last = str(h, "lastFeed"), ft = str(h, "feedType"), chosen = str(h, "chosen");
         if (ft == null) ft = last != null && last.contains(":") ? last.substring(0, last.indexOf(':')) : "formula";
-        String[][] tabs = {{"tab_fo", "formula", "🍼\nFormula"}, {"tab_bm", "breastmilk", "💧\nBreastmilk"}};
+        String[][] tabs = {{"tab_fo", "formula", "Formula"}, {"tab_bm", "breastmilk", "Breastmilk"}};
         for (String[] t : tabs) {
             int tid = id(c, t[0]);
             boolean on = t[1].equals(ft);

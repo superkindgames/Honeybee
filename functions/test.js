@@ -10,7 +10,7 @@ ok(F.describe({ cat: 'diaper', kind: 'both' })[1] === 'Diaper · Pee + Poop', 'd
 ok(F.describe({ cat: 'nap', at: 0, end: 80 * 6e4 })[1] === 'Sleep · 1h 20m', 'finished sleep: "Sleep · 1h 20m"');
 ok(F.describe({ cat: 'custom', label: 'Temperature', temp: 36.9 })[1] === 'Temperature · 36,9 °C', 'temperature: "Temperature · 36,9 °C"');
 const p1 = F.payload({ cat: 'feeding', type: 'breastmilk', ml: 70, by: 'Mama Fox' }, false);
-ok(p1.aps.alert.title === '🍼 Mama Fox' && p1.aps.alert.body === 'Breastmilk · 70 ml' && p1.aps.sound === 'ping.caf', 'daytime: "🍼 Mama Fox / Breastmilk · 70 ml" with the soft bell');
+ok(p1.aps.alert.title === 'Mama Fox' && p1.aps.alert.body === 'Breastmilk · 70 ml' && p1.aps.sound === 'ping.caf', 'daytime: "Mama Fox / Breastmilk · 70 ml" with the soft bell');
 
 // quiet hours on each phone's own clock
 ok(F.isQuiet('Asia/Singapore', at(0, 0)) && F.isQuiet('Asia/Singapore', at(3, 30)) && F.isQuiet('Asia/Singapore', at(7, 59)), '00:00, 03:30 and 07:59 in Singapore: quiet');
@@ -29,7 +29,7 @@ ok(F.shouldNotify({ cat: 'feeding', at: now - 60e3 }, now) && !F.shouldNotify({ 
 
 // FBPING-A: feedback pings for the owner's phones only
 const fp = F.fbPayload({ kind: 'bug', text: 'The   sleep timer\nstopped' }, false);
-ok(fp.aps.alert.title === '🐞 New bug report' && fp.aps.alert.body === 'The sleep timer stopped' && fp.aps.sound, 'bug report: "🐞 New bug report / The sleep timer stopped"');
+ok(fp.aps.alert.title === 'New bug report' && fp.aps.alert.body === 'The sleep timer stopped' && fp.aps.sound, 'bug report: "New bug report / The sleep timer stopped"');
 ok(F.fbPayload({ kind: 'idea', text: 'x'.repeat(300) }, true).aps.alert.body.length === 118 && !F.fbPayload({ kind: 'idea', text: 'a' }, true).aps.sound, 'long text is shortened; quiet hours: no sound');
 ok(F.fbPayload({ kind: 'love', text: '', shot: 'data:' }, false).aps.alert.body === 'With a screenshot', 'screenshot only: "With a screenshot"');
 const od = F.ownerDevices([{ id: 'a', token: 't', platform: 'ios', uid: 'OWN' }, { id: 'b', token: 't', platform: 'ios', uid: 'X' }, { id: 'c', platform: 'ios', uid: 'OWN' }, { id: 'd', token: 't', platform: 'ios', uid: 'OWN', notify: false }, { id: 'e', token: 't', platform: 'ios' }], ['OWN']);

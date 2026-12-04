@@ -1,6 +1,6 @@
 /* Goldfox partner notifications.
    When a new entry lands in families/<code>/events, every OTHER phone in that family that switched notifications on
-   (families/<code>/devices/<id>, written by the app) gets a soft ping from Apple: "🍼 Mama Fox · Formula · 50 ml".
+   (families/<code>/devices/<id>, written by the app) gets a soft ping from Apple: "Mama Fox · Formula · 50 ml".
    - The phone that logged it is skipped (the entry carries its device id in `dev`; older entries fall back to the name).
    - 00:00–08:00 on each phone's own clock: the notification still shows, but silently.
    - Only fresh entries notify (not back-filled days or old copies), and edits/deletes never do.
@@ -23,16 +23,16 @@ function describe(e) {
   const ml = e.ml ? ' · ' + Math.round(+e.ml) + ' ml' : '';
   switch (e.cat) {
     case 'feeding':
-      if (e.type === 'breastfeed') { const t = ((+e.l || 0) + (+e.r || 0)) / 6e4; return ['🤱', 'Breastfeed' + (t ? ' · ' + dur(t) : '')] }
-      return ['🍼', (e.type === 'formula' ? 'Formula' : e.type === 'breastmilk' ? 'Breastmilk' : 'Feeding') + ml];
-    case 'diaper': return ['🧷', 'Diaper · ' + ({ wet: 'Pee', dirty: 'Poop', both: 'Pee + Poop' }[e.kind] || 'Changed')];
-    case 'nap': return ['🌙', e.end ? 'Sleep · ' + dur((e.end - e.at) / 6e4) : 'Fell asleep'];
-    case 'pump': return ['💛', 'Pumped' + (e.ml ? ' ' + Math.round(+e.ml) + ' ml' : '')];
-    case 'custom': case 'hyg': case 'med': return ['⭐', String(e.label || 'Care') + (e.temp != null ? ' · ' + String(e.temp).replace('.', ',') + ' °C' : '')];
-    case 'meal': return ['🥣', 'Meal · ' + (Array.isArray(e.foods) && e.foods.length ? e.foods.slice(0, 4).join(', ') : 'something new')];
-    case 'photo': return ['📷', 'Added a photo'];
-    case 'milestone': return ['🌟', String(e.label || 'A new milestone')];
-    default: return ['🦊', 'New entry'];
+      if (e.type === 'breastfeed') { const t = ((+e.l || 0) + (+e.r || 0)) / 6e4; return ['', 'Breastfeed' + (t ? ' · ' + dur(t) : '')] }
+      return ['', (e.type === 'formula' ? 'Formula' : e.type === 'breastmilk' ? 'Breastmilk' : 'Feeding') + ml];
+    case 'diaper': return ['', 'Diaper · ' + ({ wet: 'Pee', dirty: 'Poop', both: 'Pee + Poop' }[e.kind] || 'Changed')];
+    case 'nap': return ['', e.end ? 'Sleep · ' + dur((e.end - e.at) / 6e4) : 'Fell asleep'];
+    case 'pump': return ['', 'Pumped' + (e.ml ? ' ' + Math.round(+e.ml) + ' ml' : '')];
+    case 'custom': case 'hyg': case 'med': return ['', String(e.label || 'Care') + (e.temp != null ? ' · ' + String(e.temp).replace('.', ',') + ' °C' : '')];
+    case 'meal': return ['', 'Meal · ' + (Array.isArray(e.foods) && e.foods.length ? e.foods.slice(0, 4).join(', ') : 'something new')];
+    case 'photo': return ['', 'Added a photo'];
+    case 'milestone': return ['', String(e.label || 'A new milestone')];
+    default: return ['', 'New entry'];
   }
 }
 function hourIn(tz, now) {
@@ -41,8 +41,8 @@ function hourIn(tz, now) {
 }
 const isQuiet = (tz, now) => { const h = hourIn(tz, now); return h >= QUIET_FROM && h < QUIET_TO };
 function payload(e, quiet) {
-  const [em, what] = describe(e);
-  const aps = { alert: { title: em + ' ' + (e.by || 'Your partner'), body: what }, 'thread-id': 'goldfox-log' };
+  const [, what] = describe(e);
+  const aps = { alert: { title: e.by || 'Your partner', body: what }, 'thread-id': 'goldfox-log' };
   if (quiet) aps['interruption-level'] = 'passive'; else aps.sound = SOUND;
   return { aps };
 }
@@ -53,13 +53,13 @@ function recipients(devs, e) {
 }
 const shouldNotify = (e, now) => !!e && e.cat && Math.abs(now - (e.at || 0)) <= FRESH_MS;
 
-/* FBPING-A: the owner's phones get a ping when someone sends feedback ("💡 New idea" / first words of the text). */
-const FB_KIND = { idea: ['💡', 'New idea'], bug: ['🐞', 'New bug report'], love: ['💛', 'New love note'] };
+/* FBPING-A: the owner's phones get a ping when someone sends feedback ("New idea" / first words of the text). */
+const FB_KIND = { idea: ['', 'New idea'], bug: ['', 'New bug report'], love: ['', 'New love note'] };
 function fbPayload(f, quiet) {
-  const [em, what] = FB_KIND[f && f.kind] || ['📝', 'New feedback'];
+  const [, what] = FB_KIND[f && f.kind] || ['', 'New feedback'];
   let body = String((f && f.text) || '').replace(/\s+/g, ' ').trim();
   if (body.length > 120) body = body.slice(0, 117).trimEnd() + '…';
-  const aps = { alert: { title: em + ' ' + what, body: body || (f && f.shot ? 'With a screenshot' : 'Open the Inbox to read it') }, 'thread-id': 'goldfox-feedback' };
+  const aps = { alert: { title: what, body: body || (f && f.shot ? 'With a screenshot' : 'Open the Inbox to read it') }, 'thread-id': 'goldfox-feedback' };
   if (quiet) aps['interruption-level'] = 'passive'; else aps.sound = SOUND;
   return { aps };
 }
