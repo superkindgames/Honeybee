@@ -3067,8 +3067,8 @@ function growthRows(){
     if(pc){const d=Math.round((x.cm-pc.cm)*10)/10;if(d){down=down||d<0;ch.push((d>0?'+':'−')+fmtN(Math.abs(d),1).replace(/,0$/,'')+' cm')}if(pc.date>since)since=pc.date}
     return {id:'g-'+x.id,cat:'growth',x,at:x.at||new Date(x.date+'T12:00').getTime(),noTime:!x.at,by:x.by,chg:ch.length?ch.join(' · ')+' since '+dayLabel(new Date(since+'T12:00').getTime()):'',down}})}
 function growthRow(e){const x=e.x,cm=v=>fmtN(+v,1).replace(/,0$/,'')+' cm';
-  const main=[x.kg>0?kgTxt(x.kg):'',x.cm>0?cm(x.cm):''].filter(Boolean).join(' · ')||'Head '+cm(x.head);
-  const sub='Growth'+(x.by?' · '+esc(x.by):'')+(x.head>0&&(x.kg>0||x.cm>0)?' · head '+cm(x.head):'');
+  const main=x.kg>0&&x.cm>0?'Weight '+kgTxt(x.kg)+' · Length '+cm(x.cm):x.kg>0?'Weight · '+kgTxt(x.kg):x.cm>0?'Length · '+cm(x.cm):'Head size · '+cm(x.head);
+  const sub='Growth'+(x.by?' · '+esc(x.by):'')+(x.head>0&&(x.kg>0||x.cm>0)?' · head size '+cm(x.head):'');
   return '<div class="gwrap" data-gk="'+esc(e.id)+'"><button class="row full c-growth" data-a="go" data-v="growth"><span class="ic">'+ICON.growth+'</span><span class="tt"><b>'+esc(main)+'</b><small>'+sub+'</small>'+
     (e.chg?'<em class="mleft '+(e.down?'calm':'ok')+'">'+esc(e.chg)+'</em>':'')+'</span><time>'+(e.noTime?'':clock(e.at))+'</time></button></div>'}
 function medNudge(){
@@ -6750,7 +6750,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='305';
+const VERSION='306';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
