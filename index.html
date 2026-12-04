@@ -164,6 +164,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 .hnav{margin-top:2px}.hnav b{font-size:36px}.hnav b.sm{font-size:26px}
 .hback{border:1.5px solid color-mix(in srgb,var(--hl) 55%,transparent);color:var(--hl);background:var(--card)}
 .hc .mfaces button{gap:9px}
+.movg .gl{stroke:var(--line);stroke-width:1}.movg .pb{fill:#E5486A;opacity:.17}.movg .ml{fill:none;stroke:#14B8A6;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.movg .md{fill:#14B8A6;opacity:.45}.movg .ml-end{fill:#14B8A6;stroke:var(--card);stroke-width:3}.movg .sd{fill:#F5A524}
+.movx{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:var(--muted);margin:-4px 0 0 22px}
+.movlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;font-weight:800;color:var(--muted)}.movlg i{display:inline-block;vertical-align:-1px;margin-right:5px}
+.movlg .l1{width:16px;height:4px;border-radius:2px;background:#14B8A6;vertical-align:3px}.movlg .l2{width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,#E5486A 35%,var(--card))}.movlg .l3{width:10px;height:10px;border-radius:50%;background:#F5A524}
+.movgo{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.movgo button{min-height:52px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:16px;font-weight:900;color:var(--fg)}
+.movgo .h{border-color:#14B8A6;color:#14B8A6}.movgo .p{border-color:var(--pd);color:var(--pd)}
 .hsym{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hsym button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-weight:900;font-size:14.5px;color:var(--fg);line-height:1.15}
 .hsym svg{width:26px;height:26px;color:var(--hl)}.hsym button.on{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 18%,var(--card))}
@@ -3737,7 +3744,7 @@ function render(){
   if(!render.ach){render.ach=1;INTRO_DONE.then(()=>setTimeout(achPop,2600))}
   if(S.wkScroll&&(S.view==='milestones'||S.view==='pweek')){const st=document.getElementById('wk-strip'),on=st&&st.querySelector('.on');if(on){S.wkScroll=0;st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.offsetWidth/2}}
   if(S.tScroll){S.tScroll=0;const b=S.view==='custom'&&app.querySelector('.tempbox');if(b)requestAnimationFrame(()=>b.scrollIntoView({block:'center',behavior:'smooth'}))}
-  const tab=['village','vpost','mama','pcal','mhealth','mmood','mbody'].indexOf(S.view)>=0||(S.view==='edittiles'&&S.etKind==='mama')?'mama':S.view==='pweek'?'baby':S.view==='plog'?'log':['baby','growth','moments','milestones','goals','achievements','rhythm','report'].indexOf(S.view)>=0?'baby':S.view==='log'?'log':S.view==='settings'?'':'home';
+  const tab=['village','vpost','mama','pcal','mhealth','mov','mmood','mbody'].indexOf(S.view)>=0||(S.view==='edittiles'&&S.etKind==='mama')?'mama':S.view==='pweek'?'baby':S.view==='plog'?'log':['baby','growth','moments','milestones','goals','achievements','rhythm','report'].indexOf(S.view)>=0?'baby':S.view==='log'?'log':S.view==='settings'?'':'home';
   bar.className='bar three four';
   const bh=!S.me?'':
     '<button data-a="go" data-v="home" class="lg'+(tab==='home'?' cur':'')+'">'+ICON.home+'<span>HOME</span></button>'+
@@ -5688,9 +5695,9 @@ const pregLoves=n=>Object.keys(n.love||{}).filter(k=>n.love[k]);
 const P_ORDER=['contr','kicks','appts','bump','names','bag'];
 /* MAMA2-C / HEALTH-A: the Mama tab is three tiles (Period only after birth); hold and slide to reorder, Edit tiles to hide one.
    Mood and Body became Health: a saved order with either one puts Health in its place. */
-const M_ORDER=['health','period','village'];
+const M_ORDER=['overview','health','period','village'];
 function mamaOrder(){let o=null;try{o=JSON.parse(lsGet('bl.mOrder')||'null')}catch(e){}
-  o=(Array.isArray(o)?o:[]).map(c=>c==='mood'||c==='body'?'health':c).filter((c,i,a)=>M_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);M_ORDER.forEach(c=>{if(o.indexOf(c)<0)o.push(c)});return o}
+  o=(Array.isArray(o)?o:[]).map(c=>c==='mood'||c==='body'?'health':c).filter((c,i,a)=>M_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);M_ORDER.forEach((c,i)=>{if(o.indexOf(c)<0)o.splice(Math.min(i,o.length),0,c)});return o}
 const mamaTiles=()=>mamaOrder().filter(c=>!(c==='period'&&pregOn()));
 /* Edit tiles for the Baby tab (hub) and the pregnancy Home (preg): each phone switches cards on or off (history is kept).
    Defaults: everything on, except Contractions before week 34 (it turns on by itself from week 34 unless switched off). */
@@ -5701,7 +5708,7 @@ function tileOn(k,c){const m=tileVisMap(k);if(typeof m[c]==='boolean')return m[c
   return true}
 const TILE_NAMES={hub:{sleepplan:'Sleep plan',goals:'Overview',growth:'Growth',moments:'Moments',milestones:'Journey',achievements:'Achievements'},
   preg:{contr:'Contractions',mama:'Mama Care',kicks:'Kicks',appts:'Check-ups',bump:'Bump diary',names:'Names',bag:'Hospital bag'},
-  mama:{health:'Health',period:'Period',village:'Village'}};
+  mama:{overview:'Overview',health:'Health',period:'Period',village:'Village'}};
 function pregOrder(){let o=null;try{o=JSON.parse(lsGet('bl.pOrder')||'null')}catch(e){}
   o=(Array.isArray(o)?o:[]).filter((c,i,a)=>P_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);P_ORDER.forEach(c=>{if(o.indexOf(c)<0)o.push(c)});return o}
 const bagKey=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);
@@ -5714,7 +5721,7 @@ function bagGroups(P){const x=store.p_bagx||{};
 function pregBag(P){const d=store.p_bag||{};let n=0,done=0;bagGroups(P).forEach(G=>G.it.forEach(o=>{n++;if(d[o.k])done++}));return {n,done}}
 // a brand-new family (nothing logged, no baby, nothing planned) gets one question first; only once the server has answered
 function needOb(){return !!(S.me&&!S.join&&store.api&&store.synced&&store.pregIn&&store.babyIn&&!store.preg&&!(store.baby&&(store.baby.born||store.baby.name))&&!store.events.length&&!lsGet('bl.ob'))}
-const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama','village','vpost','mhealth','mmood','mbody','privacy','pdel','pnew','myreports','inbox']);
+const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama','village','vpost','mhealth','mov','mmood','mbody','privacy','pdel','pnew','myreports','inbox']);
 function pregRoute(){
   if(pregOn()){const m={baby:'pweek',log:'plog'}[S.view];if(m)S.view=m;else if(PREG_OK.indexOf(S.view)<0)S.view='home'}
   else if(PREG_ONLY.indexOf(S.view)>=0)S.view='home';
@@ -6107,11 +6114,56 @@ function mamaView(){
   const tile=(k,cls,ic,name,sub,v)=>'<button class="tile '+cls+'" data-a="go" data-v="'+v+'" data-k="'+k+'"><span class="ic">'+ic+'</span><span class="tt"><b>'+name+'</b><small>'+sub+'</small></span><span class="chev">›</span></button>';
   const sym=(t.sym||[]).slice(0,2).join(', ');
   const I=preg?null:pdInfo(),pd=!I?'':I.on?'Day '+I.day+(I.D[I.today]?' · logged today':' · log today'):!I.starts.length?'First period back · Log it':(()=>{const n=pdDiff(I.today,I.next);return n>1?'Next in '+n+' days':n===1?'Next: tomorrow':n===0?'Next: today':'Any day now'})();
-  const T={health:['m-health',H_ICON,'Health',t.mood?'Today: '+MOOD[t.mood-1]+(sym?' · '+esc(sym):''):preg?'How do you feel today?':'How are you today?','mhealth'],
+  const T={overview:['h-dg',ICON.goals,'Overview',mOvLately(),'mov'],
+    health:['m-health',H_ICON,'Health',t.mood?'Today: '+MOOD[t.mood-1]+(sym?' · '+esc(sym):''):preg?'How do you feel today?':'How are you today?','mhealth'],
     period:['m-period',P_DROP,'Period',pd,'pcal'],
     village:['m-vg',PIC.talk,'Village','Anonymous chat with parents','village']};
   h+='<div class="hub" data-sort="mama">'+mamaTiles().filter(k=>tileOn('mama',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink" data-a="etOpen" data-v="mama">✎ Edit tiles</button>';
   return h;
+}
+/* MOV-A: Mama Overview, like the baby's Overview. One calm graph: mood (a 3-day average, so one hard day doesn't spike it),
+   period days as soft pink bands, a small dot on days something bothered you. Compares her only with herself; no scores.
+   Reads Health and Period the same way their screens do (shared, or this phone only when hidden). */
+function mOvLately(){const H=hData(),c=[0,0,0,0,0,0];for(let i=0;i<14;i++){const x=H[dayStr(Date.now()-i*864e5)];if(x&&x.mood)c[x.mood]++}
+  let m=0;for(let v=1;v<=5;v++)if(c[v]&&c[v]>=c[m])m=v;return m?'Lately: mostly '+MOOD[m-1]:'Your mood and body over time'}
+function mOvGraph(N){
+  const H=hData(),n=Date.now(),days=[];for(let i=N-1;i>=0;i--)days.push(dayStr(n-i*864e5));
+  const raw=days.map(k=>H[k]&&H[k].mood?H[k].mood:null),P=[];
+  raw.forEach((v,i)=>{if(v==null)return;const a=raw.slice(Math.max(0,i-2),i+1).filter(x=>x!=null);P.push([i,a.reduce((x,y)=>x+y,0)/a.length])});
+  const pd=pregOn()?{}:pdInfo().D,W=320,L=22,T=9,B=108,bw=(W-L-6)/Math.max(1,N-1),X=i=>L+i*bw,Y=v=>B-(v-1)*(B-T)/4,f=x=>(+x).toFixed(1);
+  let g='<svg class="mdline movg" viewBox="0 0 '+W+' 136" aria-hidden="true"><defs><linearGradient id="movgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14B8A6" stop-opacity=".32"/><stop offset="1" stop-color="#14B8A6" stop-opacity="0"/></linearGradient></defs>';
+  for(let v=1;v<=5;v++)g+='<line class="gl" x1="'+L+'" x2="'+W+'" y1="'+f(Y(v))+'" y2="'+f(Y(v))+'"/>'+moodFace(v-1).replace('<svg ','<svg x="0" y="'+f(Y(v)-8)+'" width="16" height="16" ');
+  // period days: one soft band for each run of days
+  for(let i=0;i<N;i++){if(!pd[days[i]])continue;let j=i;while(j+1<N&&pd[days[j+1]])j++;
+    g+='<rect class="pb" x="'+f(Math.max(L,X(i)-bw/2))+'" y="2" width="'+f(Math.min(W,X(j)+bw/2)-Math.max(L,X(i)-bw/2))+'" height="'+(B+6)+'" rx="4"/>';i=j}
+  if(P.length>=2){const pts=P.map(([i,v])=>f(X(i))+','+f(Y(v)));
+    g+='<path d="M'+pts.join(' L')+' L'+f(X(P[P.length-1][0]))+','+B+' L'+f(X(P[0][0]))+','+B+'Z" fill="url(#movgg)"/><path class="ml" d="M'+pts.join(' L')+'"/>'}
+  if(N<=30)raw.forEach((v,i)=>{if(v!=null)g+='<circle class="md" cx="'+f(X(i))+'" cy="'+f(Y(v))+'" r="2.6"/>'});
+  if(P.length){const e=P[P.length-1];g+='<circle class="ml-end" cx="'+f(X(e[0]))+'" cy="'+f(Y(e[1]))+'" r="5.5"/>'}
+  // something bothered you: a small dot, a little bigger with more
+  days.forEach((k,i)=>{const c=H[k]&&(H[k].sym||[]).length;if(c)g+='<circle class="sd" cx="'+f(X(i))+'" cy="126" r="'+f(Math.min(5,2.4+c*.8))+'"/>'});
+  g+='</svg>';
+  const A=P.filter(x=>x[0]<N/2),Bh=P.filter(x=>x[0]>=N/2),avg=a=>a.reduce((x,y)=>x+y[1],0)/a.length;let kind='';
+  if(A.length>=2&&Bh.length>=2){const d=avg(Bh)-avg(A),when=N<=14?'than a week ago':N<=30?'than at the start of the month':'than a few months ago';
+    kind=d>=.4?'Lighter days lately '+when+'.':d<=-.4?'A few heavier days lately. Be gentle with yourself.':'Fairly steady lately.'}
+  return {svg:g,kind,days,logged:raw.filter(v=>v!=null).length,any:P.length||days.some(k=>pd[k])}}
+function mOvView(){
+  const preg=pregOn(),N=S.movR||30,G=mOvGraph(N),H=hData(),lab=k=>new Date(pdMs(k)).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  let h=header()+'<div class="cathead h-dg"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+ICON.goals+'</span><h1>Overview</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
+  h+='<div class="seg s3">'+[[14,'2 weeks'],[30,'30 days'],[90,'3 months']].map(([v,l])=>opt(l,N===v,'movR',v)).join('')+'</div>';
+  h+='<div class="mmcard"><div class="mmtop"><span class="lbl">Mood and body</span><small>'+(N===14?'Last 2 weeks':N===30?'Last 30 days':'Last 3 months')+'</small></div>';
+  if(G.any)h+=G.svg+'<div class="movx"><span>'+esc(lab(G.days[0]))+'</span><span>'+esc(lab(G.days[Math.floor(N/2)]))+'</span><span>Today</span></div>'+
+    '<div class="movlg"><span><i class="l1"></i>Mood</span>'+(preg?'':'<span><i class="l2"></i>Period</span>')+'<span><i class="l3"></i>Something bothered you</span></div>'+(G.kind?'<p class="fine" style="margin:0;font-weight:800">'+G.kind+'</p>':'');
+  else h+='<p class="fine" style="margin:0;padding:22px 0;text-align:center">Your graph appears after you log Health a few days.</p>';
+  h+='</div>';
+  // three small boxes: days logged, what bothered you most, your cycle (or week)
+  const cnt={};G.days.forEach(k=>((H[k]||{}).sym||[]).forEach(x=>{cnt[x]=(cnt[x]||0)+1}));const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const I=preg?null:pdInfo(),pw=preg?pregInfo().wk:0;
+  const third=preg?['Week '+pw,'of pregnancy']:I.on?['Day '+I.day,'of your period']:I.cyc?[I.cyc+' days','between periods']:['–','no cycle yet'];
+  h+='<div class="pcsum"><div><b>'+G.logged+'</b><small>of '+N+' days logged</small></div><div><b>'+(top?esc(top):'–')+'</b><small>'+(top?'most often · '+pl(cnt[top],'day'):'nothing bothered you')+'</small></div><div><b>'+esc(third[0])+'</b><small>'+third[1]+'</small></div></div>';
+  h+='<div class="movgo"><button class="h" data-a="go" data-v="mhealth">Log health ›</button>'+(preg?'':'<button class="p" data-a="go" data-v="pcal">Period ›</button>')+'</div>';
+  h+='<p class="fine" style="margin:0">A gentle guide, not a test. Only your own days, never compared with anyone.</p>';
+  return h+'</div>';
 }
 function mHealthView(){
   const preg=pregOn(),H=hData(),today=dayStr(Date.now()),yd=dayStr(Date.now()-864e5),sel=S.hDay&&S.hDay<today?S.hDay:today,have=H[sel],isT=sel===today;
@@ -6279,7 +6331,7 @@ function pregSetCard(card,row,link){
   if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
   return '';
 }
-Object.assign(VIEWS,{privacy:privacyView,pdel:pdelView,pnew:pnewView,village:vgView,vpost:vgPostView,myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,mama:mamaView,mhealth:mHealthView,mmood:mHealthView,mbody:mHealthView,pcal:pcalView,sleepplan:sleepPlanView,names:namesView});
+Object.assign(VIEWS,{privacy:privacyView,pdel:pdelView,pnew:pnewView,village:vgView,vpost:vgPostView,myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,mama:mamaView,mov:mOvView,mhealth:mHealthView,mmood:mHealthView,mbody:mHealthView,pcal:pcalView,sleepplan:sleepPlanView,names:namesView});
 setTimeout(()=>{let b=null;try{b=sessionStorage.getItem('bl.bye');sessionStorage.removeItem('bl.bye')}catch(e){}if(b)toast(b==='moved'?'New family link ready. Share it with your partner.':'Everything was deleted from Goldfox.')},1500);
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
 Object.assign(ACT,{
@@ -6411,6 +6463,7 @@ Object.assign(ACT,{
     else{lsSet('bl.pdPriv','both');if(store.api){if(Object.keys(D).length)await safe(store.api.mergeMeta('mperiod',D));if(Object.keys(H).length)await safe(store.api.mergeMeta('mcheck',H))}lsSet('bl.pd','');lsSet('bl.hl','');toast('Shared with your family')}
     render()},
   hHide(){return ACT.pdPriv(pdOnlyMe()?'both':'me')},
+  movR(v){S.movR=+v;render()},
   hDay(v){const t=dayStr(Date.now());S.hDay=v&&v<t?v:null;S.hMood=null;S.hSym=null;render()},
   hMood(v){S.hMood=+v;render()},
   hSym(v){const sel=S.hDay||dayStr(Date.now()),a=(S.hSym||(hData()[sel]||{}).sym||[]).slice(),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);S.hSym=a;render()},
@@ -6809,7 +6862,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='312';
+const VERSION='313';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
