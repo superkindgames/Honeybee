@@ -157,8 +157,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 .pdc.on{background:var(--pds);border-color:color-mix(in srgb,var(--pd) 45%,var(--line))}
 .pdh{display:flex;align-items:center;gap:10px}.pdh .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pds);color:var(--pd);border:2px dashed var(--pd)}
 .pdc.on .pdh .ic{background:var(--pd);color:#fff;border:0}.pdh .ic svg{width:20px;height:20px}
-.pdh .tt{flex:1;min-width:0}.pdh b{display:block;font-family:var(--head);font-size:19px;line-height:1.1}.pdh small{display:block;color:var(--muted);font-weight:800;font-size:13px}
-.pdh .cal{display:flex;align-items:center;gap:5px;font-weight:900;font-size:13px;padding:8px 11px;border-radius:99px;background:var(--pds);color:var(--pd);white-space:nowrap;flex:none}.pdh .cal svg{width:15px;height:15px}
+.pdh .tt{flex:1;min-width:0}.pdh b{display:block;font-family:var(--head);font-size:23px;line-height:1.1}.pdh b em{font-style:normal;color:var(--pd);white-space:nowrap}.pdc.on .pdh .cal{background:var(--card)}
+.pdh small{display:block;margin-top:3px;color:var(--fg);opacity:.8;font-weight:800;font-size:16px;line-height:1.2}
+.pdh .cal{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--pds);color:var(--pd);flex:none;align-self:flex-start}.pdh .cal svg{width:22px;height:22px}
 .pdwhen{display:flex;gap:8px;flex-wrap:wrap}.pdwhen button{font-weight:900;font-size:14px;padding:9px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);color:var(--fg)}
 .pdwhen button.on{border-color:var(--pd);background:var(--pds)}
 .pflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -5513,10 +5514,14 @@ const pdNice=k=>new Date(pdMs(k)).toLocaleDateString(undefined,{day:'numeric',mo
 function periodCard(){
   const I=pdInfo(),D=I.D,open=I.on||S.pdOpen,sel=S.pdDay&&pdDiff(S.pdDay,I.today)>=0?S.pdDay:I.today,have=D[sel];
   let title,sub;
-  if(I.on){title='Period · Day '+I.day;sub=D[I.today]?'Logged today · '+P_FLOW[D[I.today].flow]:'Log today’s flow below'}
+  // the big line is the answer ("Next period: 3 days"); the line under it changes as the day gets closer
+  if(I.on){title='Period: <em>Day '+I.day+'</em>';sub=D[I.today]?'Logged today · '+P_FLOW[D[I.today].flow]:'Log today’s flow below'}
   else if(!I.starts.length){title='First period back';sub='It may take a while, longer while feeding'}
-  else{const n=pdDiff(I.today,I.next);title='Next period';sub='Around '+pdNice(I.next)+(n>0?' · in '+pl(n,'day'):' · any day now')+(I.guess?' · a first guess':'')}
-  let h='<div class="pdc'+(I.on?' on':'')+'"><div class="pdh"><span class="ic">'+P_DROP+'</span><span class="tt"><b>'+title+'</b><small>'+esc(sub)+'</small></span><button class="cal" data-a="go" data-v="pcal">'+P_CAL+'Calendar</button></div>';
+  else{const n=pdDiff(I.today,I.next),on=pdNice(I.next);
+    title='Next period: <em>'+(n>1?n+' days':n===1?'tomorrow':n===0?'today':'any day now')+'</em>';
+    sub=n>14?'Around '+on:n>7?'Coming up · around '+on:n>3?'Likely within a week':n>1?'Likely coming soon':n>=0?'Any day now':n>=-7?'Expected around '+on:'Cycles can change after a baby';
+    if(I.guess&&n>=0)sub+=' · first guess'}
+  let h='<div class="pdc'+(I.on?' on':'')+'"><div class="pdh"><span class="ic">'+P_DROP+'</span><span class="tt"><b>'+title+'</b><small>'+esc(sub)+'</small></span><button class="cal" data-a="go" data-v="pcal" aria-label="Period calendar">'+P_CAL+'</button></div>';
   if(!open)return h+'<button class="pdopen" data-a="pdOpen">Log period</button></div>';
   const flow=S.pdFlow!=null?S.pdFlow:have?have.flow:(I.cur&&D[I.cur[I.cur.length-1]]?D[I.cur[I.cur.length-1]].flow:2);
   const sym=S.pdSym||(have&&have.sym)||[];
@@ -6193,7 +6198,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='292';
+const VERSION='293';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
