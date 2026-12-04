@@ -462,6 +462,10 @@ html.bg #achban *{animation-play-state:paused!important}
 .hst .s{font-size:12px;font-weight:800;color:var(--muted);line-height:1.3}
 .holine{margin:0;font-size:14px;line-height:1.45}.hobtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hobtns .btn{min-height:46px;font-size:16px;border-radius:14px}.hobtns .hogot{background:var(--gold);border-color:var(--gold);color:#2A2340}
+.policy{display:flex;flex-direction:column;gap:6px;padding:4px 4px 24px;line-height:1.5;font-size:15.5px}.policy h2{font-size:17px;margin:14px 0 0}.policy p,.policy ul{margin:0}.policy ul{padding-left:20px;display:flex;flex-direction:column;gap:5px}.policy .pdate{color:var(--muted);font-weight:700;font-size:13.5px}
+.setlink.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}.pdx .plist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-weight:700;line-height:1.35}.pdx .pwarn{margin:0;color:var(--muted);font-weight:700;font-size:14px;line-height:1.4}
+.btn.pbig{min-height:56px;font-size:17px;border-radius:16px;width:100%}.btn.pbig.danger{background:var(--danger);color:#fff;border-color:var(--danger)}.btn.pbig:disabled{opacity:.6}
+.hpriv{margin:18px auto 0;display:block;background:none;border:0;min-height:44px;color:var(--muted);font-weight:800;font-size:13.5px}
 .setgrp{font-size:12.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:8px 4px -6px}
 .setcard.fold{padding:0}
 .foldhd{width:100%;display:flex;align-items:center;gap:10px;padding:15px 16px;background:none;border:0;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
@@ -1593,7 +1597,7 @@ const joinToggle=()=>'<button class="hjoin" data-a="helloJoin" aria-expanded="'+
 function helloView(){
   return header()+'<div class="hello"><img class="jg" src="goldie-awake.webp" alt="Goldie"><h1>Welcome to Goldfox</h1><p>Log feeds, sleep and diapers together, on both phones.</p>'+
     '<div class="form"><div class="lbl">Your name</div><input class="txt" id="hello-name" type="text" maxlength="24" placeholder="Your first name" autocomplete="given-name">'+
-    (S.hjoin?'':'<button class="addnow" data-a="famNew">Start</button>')+joinToggle()+(S.hjoin?joinBox():'')+'</div></div>';
+    (S.hjoin?'':'<button class="addnow" data-a="famNew">Start</button>')+joinToggle()+(S.hjoin?joinBox():'')+'</div><button class="hpriv" data-a="privOpen">No ads, no tracking, never sold. Privacy ›</button></div>';
 }
 function startCard(){
   return '<div class="setcard" style="gap:10px"><h2>Log together on both phones</h2>'+(S.hjoin?'':'<small style="color:var(--muted);font-weight:700;line-height:1.4">Start your family, then send your partner the link. Everything logged here comes along.</small><button class="btn save" data-a="famNew">Start a family</button>')+
@@ -2003,6 +2007,80 @@ async function saveBackupFile(){
   }catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+
+/* ---------- PRIVACY: the policy, exporting, deleting, and a new family link ----------
+   The policy text below is also the public page site/privacy.html (made from this block by tools/privacy-page.js).
+   Change both together whenever what Goldfox stores, or where, changes. */
+const PRIVACY_DATE='4 December 2026';
+const PRIVACY_HTML=
+'<p class="pdate">Last updated '+PRIVACY_DATE+'</p>'+
+'<h2>The short version</h2><p>Goldfox keeps your family’s log so your phones can share it. We never sell it, never show ads, and never add tracking code. You can save a copy or delete everything at any time.</p>'+
+'<h2>What Goldfox keeps</h2><ul><li>What you log: feeds, sleep, diapers, pumping, growth, medicine, notes, milestones, and pregnancy, period and mood entries.</li>'+
+'<li>Your baby’s name, birthday and photo, and the photos you add.</li><li>The names you type, so you can see who logged what.</li>'+
+'<li>Which phones are in your family: the name you gave, the phone type, and a random ID.</li>'+
+'<li>A delivery address for notifications, if you switch partner notifications on.</li>'+
+'<li>Feedback you send us, with a screenshot if you add one.</li>'+
+'<li>Anonymous counts, such as “Moments opened 12 times”, unless you switch them off in Settings. Never names, photos or what you log.</li>'+
+'<li>Village posts and replies, if you write any.</li></ul>'+
+'<h2>Where it lives</h2><p>In a Google Firebase database (part of Google Cloud), plus a copy on each of your family’s phones so the app works without internet. '+
+'Partner notifications and lock-screen updates go through Apple’s (or Google’s) notification service and carry only the short note, such as “Formula · 90 ml”. The app’s lettering comes from Google Fonts, which, like any website, sees your phone’s internet address.</p>'+
+'<h2>Who can see it</h2><ul><li><b>Your family’s phones.</b> Someone already in the family taps Allow before a new phone gets in, and you can remove a phone any time.</li>'+
+'<li><b>Your family link is the key.</b> Keep it private. If it gets out, make a new one: Settings, Privacy and your data, New family link.</li>'+
+'<li><b>The Village</b> is open to everyone who uses Goldfox. Posts show only the nickname you choose, never your family or your baby’s name, unless you write them yourself.</li>'+
+'<li><b>The Goldfox team</b> reads feedback you send and the anonymous counts. We only open a family’s log if you ask us to help with a problem.</li></ul>'+
+'<h2>What we never do</h2><ul><li>No ads, and no advertising or tracking code in the app.</li><li>We never sell, rent or trade your data, and never give it to data brokers, employers or insurers.</li>'+
+'<li>We never use your family’s log to train AI.</li><li>If the law ever forces us to hand something over, we will share only what is required, and tell you if we are allowed to.</li></ul>'+
+'<h2>Your location</h2><p>Only when you tap the location button on the Emergency screen. Your position is rounded to about 1 km and sent to BigDataCloud to find your country, so the right emergency number shows. Your exact position stays on your phone.</p>'+
+'<h2>Your choices</h2><ul><li><b>Export:</b> save the log as a spreadsheet, or everything (with photos) as a file.</li><li><b>Delete our family’s data:</b> removes everything, for every phone in the family.</li>'+
+'<li><b>New family link:</b> moves everything to a new private link; the old one stops working.</li><li>Remove a phone, delete your own Village posts, and switch notifications or anonymous counts off.</li></ul>'+
+'<p>All of these are in Settings, under Privacy and your data.</p>'+
+'<h2>When you delete</h2><p>Everything is removed from our database straight away. Your family’s other phones clear their copy the next time they open Goldfox. Files you saved yourself stay with you. Google’s own backup copies of its systems clear on their own within about six months.</p>'+
+'<h2>Children</h2><p>Goldfox is for parents and parents-to-be. What it holds about your baby is what you choose to log.</p>'+
+'<h2>Changes</h2><p>If this policy changes, we update this page and its date. Bigger changes also show in the app.</p>'+
+'<h2>Questions</h2><p>In the app: Settings, Help make Goldfox better, Send feedback.</p>';
+/* PRIVACY-END */
+function privacyView(){
+  return header()+'<div class="cathead"><button class="back" data-a="go" data-v="'+(S.privFrom||'settings')+'" aria-label="Back">'+BACK+'</button><h1>Privacy</h1></div><article class="policy">'+PRIVACY_HTML+'</article>';
+}
+function saveFile(text,name,type,title){
+  try{const file=new File([text],name,{type});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title}).catch(e=>{if(!e||e.name!=='AbortError')throw e})}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return Promise.resolve();
+}
+/* the log as a spreadsheet: one row per entry, newest first */
+function logCsv(){
+  const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},d2=n=>String(n).padStart(2,'0');
+  const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+d2(d.getMonth()+1)+'-'+d2(d.getDate())},hm=t=>{const d=new Date(t);return d2(d.getHours())+':'+d2(d.getMinutes())};
+  const rows=[['Date','Time','Until','What','Logged by','Note']];
+  store.events.slice().sort((a,b)=>(b.at||0)-(a.at||0)).forEach(e=>{let t='';try{t=title(e)}catch(x){t=e.label||e.cat||''}
+    rows.push([day(e.at),hm(e.at),e.end?hm(e.end):'',t,e.by||'',e.note||''])});
+  return '﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+/* clear this phone: the saved copies, the lock-screen / widget / watch settings and the database's offline copy */
+async function wipePhone(){
+  try{if(HN)await HN.widgetSync({quick:{family:'',refresh:'',me:''},hub:{gone:1},baby:''})}catch(e){}
+  try{if(window.__fam)await window.__fam.dropCache()}catch(e){}
+  try{Object.keys(localStorage).filter(k=>k.indexOf('bl.')===0&&k!=='bl.set').forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+}
+function pdelView(){
+  const busy=S.pBusy;
+  let h=header()+'<div class="cathead"><button class="back" data-a="go" data-v="settings" aria-label="Back">'+BACK+'</button><h1>Delete our data</h1></div>';
+  h+='<section class="setcard pdx"><h2>This removes, for everyone in the family</h2><ul class="plist"><li>Everything logged, growth, pregnancy, period and mood</li><li>Photos and your baby’s details</li><li>The phones in your family, and their notifications</li><li>Village posts from your family’s phones</li></ul>'+
+    '<p class="pwarn">It can’t be undone. Your partner’s phone clears its copy the next time it opens Goldfox.</p>'+
+    '<button class="setlink" data-a="privAll"'+(busy?' disabled':'')+'>Save a copy first<span>Export ›</span></button></section>';
+  h+='<section class="setcard pdx"><label class="lbl" for="pdel-in">Type DELETE to confirm</label><input class="txt" id="pdel-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE"'+(busy?' disabled':'')+'>'+
+    '<button class="btn pbig danger" data-a="famDelete"'+(busy?' disabled':'')+'>'+(busy?esc(busy):'Delete everything')+'</button></section>';
+  return h;
+}
+function pnewView(){
+  const busy=S.pBusy;
+  let h=header()+'<div class="cathead"><button class="back" data-a="go" data-v="settings" aria-label="Back">'+BACK+'</button><h1>New family link</h1></div>';
+  h+='<section class="setcard pdx"><h2>If your link got out</h2><ul class="plist"><li>Everything moves to a new private link</li><li>The old link stops working straight away</li><li>Other phones need the new link, and you tap Allow again</li></ul>'+
+    '<button class="btn pbig save" data-a="famRotate"'+(busy?' disabled':'')+'>'+(busy?esc(busy):'Make a new link')+'</button></section>';
+  return h;
 }
 
 /* ---------- describing entries ---------- */
@@ -2515,6 +2593,9 @@ const VIEWS={
       row('Opening animation','',onoff('intro'))+
       row('Achievement pop-ups','',onoff('achpop'))+
       row('Vibration','Android only.',onoff('buzz')));
+    h+=grp('Privacy & your data')+'<section class="setcard">'+link('privOpen','Privacy policy')+link('privCsv','The log as a spreadsheet','Export ›')+link('privAll','Everything, with photos','Export ›')+
+      (SBX?'':(FAMILY&&window.__fam?link('go','New family link','›','pnew'):'')+'<button class="setlink danger" data-a="go" data-v="pdel">Delete our family’s data<span>›</span></button>')+
+      '<small class="pg-fine">No ads, no tracking, never sold.</small></section>';
     h+=fold('data','Backup & reset','',link('backupFile','Save a backup file')+link('resetOrder','Reset Home tile order','↺','home')+link('resetOrder','Reset Baby tile order','↺','hub')+(store.preg&&!(store.baby&&store.baby.born)?link('resetOrder','Reset pregnancy tile order','↺','preg'):''));
     h+=fold('about','About','v'+VERSION,'<div class="setstat"><span>Version</span><b>'+VERSION+'</b></div>'+(window.__mem&&window.__mem.uid?'<button class="setlink" data-a="copyId"><span>This phone’s ID<small class="pg-fine">For the owners list in Firebase</small></span><span>Copy</span></button>':'')+link('updNow','Check for updates')+link('perfRec','Smoothness check'));
     h+='<p class="fine" style="text-align:center">Saved on this phone only. Your partner picks their own.</p></div>';
@@ -3561,8 +3642,18 @@ function patchKids(a,b){
   while(a.childNodes.length>bn.length)a.removeChild(a.lastChild);
 }
 function patchHTML(el,html){patchTpl.innerHTML=html;const f=document.importNode(patchTpl.content,true);patchTpl.innerHTML='';patchKids(el,f)}
+/* PRIVACY: another phone deleted the family's data or moved it to a new link */
+async function famClosed(d,cleanup){
+  if(String(S.join||'').indexOf('closed')===0)return;
+  S.join='closed:'+((d&&d.why)==='moved'?'moved':'deleted');S.view='home';render();
+  try{await cleanup()}catch(e){}
+  await wipePhone();
+}
 function joinView(){
   const st=S.join,img='<img class="jg" src="goldie-awake.webp" alt="Goldie">';
+  if(st==='closed:moved')return '<div class="joinv">'+img+'<h1>Your family has a new link</h1><p>Someone in your family made a new private link. Ask them for it (Settings, Share family link), then paste it here.</p>'+
+    '<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the new family link"><button class="btn save" data-a="famJoin">Connect</button><button class="btn" data-a="famFresh">Start a new family instead</button></div>';
+  if(st==='closed:deleted')return '<div class="joinv">'+img+'<h1>Your family’s data was deleted</h1><p>Someone in your family deleted everything, so this phone’s copy is gone too.</p><button class="btn save" data-a="famFresh">Start again</button></div>';
   if(st==='wait')return '<div class="joinv">'+img+'<h1>Asking your family…</h1><p>Someone already in the family needs to tap <b>Allow</b> on their phone.</p>'+
     (S.me?'<p>They’ll see <b>'+esc(S.me)+'</b> asking to join.</p>':'<input class="txt" id="join-name" type="text" maxlength="30" placeholder="Your name (so they know it’s you)" value="'+esc(S.joinName||'')+'"><button class="btn save" data-a="joinName">Request access</button>')+
     '<div class="jdots" aria-hidden="true"><i></i><i></i><i></i></div><button class="btn" data-a="joinCancel">Cancel</button></div>';
@@ -4468,6 +4559,37 @@ const ACT={
   joinName(){const el=document.getElementById('join-name'),n=(el&&el.value||'').trim().slice(0,30);if(!n)return;S.joinName=n;if(window.__mem)window.__mem.name(n);toast('Request sent. They’ll see your name.')},
   joinCancel(){if(window.__mem)window.__mem.cancel();else{try{localStorage.removeItem('bl.fam')}catch(e){}location.reload()}},
   joinAgain(){if(window.__mem)window.__mem.ask()},
+  privOpen(){S.privFrom=S.view==='privacy'?S.privFrom:S.view;go('privacy')},
+  privCsv(){if(!store.events.length)return toast('Nothing logged yet.');saveFile(logCsv(),'goldfox-log-'+dayStr(Date.now())+'.csv','text/csv','Goldfox log').catch(()=>toast('Couldn’t save the file.',null,true))},
+  async privAll(){
+    let d;
+    if(window.__fam&&store.mode==='shared'){if(navigator.onLine===false)return toast('Needs internet, to collect everything.',null,true);
+      toast('Collecting everything…');try{d=await window.__fam.dump()}catch(e){console.warn(e);return toast('Couldn’t collect everything. Check your internet.',null,true)}}
+    else{let L=null;try{L=JSON.parse(lsGet('bl.local')||'null')}catch(e){}d=L||backupData();delete d.family}
+    d=Object.assign({app:'Goldfox',about:'Everything your family saved in Goldfox.',exportedAt:new Date().toISOString()},d);
+    saveFile(JSON.stringify(d,null,1),'goldfox-everything-'+dayStr(Date.now())+'.json','application/json','Goldfox: everything').catch(()=>toast('Couldn’t save the file.',null,true))},
+  async famDelete(){
+    const el=document.getElementById('pdel-in'),v=(el&&el.value||'').trim().toUpperCase();
+    if(v!=='DELETE'){toast('Type DELETE first.',null,true);if(el)el.focus();return}
+    if(S.pBusy)return;
+    if(FAMILY&&window.__fam){if(navigator.onLine===false||store.mode!=='shared')return toast('Needs internet, so every phone’s copy goes.',null,true);
+      S.pBusy='Deleting…';render();
+      try{await window.__fam.wipe('deleted',(d,t)=>{S.pBusy='Deleting… '+Math.min(99,Math.round(d/Math.max(t,1)*100))+'%';render()})}
+      catch(e){console.warn(e);S.pBusy=null;render();return toast('Couldn’t delete everything. Check your internet and try again.',null,true)}}
+    else if(FAMILY)return toast('Not connected yet. Open Goldfox with internet and try again.',null,true);
+    await wipePhone();try{sessionStorage.setItem('bl.bye','deleted')}catch(e){}
+    location.replace(location.pathname)},
+  async famRotate(){
+    if(S.pBusy||!FAMILY||!window.__fam)return;
+    if(navigator.onLine===false||store.mode!=='shared')return toast('Needs internet.',null,true);
+    const code=newFamCode(),old=FAMILY;S.pBusy='Moving…';render();
+    try{await window.__fam.moveTo(code,(d,t)=>{S.pBusy='Moving… '+Math.min(99,Math.round(d/Math.max(t,1)*100))+'%';render()})}
+    catch(e){console.warn(e);S.pBusy=null;render();return toast('Couldn’t make a new link. Check your internet and try again.',null,true)}
+    try{Object.keys(localStorage).filter(k=>k.indexOf(old)>=0).forEach(k=>localStorage.removeItem(k));localStorage.setItem('bl.fam',code);localStorage.removeItem('bl.invHide');
+      if(window.__mem)localStorage.setItem('bl.memok',code+':'+window.__mem.uid);sessionStorage.setItem('bl.bye','moved')}catch(e){}
+    try{await window.__fam.dropCache()}catch(e){}
+    location.replace(location.pathname)},
+  famFresh(){wipePhone().then(()=>location.replace(location.pathname))},
   famSw(){S.famSw=!S.famSw;render();if(S.famSw)setTimeout(()=>{const e=document.getElementById('fam-in');if(e)e.focus()},50)},
   famJoin(){const name=helloName();if(!name&&document.getElementById('hello-name'))return;
     const v=(document.getElementById('fam-in')||{}).value,c=famCodeFrom(v);
@@ -5454,7 +5576,7 @@ const fsDone=msg2=>{S.fsheet=null;S.msel=null;folderSheet();render();if(msg2)toa
    SBX ('preg' or 'baby') is read once when the app opens. In a practice copy the app never connects to the family
    database at all (nothing can be sent), keeps its pretend data and its per-phone memory under its own keys
    (bl.sbx.<kind>.…), leaves the lock screen, widgets, reminders and backups alone, and can't change the family. */
-const SBX_BLOCK=['famNew','famShare','memAllow','memDecline','memRemove','joinName','joinCancel','joinAgain','famSw','famJoin','pushSet','liveFix','updNow'];
+const SBX_BLOCK=['famDelete','famRotate','famFresh','famNew','famShare','memAllow','memDecline','memRemove','joinName','joinCancel','joinAgain','famSw','famJoin','pushSet','liveFix','updNow'];
 function sbxSeed(){
   if(lsGet('bl.local'))return;
   const me=S.me||'Me',now=Date.now(),H=36e5,D=864e5,ev={},meta={people:{names:[me]}};let growth={};
@@ -6037,7 +6159,8 @@ function pregSetCard(card,row,link){
   if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
   return '';
 }
-Object.assign(VIEWS,{village:vgView,vpost:vgPostView,myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,mama:mamaView,pcal:pcalView,sleepplan:sleepPlanView,names:namesView});
+Object.assign(VIEWS,{privacy:privacyView,pdel:pdelView,pnew:pnewView,village:vgView,vpost:vgPostView,myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,mama:mamaView,pcal:pcalView,sleepplan:sleepPlanView,names:namesView});
+setTimeout(()=>{let b=null;try{b=sessionStorage.getItem('bl.bye');sessionStorage.removeItem('bl.bye')}catch(e){}if(b)toast(b==='moved'?'New family link ready. Share it with your partner.':'Everything was deleted from Goldfox.')},1500);
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
 Object.assign(ACT,{
   copyId(){const u=window.__mem&&window.__mem.uid;if(!u)return;try{navigator.clipboard.writeText(u).then(()=>toast('Copied this phone’s ID'),()=>toast(u))}catch(e){toast(u)}},
@@ -6310,6 +6433,7 @@ async function famGate(F,fs,base,app,FB){
   const st=snap&&snap.exists()?snap.data().status:null;
   if(st==='ok'){lsSet(okKey,okVal);const d=snap.data();if(Date.now()-(d.last||0)>6*36e5||d.name!==(S.me||''))F.updateDoc(memRef,mine()).catch(()=>{});return uid}
   if(!st){
+    try{const c=await timeout(F.getDoc(F.doc(fs,base+'/meta/closed')),8000);if(c.exists()){famClosed(c.data(),async()=>{});await new Promise(()=>{})}}catch(e){}
     let sec=null;try{sec=await timeout(F.getDoc(secRef),8000)}catch(e){}
     if(!sec||!sec.exists()){   // the first phone to get this version starts the family's list
       const b=F.writeBatch(fs);b.set(secRef,{owner:uid,at:Date.now()});b.set(memRef,Object.assign(mine(),{status:'ok',at:Date.now()}));
@@ -6414,6 +6538,7 @@ async function startFirebase(){
       report:async(sp,id,rid,why,t)=>{sp=sp==='bb'?'bb':'ex';const b=F.writeBatch(fs);
         b.set(F.doc(fs,'vreports/'+sp+'_'+id+'_'+(rid||'-')+'_'+myUid),{sp,pid:id,r:rid||'-',uid:myUid,why:String(why).slice(0,60),t:String(t||'').slice(0,400),at:sv(),status:'new'});
         b.update(F.doc(fs,P(sp)+'/'+id+(rid?'/replies/'+rid:'')),{flags:F.increment(1)});await b.commit()},
+      mineDel:async()=>{for(const sp of ['ex','bb']){const s=await F.getDocs(F.query(F.collection(fs,P(sp)),F.where('uid','==',myUid),F.limit(300)));for(const d of s.docs)await F.deleteDoc(d.ref)}},
       del:(sp,id,rid)=>F.deleteDoc(F.doc(fs,P(sp)+'/'+id+(rid?'/replies/'+rid:''))),
       ownerReports:async()=>(await F.getDocs(F.query(F.collection(fs,'vreports'),F.orderBy('at','desc'),F.limit(80)))).docs.map(dd),
       ownerAct:async(r,act)=>{const b=F.writeBatch(fs);b.update(F.doc(fs,P(r.sp)+'/'+r.pid+(r.r&&r.r!=='-'?'/replies/'+r.r:'')),{hid:act==='hide'});b.update(F.doc(fs,'vreports/'+r.id),{status:act==='hide'?'hidden':'kept'});await b.commit()}
@@ -6435,6 +6560,34 @@ async function startFirebase(){
     photoDel:(id)=>bg(Promise.all([F.deleteDoc(F.doc(fs,base+'/photos/'+id)),F.deleteDoc(F.doc(fs,base+'/photofull/'+id))])),
     photoFull:async(id)=>{const d=await F.getDoc(F.doc(fs,base+'/photofull/'+id));return d.exists()?d.data().img:null}
   };
+  /* PRIVACY: export everything, delete everything, or move to a new family link (Settings → Privacy & your data).
+     A family that was deleted or moved keeps one tiny note, meta/closed ({why, at}, nothing personal), so its other
+     phones know to clear their copy instead of starting the family again. */
+  {const SUBS=['devices','members','events','growth','photos','photofull','meta'],KEEP=['events','growth','meta','photos','photofull'];
+   const all=async b=>{const out=[];for(const c of SUBS){const s=await F.getDocsFromServer(F.collection(fs,b+'/'+c));s.docs.forEach(d=>out.push({c,id:d.id,ref:d.ref,data:d.data()}))}return out};
+   const run=async(ops,step)=>{let b=F.writeBatch(fs),n=0,sz=0,done=0;
+     for(const o of ops){const k=o.data?JSON.stringify(o.data).length:60;if(n&&(n>=400||sz+k>7e6)){await b.commit();done+=n;if(step)step(done,ops.length);b=F.writeBatch(fs);n=0;sz=0}
+       if(o.data)b.set(o.ref,o.data);else b.delete(o.ref);n++;sz+=k}
+     if(n){await b.commit();done+=n;if(step)step(done,ops.length)}};
+   const wipe=async(why,step,b0)=>{b0=b0||base;
+     await F.setDoc(F.doc(fs,b0+'/meta/closed'),{why,at:Date.now()});
+     const L=(await all(b0)).filter(x=>!(x.c==='meta'&&x.id==='closed'));
+     await run(L.map(x=>({ref:x.ref})),step);
+     if(why==='deleted'&&window.__vg&&window.__vg.mineDel)try{await window.__vg.mineDel()}catch(e){console.warn('village',e)}};
+   window.__fam={
+     dump:async()=>{const o={};for(const c of KEEP){o[c]={};(await F.getDocsFromServer(F.collection(fs,base+'/'+c))).docs.forEach(d=>{if(!(c==='meta'&&(d.id==='security'||d.id==='closed')))o[c][d.id]=d.data()})}return o},
+     wipe,
+     moveTo:async(code,step)=>{const nb='families/'+code,L=await all(base),now=Date.now();
+       const ops=L.filter(x=>KEEP.indexOf(x.c)>=0&&!(x.c==='meta'&&['security','closed','now'].indexOf(x.id)>=0)).map(x=>({ref:F.doc(fs,nb+'/'+x.c+'/'+x.id),data:x.data}));
+       ops.push({ref:F.doc(fs,nb+'/meta/security'),data:{owner:myUid||'',at:now}});
+       if(myUid){const me=L.find(x=>x.c==='members'&&x.id===myUid);ops.push({ref:F.doc(fs,nb+'/members/'+myUid),data:Object.assign({},me?me.data:{},{name:S.me||'',platform:platformName(),status:'ok',at:now,last:now})})}
+       const half=(d,t)=>step&&step(d,t*2);await run(ops,half);
+       await wipe('moved',(d,t)=>step&&step(ops.length+d,ops.length+t))},
+     dropCache:async()=>{try{await F.terminate(fs);await F.clearIndexedDbPersistence(fs)}catch(e){}}
+   };
+   // this family was deleted or moved on another phone: clear this phone and say so
+   F.onSnapshot(F.doc(fs,base+'/meta/closed'),s=>{if(s.exists()&&!S.pBusy)famClosed(s.data(),()=>wipe((s.data()||{}).why||'deleted'))},()=>{});
+  }
   const timer=setTimeout(()=>{store.stale=true;changed()},10000);
   /* Catch-up on reopening: iPhones freeze the connection while the app is in the background, and it can take a while to
      wake by itself. After 15 s or more away, reconnect straight away (same data as waking up on its own, only sooner;
@@ -6506,7 +6659,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='299';
+const VERSION='300';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

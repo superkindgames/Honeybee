@@ -29,6 +29,12 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Flows with more than one screen (sheets, states, calendars) get a clickable phone ("Try it: tap around") first, with the static screens folded below.
   Current master page (since 29 Nov 2026): https://claude.ai/artifact/RbvbyZkLkfyZJjgtn2V2dm (the older "Seven Calm Upgrades" page is retired).
 
+## Privacy — a firm rule, never broken
+- Never add ads, advertising IDs, analytics or tracking code, or any outside service that collects data (no Facebook/Google Analytics/Mixpanel/crash SDKs that track people). Never sell, rent or share family data.
+- The only outside services are Firebase (database, sign-in), Apple/Google notifications, Google Fonts and BigDataCloud (country lookup, only when tapped). Adding any other one needs the owner's OK first.
+- Whenever what the app stores, or where, changes: update the policy in index.html (PRIVACY block), run `node tools/privacy-page.js` (makes site/privacy.html), and change its date.
+- Delete and New family link must keep working: any new place that stores family data goes into `window.__fam` (wipe, move and export cover it).
+
 ## Voice in the app — on every screen and every new line of text
 - Encourage, never compare. Talk to the parent about their own baby: no "most babies", "many babies", "typical", "average", rankings or "behind/ahead".
 - Suggestive, never certain: "it's likely you'll begin to see signs of…", "there's a chance you'll notice…", "you may…". Never "highly likely". Use "likely" only when the source backs it (e.g. CDC milestones).
