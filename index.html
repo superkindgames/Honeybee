@@ -163,7 +163,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 .pdh .cal{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--pds);color:var(--pd);flex:none;align-self:flex-start}.pdh .cal svg{width:22px;height:22px}
 .pdhero{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:2px 0 4px}
 .pdart{position:relative;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 30%,color-mix(in srgb,#fff 40%,transparent),transparent 58%),var(--pd);box-shadow:0 6px 18px color-mix(in srgb,var(--pd) 35%,transparent)}
-.pdart>img{position:relative;width:78%;height:78%}.pdart.vC>img{width:90%;height:90%;object-fit:contain}
+.pdart>img{position:relative;width:78%;height:78%}.pdart.vC>img{width:90%;height:90%;object-fit:contain}.pdart.vC>img.f3{width:96%;margin-top:14%}
 .pdart .gl{position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pd) 55%,transparent),transparent 68%);opacity:.35;will-change:opacity;animation:pdgl 3.2s ease-in-out infinite}
 @keyframes pdgl{50%{opacity:.85}}
 .pdart .gsh{border-radius:50%}
@@ -5967,13 +5967,13 @@ function pdInfo(){
 }
 const pdNice=k=>new Date(pdMs(k)).toLocaleDateString(undefined,{day:'numeric',month:'short'});
 const PD_HEART='<path d="M6 10.5C2.5 8 1 6 1 4.2 1 2.4 2.4 1 4 1c1 0 1.6.5 2 1.2C6.4 1.5 7 1 8 1c1.6 0 3 1.4 3 3.2 0 1.8-1.5 3.8-5 6.3z"/>';
-function pdArtSvg(){   // PDAY-C: the owner's sleeping fox, hearts rising
-  return '<img src="goldie-period.webp" alt=""><svg class="pdhs" viewBox="0 0 64 64" aria-hidden="true"><g class="h1" fill="#fff">'+PD_HEART+'</g><g class="h2" fill="#fff">'+PD_HEART+'</g><g class="h3" fill="#fff">'+PD_HEART+'</g></svg>'}
+function pdArtSvg(dn){   // PDAY-C: the owner's foxes by period day (calm on days without a period), hearts rising
+  return '<img class="f'+Math.min(dn,3)+'" src="goldie-period'+(dn?'-'+Math.min(dn,3):'')+'.webp" alt=""><svg class="pdhs" viewBox="0 0 64 64" aria-hidden="true"><g class="h1" fill="#fff">'+PD_HEART+'</g><g class="h2" fill="#fff">'+PD_HEART+'</g><g class="h3" fill="#fff">'+PD_HEART+'</g></svg>'}
 function pdHero(I,sel,have,flow){const D=I.D,per=I.per.find(x=>x.indexOf(sel)>=0)||I.per.find(x=>pdDiff(x[x.length-1],sel)>=1&&pdDiff(x[x.length-1],sel)<=2);
   const dn=per?pdDiff(per[0],sel)+1:0,prev=dayStr(pdMs(sel)-864e5),nx=dayStr(pdMs(sel)+864e5),isT=sel===I.today,yd=dayStr(Date.now()-864e5);
   const when=isT?'Today':sel===yd?'Yesterday':have?'Logged':'';const st=have?P_FLOW[have.flow]:'Not logged';
   const ld=new Date(pdMs(sel)).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-  return '<div class="pdhero"><span class="pdart vC'+(have?' on':'')+'"><i class="gl" aria-hidden="true"></i>'+pdArtSvg()+'<i class="gsh" aria-hidden="true"></i></span><span class="wk-range">'+esc(ld)+'</span>'+
+  return '<div class="pdhero"><span class="pdart vC'+(have?' on':'')+'"><i class="gl" aria-hidden="true"></i>'+pdArtSvg(dn)+'<i class="gsh" aria-hidden="true"></i></span><span class="wk-range">'+esc(ld)+'</span>'+
     '<div class="wk-nav pdnav"><button data-a="pdDay" data-v="'+prev+'" aria-label="Previous day"><i class="gsh" aria-hidden="true"></i><span class="ar">‹</span></button><b'+(dn?'':' class="sm"')+'>'+(dn?'Day '+dn:'No period')+'</b><button data-a="pdDay" data-v="'+nx+'"'+(isT?' disabled':'')+' aria-label="Next day"><i class="gsh" aria-hidden="true"></i><span class="ar">›</span></button></div>'+
     '<div class="pdpills"><span class="wk-pill pdpill'+(have?' now':'')+'">'+(when?when+' · ':'')+st+'</span>'+(isT?'':'<button class="wk-pill pdback" data-a="pdDay" data-v="'+I.today+'">Back to today ›</button>')+'</div></div>'}
 function periodCard(){
@@ -6774,7 +6774,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='307';
+const VERSION='308';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
