@@ -5927,13 +5927,14 @@ function moodChart(N){
    Logged days next to each other (up to 2 days apart) make one period; it ends by itself when you stop logging.
    "Both of us" keeps it in the family's data (meta/mperiod, backed up); "Only on this phone" keeps it here only. ---------- */
 const P_FLOW=['Spotting','Light','Medium','Heavy'],P_FW=[8,16,26,36];
-const P_SYM=['Cramps','Back pain','Headache','Tired','Bloating','Tender breasts','Mood swings','Skin','Nausea'];
+const P_SYM=['Cramps','Bloating','Sore breasts','Headache','Back pain','Breakouts','Tired','Cravings','Nausea','Mood swings'];
+const P_SYM_OLD={'Skin':'Breakouts','Tender breasts':'Sore breasts'};   // PSYM-A renames; old days show the new word
 const P_DROP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg>';
 const P_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const pdOnlyMe=()=>lsGet('bl.pdPriv')==='me';
 const pdHu=()=>{const x=(store.m_period||{})._hu;return x&&x.v&&!pdOnlyMe()?x.v:'off'};
 function pdData(){let d;if(pdOnlyMe()){try{d=JSON.parse(lsGet('bl.pd')||'{}')||{}}catch(e){d={}}}else d=store.m_period||{};
-  const o={};Object.keys(d).forEach(k=>{if(d[k]&&typeof d[k]==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(k))o[k]=d[k]});return o}
+  const o={};Object.keys(d).forEach(k=>{if(d[k]&&typeof d[k]==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(k)){const x=d[k];o[k]=x.sym&&x.sym.some(y=>P_SYM_OLD[y])?Object.assign({},x,{sym:x.sym.map(y=>P_SYM_OLD[y]||y)}):x}});return o}
 function pdPut(patch){   // {day:{…}} adds or changes, {day:null} removes
   if(pdOnlyMe()){const d=pdData();Object.keys(patch).forEach(k=>{if(patch[k])d[k]=patch[k];else delete d[k]});lsSet('bl.pd',JSON.stringify(d));render();return Promise.resolve(true)}
   if(!store.api)return Promise.resolve(false);return safe(store.api.mergeMeta('mperiod',patch))}
@@ -6747,7 +6748,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='303';
+const VERSION='304';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
