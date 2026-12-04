@@ -21,7 +21,8 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Big, easy controls over tiny ones: prefer − / + steppers and full-size buttons to small edit icons.
 - Choosing never flashes: picking a chip, tab or type (on screens and in sheets) updates in place, with no blink, replayed slide-in or lost keyboard. Open sheets are patched, not rebuilt.
 - Close buttons: the ✕ always sits on the far right; any other buttons (Log, See, Undo…) go to its left.
-- Mockups and choices: one master page only (no new pages); every choice gets a unique code (e.g. MEALS-A), and list only the open picks in chat.
+- Mockups and choices: every choice gets a unique code (e.g. MEALS-A), and list only the open picks in chat.
+- Mockups go two places: first, send just the new mockups straight into the chat as their own page (SendUserFile, shown inline), with only this round's ideas and picks; then also add them to the master page as the second, keep-everything copy.
 - Every master-page update marks what changed: a blue "New in this update" box in the section, a blue NEW tag and outline on each changed part, and a "Latest update ↓" link at the top. Clear the old NEW tags on the next update.
 - Flows with more than one screen (sheets, states, calendars) get a clickable phone ("Try it: tap around") first, with the static screens folded below.
   Current master page (since 29 Nov 2026): https://claude.ai/artifact/RbvbyZkLkfyZJjgtn2V2dm (the older "Seven Calm Upgrades" page is retired).
