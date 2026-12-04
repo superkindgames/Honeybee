@@ -422,6 +422,8 @@ body.typing .c-custom .addnow{position:static;box-shadow:none}
 @keyframes abshine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
 @keyframes abtw{0%,100%{opacity:.25;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
 html.bg #achban *{animation-play-state:paused!important}
+/* ACHLOG-G: the gold achievement bar in the Event log (same gold, shine and stars as the pop-up) */
+.achwrap{display:flex;justify-content:center;padding:2px 0}.achg{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:9px;max-width:100%;min-height:44px;padding:6px 12px 6px 6px;border:0;border-radius:99px;font:inherit;color:#3A2200;text-align:left;background:linear-gradient(135deg,#FFF1B8 0%,#FFD54F 24%,#F5A524 52%,#FFE082 76%,#E8931A 100%);box-shadow:0 0 0 1.5px #FFF1B8,0 0 18px 2px rgba(255,190,40,.45)}.achm{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#7A4A00;background:radial-gradient(circle at 35% 30%,#FFF8DC,#FFD54F 50%,#C9800F 100%);box-shadow:0 0 0 2px #FFF1B8;position:relative;z-index:2}.achm svg{width:18px;height:18px}.achg b{position:relative;z-index:2;font-family:var(--head);font-size:15.5px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.achgo{position:relative;z-index:2;flex:none;font-weight:900;font-size:18px;color:#7A4A00;margin-left:2px}.achsh{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.8) 50%,transparent 70%);transform:translateX(-120%);animation:abshine 3.2s ease-in-out .6s infinite;will-change:transform}.achsp{position:absolute;z-index:3;display:block;color:#FFFBE6;filter:drop-shadow(0 0 3px rgba(255,240,170,.95));pointer-events:none;animation:abtw 1.8s ease-in-out infinite;will-change:transform,opacity}.achsp svg{display:block;width:100%;height:100%}html.bg .achg *{animation-play-state:paused!important}@media (prefers-reduced-motion:reduce){.achsh,.achsp{animation:none}.achsp{opacity:.8}}
 @media (prefers-reduced-motion:reduce){#achban .abshine,#achban .absp{animation:none}#achban .absp{opacity:.8}}
 .mealbox{display:flex;flex-direction:column;gap:12px}
 .mhint{margin:-6px 0 0;font-size:12.5px}
@@ -586,7 +588,7 @@ html.bg #achban *{animation-play-state:paused!important}
 .wk-tc b span{font-size:16px;letter-spacing:0}
 .wk-tc p{margin:0;font-size:14.5px;line-height:1.45;font-weight:700;overflow-wrap:break-word;hyphens:auto}.wk-tc.wide p{font-size:15px}
 .wk-tc[data-k="feel"]{--c:var(--hub-ac)}.wk-tc[data-k="talk"]{--c:var(--hub-ms)}.wk-tc[data-k="mind"]{--c:var(--gold-deep)}.wk-tc[data-k="eyes"]{--c:var(--hub-dg)}
-.wk-tc[data-k="tummy"]{--c:var(--hub-mo)}.wk-tc[data-k="body"]{--c:var(--hub-gr)}.wk-tc[data-k="sleep"]{--c:var(--hub-rh)}.wk-tc[data-k="care"]{--c:var(--muted)}
+.wk-tc[data-k="brain"]{--c:var(--hub-ac)}.wk-tc[data-k="grow"]{--c:var(--hub-gr)}.wk-tc[data-k="fun"]{--c:var(--gold-deep)}.wk-tc[data-k="tummy"]{--c:var(--hub-mo)}.wk-tc[data-k="body"]{--c:var(--hub-gr)}.wk-tc[data-k="sleep"]{--c:var(--hub-rh)}.wk-tc[data-k="care"]{--c:var(--muted)}
 .wk-next{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--hub-ms) 10%,var(--card));border:1px solid var(--line);font-size:14.5px;font-weight:800;color:var(--muted)}
 .wk-next b{color:var(--fg);white-space:nowrap}
 .wk-sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -2823,7 +2825,7 @@ const VIEWS={
     h+=todayMeters();
     const days=[];let cur=null;
     const oldest=store.events.length?store.events[store.events.length-1].at:0;
-    store.events.concat(growthRows().filter(g=>g.at>=oldest)).sort((a,b)=>b.at-a.at).forEach(e=>{const k=new Date(e.at).toDateString();if(!cur||cur.k!==k){cur={k,at:e.at,items:[]};days.push(cur)}cur.items.push(e)});
+    store.events.concat(growthRows().filter(g=>g.at>=oldest),achLogRows().filter(a=>a.at>=oldest)).sort((a,b)=>b.at-a.at).forEach(e=>{const k=new Date(e.at).toDateString();if(!cur||cur.k!==k){cur={k,at:e.at,items:[]};days.push(cur)}cur.items.push(e)});
     let tipShown=false;
     const nDays=S.logN||LOG_FIRST;   // only the latest few days are built when the log opens; earlier days are added as you scroll
     days.slice(0,nDays).forEach(d=>{
@@ -2849,7 +2851,7 @@ const VIEWS={
           else if(e.cat==='nap'){sm+=((e.end||now)-e.at)/60000;r=sm/60/gl.sleep.min}
           if(r!=null)fillOf[e.id]=Math.round(20+80*Math.min(1,r))});}
       h+='<section class="day"><div class="dayhead"><h2>'+dayLabel(d.at)+'</h2></div><div class="dlist" data-sort="log" data-day="'+d.at+'">'+
-        d.items.map(e=>e.cat==='growth'?growthRow(e):'<div data-k="'+esc(e.id)+'" style="'+pawAt(e.id)+'">'+(()=>{
+        d.items.map(e=>e.cat==='growth'?growthRow(e):e.cat==='ach'?achRow(e):'<div data-k="'+esc(e.id)+'" style="'+pawAt(e.id)+'">'+(()=>{
           const t=e.cat==='nap'&&e.end?clock(e.at)+'<br>– '+clock(e.end):clock(e.at);
           const sleeping=e.cat==='nap'&&!e.end;
           return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canCopy(e)?' three':'')+(S.swipeOpen===e.id?' open':'')+'" data-id="'+esc(e.id)+'"'+(canCopy(e)?' data-w="252"':'')+'><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+'<button class="act-edit" data-a="edit" data-v="'+esc(e.id)+'">Edit</button><button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · ⚡ Quick add':'')+'</small>'+medChip(e)+'</span><time>'+t+'</time>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'');
@@ -2961,6 +2963,13 @@ function medChip(e){   // Event log: a small timer on the latest dose of a medic
   if(!(e.gap>0))return '';const x=medLatest().find(y=>y.e===e);if(!x)return '';const left=x.until-Date.now();
   if(left>0)return '<em class="mleft">⏱ '+(left<6e4?'under 1 min':dur(Math.ceil(left/6e4)))+' left</em>';
   return left>-12*36e5?'<em class="mleft ok">✓ Next dose can be given</em>':''}
+/* ACHLOG-G: achievements in the Event log, a small gold bar at the moment each one was reached (tap opens Achievements).
+   Counted from the log itself, so both phones show the same; worked out again only when the data changes. */
+function achLogRows(){const k=dataRev+'|'+new Date().toDateString();if(achLogRows.k!==k){let L=[];try{const now=Date.now();L=achData().every.filter(a=>a.at<=now).map(a=>({id:'a-'+a.id,cat:'ach',a,at:a.at}))}catch(e){}achLogRows.v=L;achLogRows.k=k}return achLogRows.v}
+const ACH_STAR='<svg viewBox="0 0 10 10"><path d="M5 0Q5.6 4.4 10 5Q5.6 5.6 5 10Q4.4 5.6 0 5Q4.4 4.4 5 0Z" fill="currentColor"/></svg>',ACH_SP=[[6,14,10,0],[30,70,8,.5],[52,8,10,1],[74,66,8,.3],[86,6,10,.8]];
+function achRow(e){return '<div class="achwrap"><button class="achg" data-a="go" data-v="achievements" aria-label="Achievement: '+esc(e.a.name)+'. Open achievements"><i class="achsh" aria-hidden="true"></i>'+
+  ACH_SP.map(x=>'<i class="achsp" aria-hidden="true" style="left:'+x[0]+'%;top:'+x[1]+'%;width:'+x[2]+'px;height:'+x[2]+'px;animation-delay:'+x[3]+'s">'+ACH_STAR+'</i>').join('')+
+  '<span class="achm" aria-hidden="true">'+ICON.trophy+'</span><b>'+esc(e.a.name)+'</b><span class="achgo" aria-hidden="true">›</span></button></div>'}
 /* growth measurements in the Event log: one green row each, tap opens Growth; the change is only against her own last measurement */
 function growthRows(){
   const g=store.growth.filter(x=>x.kg>0||x.cm>0||x.head>0).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
@@ -3099,6 +3108,7 @@ function achData(){
     {id:'photo',em:'📸',v:fam.length,t:[10,25,50,100,150,250,500,750,1000],name:n=>'Memory maker: '+nf(n)+' photos',when:nth(fam)},
     {id:'logs',em:'🐾',v:logs.length,t:[100,250,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000],name:n=>'Busy paws: '+nf(n)+' logs',when:nth(logs),always:1}
   ];
+  const every=[];G.forEach(g=>g.t.forEach(n=>{if(g.v>=n){const w=g.when(n);if(w)every.push({id:g.id+':'+n,name:g.name(n),at:w,age:g.id==='age'})}}));   // ACHLOG-G: each step, when it was reached
   const got=[],next=[],locked=[];
   G.forEach(g=>{
     if(!g.always&&!g.v)return;
@@ -3108,7 +3118,7 @@ function achData(){
     if(i>=0){const lo=i?g.t[i-1]:0,n=g.t[i],x={id:g.id+':'+n,em:g.em,name:g.name(n),tier:TIER(Math.floor(i*6/g.t.length)),frac:Math.max(0,g.v/n),   /* progress counted from zero (6.7 of 10 L = 67%), like people expect */v:g.v,n,unit:g.unit,hint:g.hint,step:i+1};if(!g.quiet){next.push(x);if(g.v>0)locked.push(x)}}
   });
   got.sort((a,b)=>a.at-b.at);next.sort((a,b)=>b.frac-a.frac);locked.sort((a,b)=>b.frac-a.frac);
-  return {got,next,locked,diapers:diapers.length,feeds:feeds.length,ml:sum(feeds,e=>+e.ml),sleepH:sum(naps,napH),nights:nights.length,poops:poops.length,logs:logs.length,ageD,ev};
+  return {every,got,next,locked,diapers:diapers.length,feeds:feeds.length,ml:sum(feeds,e=>+e.ml),sleepH:sum(naps,napH),nights:nights.length,poops:poops.length,logs:logs.length,ageD,ev};
 }
 function achGet(k){try{const v=JSON.parse(lsGet(k)||'null');return Array.isArray(v)?v:null}catch(e){return null}}
 function achUnseen(A){const s=achGet('bl.achSeen3');if(!s)return [];return A.got.filter(x=>s.indexOf(x.id)<0)}
@@ -3609,7 +3619,9 @@ function fitTiles(){app.querySelectorAll('.tiles .tile .tt small').forEach(el=>{
   step(11)})}
 try{document.fonts&&document.fonts.ready.then(()=>{if(S.view==='home')fitTiles()})}catch(e){}
 document.addEventListener('gesturestart',e=>{e.preventDefault()},{passive:false});
+let dataRev=0;
 function changed(){
+  dataRev++;
   try{achCheck()}catch(e){console.warn(e)}
   try{medSchedule()}catch(e){console.warn(e)}
   if((lp&&lp.dragging)||(sw&&sw.drag)){S.pending=true;return}
@@ -3794,6 +3806,10 @@ const WK_PR={girl:{she:'she',She:'She',her:'her',pos:'her',Pos:'Her',"she's":"sh
   none:{she:'your baby',She:'Your baby',her:'them',pos:'their',Pos:'Your baby’s',"she's":'your baby’s',"She's":'Your baby’s'}};
 const PR=k=>{const sx=(store.profile||{}).sex;return WK_PR[sx==='boy'||sx==='girl'?sx:'none'][k]};
 function wkT(x){const sx=(store.profile||{}).sex,P=WK_PR[sx==='boy'||sx==='girl'?sx:'none'];return String(x||'').replace(/\{(she|She|her|pos|Pos|she's|She's)\}/g,(m,k)=>P[k]).replace(/’s’s/g,'’s')}
+// JOURNEY-MORE: three extra facts a week. Brain is a new icon in the app's line style; Did you know? a small star.
+const WK_BRAIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5a3 3 0 0 0-5.6-1.4A3 3 0 0 0 4 8a3 3 0 0 0-.6 5 3.2 3.2 0 0 0 2.4 5A3 3 0 0 0 12 19z"/><path d="M12 5.5a3 3 0 0 1 5.6-1.4A3 3 0 0 1 20 8a3 3 0 0 1 .6 5 3.2 3.2 0 0 1-2.4 5A3 3 0 0 1 12 19z"/><path d="M12 5.5V19M8.5 9.5c1 .2 1.8 1 2 2M15.5 9.5c-1 .2-1.8 1-2 2"/></svg>';
+const WK_STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.2 5.6 5.8.5-4.4 3.8 1.4 5.8L12 16.1l-5 3.1 1.4-5.8L4 9.6l5.8-.5z"/></svg>';
+const WK_IN={brain:[WK_BRAIN,'Brain'],grow:[ICON.growth,'Growing body'],fun:[WK_STAR,'Did you know?']};
 function weekGuide(W){
   const g=guideDays(),now=weekNow(),n=Math.max(1,Math.min(52,S.wk||now)),w=W.weeks[n-1],b=store.baby||{},nm=esc(b.name||'Baby');
   const from=new Date((g?g.from:b.born)+'T12:00');const a=new Date(from.getTime()+(n-1)*7*864e5),z=new Date(a.getTime()+6*864e5);
@@ -3811,6 +3827,7 @@ function weekGuide(W){
     const wide=T.map(x=>x[1].length>115);let odd=0;T.forEach((x,i)=>{if(!wide[i])odd++});if(odd%2){for(let i=T.length-1;i>=0;i--)if(!wide[i]){wide[i]=true;break}}
     h+='<p class="wk-lead">This week, keep an eye out for…</p><div class="wk-grid">'+T.map((x,i)=>'<div class="wk-tc'+(wide[i]?' wide':'')+'" data-k="'+x[0]+'"><b><span aria-hidden="true">'+TOP[x[0]][0]+'</span>'+TOP[x[0]][1]+'</b><p>'+esc(wkT(x[1]))+'</p></div>').join('')+'</div>';
   }
+  if(w.in&&w.in.length)h+='<p class="wk-lead">Inside '+esc(wkT('{her}'))+' world this week</p><div class="wk-grid">'+w.in.filter(x=>WK_IN[x[0]]).map(x=>'<div class="wk-tc wide" data-k="'+x[0]+'"><b><span aria-hidden="true">'+WK_IN[x[0]][0]+'</span>'+WK_IN[x[0]][1]+'</b><p>'+esc(wkT(x[1]))+'</p></div>').join('')+'</div>';
   if(w.play&&w.play.length)h+='<div class="wk-sec"><h3>Ways to connect</h3><ul>'+w.play.map(x=>'<li>'+esc(wkT(x))+'</li>').join('')+'</ul></div>';
   if(w.watch&&w.watch.length)h+='<div class="wk-sec doc"><h3>'+PIC.steth+'When to call your doctor</h3><ul>'+w.watch.map(x=>'<li>'+esc(wkT(x))+'</li>').join('')+'</ul></div>';
   if(nc)h+='<div class="wk-next"><span>'+PIC.steth+WK_CHECK[nc]+' check-up</span><b>'+(nc===n?'this week':'in about '+(nc-n)+' week'+(nc-n>1?'s':''))+'</b></div>';
@@ -6488,7 +6505,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='294';
+const VERSION='295';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
