@@ -773,7 +773,7 @@ html.gest *,html.gest *::before,html.gest *::after{animation-play-state:paused!i
 .bar.three button{flex-direction:column;gap:3px;min-height:58px;font-size:12px;letter-spacing:.06em;padding:4px 6px;max-width:200px;min-width:0}
 .bar.three button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* VILLAGE */
-.bar.four{gap:8px}.bar.four button{max-width:170px}
+.bar.four{gap:8px}.bar.four button{max-width:none}.bar.four button.lg{flex:1.15}.bar.four button.sm{flex:.85}.bar.four button.sm svg{width:19px;height:19px}.vgentry{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;border-radius:18px;background:color-mix(in srgb,#6C5CE7 10%,var(--card));color:var(--ink);text-align:left;font:inherit;cursor:pointer}.vgentry i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#6C5CE7 18%,transparent);color:#6C5CE7}.vgentry i svg{width:22px;height:22px}.vgentry span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.vgentry b{font-size:17px}.vgentry small{color:var(--muted);font-size:13px}.vgentry em{font-style:normal;font-size:22px;color:#6C5CE7}
 .vgtop{display:flex;align-items:center;gap:10px}.vgtop h1{margin:0;font-size:30px;font-weight:900;flex:1;min-width:0}
 .vgtic{width:42px;height:42px;border-radius:50%;background:#6C5CE7;color:#fff;display:grid;place-items:center;flex:none}.vgtic svg{width:22px;height:22px}
 .vgpill{border:0;border-radius:99px;padding:9px 13px;font-size:14.5px;font-weight:900;white-space:nowrap;background:color-mix(in srgb,#E0679B 16%,var(--card));color:#C2457E}
@@ -1713,7 +1713,7 @@ function herFoods(){
     return '<div class="alrow"><b>'+esc(a[0])+'</b>'+(l==null?'<span class="apill no">not yet</span>':'<span class="apill'+(dd>=7?' soon':'')+'">'+(dd===0?'today':dd===1?'yesterday':dd+' days ago')+'</span>')+
       (l!=null&&dd>=7?'<small>Offer again this week</small>':l!=null?'<small>First tried '+new Date(firstOf(a[0])).toLocaleDateString(undefined,{day:'numeric',month:'short'})+'</small>':'')+'</div>'}).join('')+'</section>';
   return h}
-function hiddenTiles(){let o=null;try{o=JSON.parse(lsGet('bl.hide')||'null')}catch(e){}o=(Array.isArray(o)?o:[]).filter(c=>ORDER.indexOf(c)>=0&&c!=='meal'&&c!=='mama');if(lsGet('bl.mamaOn')!=='1')o.push('mama');if(!mealsOn())o.push('meal');return o}
+function hiddenTiles(){let o=null;try{o=JSON.parse(lsGet('bl.hide')||'null')}catch(e){}o=(Array.isArray(o)?o:[]).filter(c=>ORDER.indexOf(c)>=0&&c!=='meal'&&c!=='mama');o.push('mama');if(!mealsOn())o.push('meal');return o}
 /* "While you were away": this phone remembers when it was last open. Coming back after 3 hours or more, Home starts
    with a card of what the others logged meanwhile (totals, the latest of each, what's happening right now).
    "Got it" closes it; logging something yourself also closes it. Nothing is downloaded for it: it reads the log. */
@@ -2518,7 +2518,7 @@ const VIEWS={
     const hid=hiddenTiles(),n=c=>c==='mama'?Object.keys(store.m_check||{}).length:store.events.filter(e=>e.cat===c||(c==='custom'&&(e.cat==='hyg'||e.cat==='med'))).length;
     let h=header()+'<div class="cathead"><button class="back" data-a="go" data-v="'+(S.ehBack||'home')+'" aria-label="Back">'+BACK+'</button><h1>Edit Home</h1></div>';
     h+='<p class="fine" style="margin:0">Hidden tiles keep their history.</p>';
-    h+='<section class="setcard ehlist">'+homeOrder().map(c=>{const off=hid.indexOf(c)>=0,k=n(c);
+    h+='<section class="setcard ehlist">'+homeOrder().filter(c=>c!=='mama').map(c=>{const off=hid.indexOf(c)>=0,k=n(c);
       return '<button class="ehrow c-'+c+'" data-a="tileVis" data-v="'+c+'" role="switch" aria-checked="'+!off+'"><span class="ic">'+ICON[c]+'</span><span class="tt"><b>'+TILE[c]+'</b><small>'+(off?'Hidden · ':'')+(k===1?'1 entry':k+' entries')+(off?' kept':'')+'</small></span><i class="sw'+(off?'':' on')+'" aria-hidden="true"></i></button>'}).join('')+'</section>';
     h+='<p class="fine" style="margin:0;text-align:center">Reorder: hold a tile on Home and slide.</p>';
     h+='<button class="setlink" data-a="resetOrder" data-v="home">Reset Home tile order<span>↺</span></button>';
@@ -3595,13 +3595,13 @@ function render(){
   if(!render.ach){render.ach=1;INTRO_DONE.then(()=>setTimeout(achPop,2600))}
   if(S.wkScroll&&(S.view==='milestones'||S.view==='pweek')){const st=document.getElementById('wk-strip'),on=st&&st.querySelector('.on');if(on){S.wkScroll=0;st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.offsetWidth/2}}
   if(S.tScroll){S.tScroll=0;const b=S.view==='custom'&&app.querySelector('.tempbox');if(b)requestAnimationFrame(()=>b.scrollIntoView({block:'center',behavior:'smooth'}))}
-  const tab=S.view==='village'||S.view==='vpost'?'village':S.view==='pweek'?'baby':S.view==='plog'?'log':['baby','growth','moments','milestones','goals','achievements','rhythm','report'].indexOf(S.view)>=0?'baby':S.view==='log'?'log':S.view==='settings'?'':'home';
+  const tab=['village','vpost','mama','pcal'].indexOf(S.view)>=0?'mama':S.view==='pweek'?'baby':S.view==='plog'?'log':['baby','growth','moments','milestones','goals','achievements','rhythm','report'].indexOf(S.view)>=0?'baby':S.view==='log'?'log':S.view==='settings'?'':'home';
   bar.className='bar three four';
   const bh=!S.me?'':
-    '<button data-a="go" data-v="home" class="'+(tab==='home'?'cur':'')+'">'+ICON.home+'<span>HOME</span></button>'+
-    '<button data-a="go" data-v="baby" class="'+(tab==='baby'?'cur':'')+'">'+ICON.baby+'<span>BABY</span></button>'+
-    '<button data-a="go" data-v="log" class="'+(tab==='log'?'cur':'')+'">'+ICON.log+'<span>EVENT LOG</span></button>'+
-    '<button data-a="go" data-v="village" class="'+(tab==='village'?'cur':'')+'">'+PIC.talk+'<span>VILLAGE</span></button>';
+    '<button data-a="go" data-v="home" class="lg'+(tab==='home'?' cur':'')+'">'+ICON.home+'<span>HOME</span></button>'+
+    '<button data-a="go" data-v="baby" class="sm'+(tab==='baby'?' cur':'')+'">'+ICON.baby+'<span>BABY</span></button>'+
+    '<button data-a="go" data-v="mama" class="sm'+(tab==='mama'?' cur':'')+'">'+PIC.heart+'<span>MAMA</span></button>'+
+    '<button data-a="go" data-v="log" class="lg'+(tab==='log'?' cur':'')+'">'+ICON.log+'<span>EVENT LOG</span></button>';
   if(bh!==render.bh){bar.innerHTML=bh;render.bh=bh}
   bar.hidden=!S.me||(S.view==='home'&&!pregOn()&&needOb());
   keepAwake();
@@ -5172,7 +5172,7 @@ function vgCard(sp,x,full){
 }
 function vgView(){
   const sp=vgCur(),my=vgMySp(),tabs=vgTabs(),me=vgMe();
-  let h=header()+'<div class="vgtop"><span class="vgtic">'+PIC.talk+'</span><h1>Village</h1>'+(tabs?'':'<button class="vgpill '+sp+'" data-a="vgSpace">'+VG_SP[sp]+' <span aria-hidden="true">▾</span></button>')+
+  let h=header()+'<div class="vgtop"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><h1>Village</h1>'+(tabs?'':'<button class="vgpill '+sp+'" data-a="vgSpace">'+VG_SP[sp]+' <span aria-hidden="true">▾</span></button>')+
     '<button class="vgcog" data-a="vgSet" aria-label="Village settings">'+COG_SVG+'</button></div>';
   if(SBX)return h+'<div class="empty">Village isn’t in the practice copy.</div>';
   if(!window.__vg)return h+'<div class="empty">Village needs your family link and an internet connection.</div>';
@@ -5504,11 +5504,12 @@ const pregKicks=()=>pMap('p_kicks').sort((a,b)=>b.at-a.at);
 const pregAppts=()=>pMap('p_appts').sort((a,b)=>a.at-b.at);
 const pregNames=()=>pMap('p_names').sort((a,b)=>(b.at||0)-(a.at||0));
 const pregLoves=n=>Object.keys(n.love||{}).filter(k=>n.love[k]);
-const P_ORDER=['contr','mama','kicks','appts','bump','names','bag'];
+const P_ORDER=['contr','kicks','appts','bump','names','bag'];
 /* Edit tiles for the Baby tab (hub) and the pregnancy Home (preg): each phone switches cards on or off (history is kept).
    Defaults: everything on, except Contractions before week 34 (it turns on by itself from week 34 unless switched off). */
 function tileVisMap(k){try{return JSON.parse(lsGet('bl.vis.'+k)||'{}')||{}}catch(e){return {}}}
 function tileOn(k,c){const m=tileVisMap(k);if(typeof m[c]==='boolean')return m[c];
+  if(k==='hub'&&c==='sleepplan')return false;
   if(k==='preg'&&c==='contr')return pregOn()&&pregInfo().wk>=34;
   return true}
 const TILE_NAMES={hub:{sleepplan:'Sleep plan',goals:'Overview',growth:'Growth',moments:'Moments',milestones:'Journey',achievements:'Achievements'},
@@ -5525,7 +5526,7 @@ function bagGroups(P){const x=store.p_bagx||{};
 function pregBag(P){const d=store.p_bag||{};let n=0,done=0;bagGroups(P).forEach(G=>G.it.forEach(o=>{n++;if(d[o.k])done++}));return {n,done}}
 // a brand-new family (nothing logged, no baby, nothing planned) gets one question first; only once the server has answered
 function needOb(){return !!(S.me&&!S.join&&store.api&&store.synced&&store.pregIn&&store.babyIn&&!store.preg&&!(store.baby&&(store.baby.born||store.baby.name))&&!store.events.length&&!lsGet('bl.ob'))}
-const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama']);
+const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama','village','vpost']);
 function pregRoute(){
   if(pregOn()){const m={baby:'pweek',log:'plog'}[S.view];if(m)S.view=m;else if(PREG_OK.indexOf(S.view)<0)S.view='home'}
   else if(PREG_ONLY.indexOf(S.view)>=0)S.view='home';
@@ -5867,10 +5868,9 @@ async function pdRemSchedule(){
 }
 function mamaView(){
   const preg=pregOn(),t=mToday(),W=mWeights(),G=mGuide(),now=Date.now(),day=dayStr(now),vit=(store.m_vit||{})[day];
-  const back=preg?'home':'home';
-  let h=header()+'<div class="cathead c-mama"><button class="back" data-a="go" data-v="'+back+'" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+PIC.heart+'</span><h1>Mama Care</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
+  let h=header()+'<div class="cathead c-mama"><span class="ic" aria-hidden="true">'+PIC.heart+'</span><h1>Mama</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
   // check-in
-  h+=moodCard(preg,t);if(!preg)h+=periodCard();
+  h+=moodCard(preg,t);h+='<button class="vgentry" data-a="go" data-v="village"><i aria-hidden="true">'+PIC.talk+'</i><span><b>Village</b><small>Talk with other parents, anonymously</small></span><em aria-hidden="true">›</em></button>';if(!preg)h+=periodCard();
   const SY=mSyms(preg),sel=t.sym||[];
   h+='<div class="aphead"><div class="lbl">'+(preg?'Anything today?':'How is your body?')+'</div><button class="apedit" data-a="mSymEd">'+(S.mSymEd?'Done':'Edit')+'</button></div><div class="chips">'+
     SY.map(x=>S.mSymEd?opt('✕ '+esc(x),false,'mSymDel',x):opt(esc(x),sel.indexOf(x)>=0,'mSym',x)).join('')+(S.mSymNew||S.mSymEd?'':opt('+ Add',false,'mSymNew','1'))+'</div>';
@@ -6505,7 +6505,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='295';
+const VERSION='296';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
