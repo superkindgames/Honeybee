@@ -153,7 +153,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 .vgtag{margin:-4px 0 10px;color:var(--muted);font-weight:800;font-size:14px}
 /* PERIOD: one card; every day is its own log entry (flow + how you feel, then the big button); no end button */
 .m-mood{--c:#F5A524;--cs:color-mix(in srgb,#F5A524 30%,var(--bg));--on:#2A1C00}.m-period{--c:#F43F5E;--cs:color-mix(in srgb,#F43F5E 26%,var(--bg));--on:#fff}.m-body{--c:#14B8A6;--cs:color-mix(in srgb,#14B8A6 28%,var(--bg));--on:#fff}.m-vg{--c:#6C5CE7;--cs:color-mix(in srgb,#6C5CE7 26%,var(--bg));--on:#fff}
-.c-mama{--pd:#E5486A;--pds:color-mix(in srgb,#E5486A 14%,var(--card))}
+.c-mama{--pd:#E5486A;--pds:color-mix(in srgb,#E5486A 14%,var(--card));--hl:#14B8A6;--hls:color-mix(in srgb,#14B8A6 12%,var(--card))}
+.m-health{--c:#14B8A6;--cs:color-mix(in srgb,#14B8A6 28%,var(--bg));--on:#fff}
+/* HEALTH-A: one calm card. Face → what bothers you → Log health; the switch and the week below */
+.hc{--c:var(--hl);border-radius:20px;padding:12px;background:var(--hls);border:1.5px solid color-mix(in srgb,var(--hl) 40%,var(--line));display:flex;flex-direction:column;gap:10px}
+.pdart.hart{background:radial-gradient(circle at 38% 30%,color-mix(in srgb,#fff 40%,transparent),transparent 58%),var(--hl);box-shadow:0 6px 18px color-mix(in srgb,var(--hl) 35%,transparent)}
+.pdart.hart .gl{background:radial-gradient(circle,color-mix(in srgb,var(--hl) 55%,transparent),transparent 68%)}
+.pdart.hart>svg{position:relative;width:74%;height:74%}.hart .q{position:relative;font-family:var(--head);font-size:42px;line-height:1;color:#fff}
+.wk-nav.hnav button{color:var(--hl);background:color-mix(in srgb,var(--hl) 14%,var(--card));border-color:color-mix(in srgb,var(--hl) 50%,transparent);position:relative;overflow:hidden}
+.hnav{margin-top:2px}.hnav b{font-size:36px}.hnav b.sm{font-size:26px}
+.hback{border:1.5px solid color-mix(in srgb,var(--hl) 55%,transparent);color:var(--hl);background:var(--card)}
+.hc .mfaces button{gap:9px}
+.hsym{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hsym button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-weight:900;font-size:14.5px;color:var(--fg);line-height:1.15}
+.hsym svg{width:26px;height:26px;color:var(--hl)}.hsym button.on{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 18%,var(--card))}
+.hgo{width:100%;min-height:60px;border-radius:18px;background:var(--hl);color:#fff;font-size:21px;font-weight:900}
+.hgo.done{background:var(--card);color:var(--hl);border:2px solid var(--hl);font-size:18px}.hgo:disabled{opacity:.45}
+.hhide{padding:12px 14px!important;border-radius:16px;background:var(--card)!important;border:1px solid var(--line)!important}
+.hwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.hwk button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:900;color:var(--muted);padding:5px 0;border-radius:12px;min-width:0}
+.hwk svg{width:30px;height:30px}.hwk i{display:block;width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);box-sizing:border-box}
+.hwk button.on{background:color-mix(in srgb,var(--hl) 16%,var(--card));color:var(--fg)}
+.hme{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-style:normal;font-size:12px;font-weight:900;padding:2px 8px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--muted);align-self:flex-start;width:max-content}.hme svg{width:12px;height:12px}
 .pdc{border-radius:20px;padding:12px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .pdc.on{background:var(--pds);border-color:color-mix(in srgb,var(--pd) 45%,var(--line))}
 .pdh{display:flex;align-items:center;gap:10px}.pdh .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pds);color:var(--pd);border:2px dashed var(--pd)}
@@ -2033,7 +2054,7 @@ const PRIVACY_DATE='4 December 2026';
 const PRIVACY_HTML=
 '<p class="pdate">Last updated '+PRIVACY_DATE+'</p>'+
 '<h2>The short version</h2><p>Goldfox keeps your family’s log so your phones can share it. We never sell it, never show ads, and never add tracking code. You can save a copy or delete everything at any time.</p>'+
-'<h2>What Goldfox keeps</h2><ul><li>What you log: feeds, sleep, diapers, pumping, growth, medicine, notes, milestones, and pregnancy, period, mood and body entries, with any notes you add.</li>'+
+'<h2>What Goldfox keeps</h2><ul><li>What you log: feeds, sleep, diapers, pumping, growth, medicine, notes, milestones, and pregnancy, period and health entries, with any notes you add.</li>'+
 '<li>Your baby’s name, birthday and photo, and the photos you add.</li><li>The names you type, so you can see who logged what.</li>'+
 '<li>Which phones are in your family: the name you gave, the phone type, and a random ID.</li>'+
 '<li>A delivery address for notifications, if you switch partner notifications on.</li>'+
@@ -2050,7 +2071,7 @@ const PRIVACY_HTML=
 '<li>We never use your family’s log to train AI.</li><li>If the law ever forces us to hand something over, we will share only what is required, and tell you if we are allowed to.</li></ul>'+
 '<h2>Your location</h2><p>Only when you tap the location button on the Emergency screen. Your position is rounded to about 1 km and sent to BigDataCloud to find your country, so the right emergency number shows. Your exact position stays on your phone.</p>'+
 '<h2>Your choices</h2><ul><li><b>Export:</b> save the log as a spreadsheet, or everything (with photos) as a file.</li><li><b>Delete our family’s data:</b> removes everything, for every phone in the family.</li>'+
-'<li><b>New family link:</b> moves everything to a new private link; the old one stops working.</li><li>Remove a phone, delete your own Village posts, and switch notifications or anonymous counts off.</li></ul>'+
+'<li><b>New family link:</b> moves everything to a new private link; the old one stops working.</li><li><b>Hide from family:</b> keeps your Health and Period entries on your phone only. They are not shared or backed up.</li><li>Remove a phone, delete your own Village posts, and switch notifications or anonymous counts off.</li></ul>'+
 '<p>All of these are in Settings, under Privacy and your data.</p>'+
 '<h2>When you delete</h2><p>Everything is removed from our database straight away. Your family’s other phones clear their copy the next time they open Goldfox. Files you saved yourself stay with you. Google’s own backup copies of its systems clear on their own within about six months.</p>'+
 '<h2>Children</h2><p>Goldfox is for parents and parents-to-be. What it holds about your baby is what you choose to log.</p>'+
@@ -2085,7 +2106,7 @@ async function wipePhone(){
 function pdelView(){
   const busy=S.pBusy;
   let h=header()+'<div class="cathead"><button class="back" data-a="go" data-v="settings" aria-label="Back">'+BACK+'</button><h1>Delete our data</h1></div>';
-  h+='<section class="setcard pdx"><h2>This removes, for everyone in the family</h2><ul class="plist"><li>Everything logged, growth, pregnancy, period, mood and body</li><li>Photos and your baby’s details</li><li>The phones in your family, and their notifications</li><li>Village posts from your family’s phones</li></ul>'+
+  h+='<section class="setcard pdx"><h2>This removes, for everyone in the family</h2><ul class="plist"><li>Everything logged, growth, pregnancy, period and health</li><li>Photos and your baby’s details</li><li>The phones in your family, and their notifications</li><li>Village posts from your family’s phones</li></ul>'+
     '<p class="pwarn">It can’t be undone. Your partner’s phone clears its copy the next time it opens Goldfox.</p>'+
     '<button class="setlink" data-a="privAll"'+(busy?' disabled':'')+'>Save a copy first<span>Export ›</span></button></section>';
   h+='<section class="setcard pdx"><label class="lbl" for="pdel-in">Type DELETE to confirm</label><input class="txt" id="pdel-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE"'+(busy?' disabled':'')+'>'+
@@ -2500,7 +2521,7 @@ function napHint(){
     '<br><small style="color:var(--muted);font-weight:700">Based on '+(ns.own?esc(b.name||'your baby')+'’s last '+ns.n+' awake '+(ns.n===1?'stretch':'stretches')+' and awake-time guidance for '+PR('pos')+' age':'awake-time guidance for '+PR('pos')+' age (log more sleeps to make it '+PR('pos')+' own)')+'. Yawning, rubbing eyes or staring away are the best signs.</small>';
 }
 function lastLine(c){
-  if(c==='mama'){const t=(store.m_check||{})[dayStr(Date.now())];if(!pregOn()){const I=pdInfo();if(I.on)return {t:'Period · Day '+I.day+(I.D[I.today]?' · '+P_FLOW[I.D[I.today].flow]:' · log today')}}return {t:t&&t.mood?'Today: '+MOOD[t.mood-1]+((t.sym||[]).length?' · '+t.sym[0]:''):'How are you today?'}}
+  if(c==='mama'){const t=mToday();if(!pregOn()){const I=pdInfo();if(I.on)return {t:'Period · Day '+I.day+(I.D[I.today]?' · '+P_FLOW[I.D[I.today].flow]:' · log today')}}return {t:t&&t.mood?'Today: '+MOOD[t.mood-1]+((t.sym||[]).length?' · '+t.sym[0]:''):'How are you today?'}}
   if(c==='custom'){   // short so it always fits on one line: the timer comes first
     const now=Date.now(),L=medLatest().filter(x=>x.until>now-12*36e5).sort((a,b)=>a.until-b.until),w=L.find(x=>x.until>now);
     if(w)return {t:'Meds '+(w.until-now<6e4?'1m':dur(Math.ceil((w.until-now)/6e4)).replace(/ /g,''))};
@@ -2619,7 +2640,7 @@ const VIEWS={
     return h;
   },
   edithome(){
-    const hid=hiddenTiles(),n=c=>c==='mama'?Object.keys(store.m_check||{}).length:store.events.filter(e=>e.cat===c||(c==='custom'&&(e.cat==='hyg'||e.cat==='med'))).length;
+    const hid=hiddenTiles(),n=c=>c==='mama'?Object.keys(hData()).length:store.events.filter(e=>e.cat===c||(c==='custom'&&(e.cat==='hyg'||e.cat==='med'))).length;
     let h=header()+'<div class="cathead"><button class="back" data-a="go" data-v="'+(S.ehBack||'home')+'" aria-label="Back">'+BACK+'</button><h1>Edit Home</h1></div>';
     h+='<p class="fine" style="margin:0">Hidden tiles keep their history.</p>';
     h+='<section class="setcard ehlist">'+homeOrder().filter(c=>c!=='mama').map(c=>{const off=hid.indexOf(c)>=0,k=n(c);
@@ -2929,7 +2950,7 @@ const VIEWS={
     h+=todayMeters();
     const days=[];let cur=null;
     const oldest=store.events.length?store.events[store.events.length-1].at:0;
-    store.events.concat(growthRows().filter(g=>g.at>=oldest),achLogRows().filter(a=>a.at>=oldest)).sort((a,b)=>b.at-a.at).forEach(e=>{const k=new Date(e.at).toDateString();if(!cur||cur.k!==k){cur={k,at:e.at,items:[]};days.push(cur)}cur.items.push(e)});
+    store.events.concat(growthRows().filter(g=>g.at>=oldest),achLogRows().filter(a=>a.at>=oldest),mamaRows().filter(m=>m.at>=oldest)).sort((a,b)=>b.at-a.at).forEach(e=>{const k=new Date(e.at).toDateString();if(!cur||cur.k!==k){cur={k,at:e.at,items:[]};days.push(cur)}cur.items.push(e)});
     let tipShown=false;
     const nDays=S.logN||LOG_FIRST;   // only the latest few days are built when the log opens; earlier days are added as you scroll
     days.slice(0,nDays).forEach(d=>{
@@ -2955,7 +2976,7 @@ const VIEWS={
           else if(e.cat==='nap'){sm+=((e.end||now)-e.at)/60000;r=sm/60/gl.sleep.min}
           if(r!=null)fillOf[e.id]=Math.round(20+80*Math.min(1,r))});}
       h+='<section class="day"><div class="dayhead"><h2>'+dayLabel(d.at)+'</h2></div><div class="dlist" data-sort="log" data-day="'+d.at+'">'+
-        d.items.map(e=>e.cat==='growth'?growthRow(e):e.cat==='ach'?achRow(e):'<div data-k="'+esc(e.id)+'" style="'+pawAt(e.id)+'">'+(()=>{
+        d.items.map(e=>e.cat==='growth'?growthRow(e):e.cat==='ach'?achRow(e):e.cat==='mhealth'||e.cat==='mperiod'?mamaRow(e):'<div data-k="'+esc(e.id)+'" style="'+pawAt(e.id)+'">'+(()=>{
           const t=e.cat==='nap'&&e.end?clock(e.at)+'<br>– '+clock(e.end):clock(e.at);
           const sleeping=e.cat==='nap'&&!e.end;
           return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canCopy(e)?' three':'')+(S.swipeOpen===e.id?' open':'')+'" data-id="'+esc(e.id)+'"'+(canCopy(e)?' data-w="252"':'')+'><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+'<button class="act-edit" data-a="edit" data-v="'+esc(e.id)+'">Edit</button><button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · '+ei('bolt')+'Quick add':'')+'</small>'+medChip(e)+'</span><time>'+t+'</time>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'');
@@ -3086,6 +3107,18 @@ function growthRow(e){const x=e.x,cm=v=>fmtN(+v,1).replace(/,0$/,'')+' cm';
   const sub='Growth'+(x.by?' · '+esc(x.by):'')+(x.head>0&&(x.kg>0||x.cm>0)?' · head size '+cm(x.head):'');
   return '<div class="gwrap" data-gk="'+esc(e.id)+'"><button class="row full c-growth" data-a="go" data-v="growth"><span class="ic">'+ICON.growth+'</span><span class="tt"><b>'+esc(main)+'</b><small>'+sub+'</small>'+
     (e.chg?'<em class="mleft '+(e.down?'calm':'ok')+'">'+esc(e.chg)+'</em>':'')+'</span><time>'+(e.noTime?'':clock(e.at))+'</time></button></div>'}
+/* HEALTH-A: each Health day and each Period day is one row in the Event log, at the time it was logged (a day filled in
+   later sits at noon, without a time). Tap opens that day. Hidden from family: only on this phone, with a small lock note. */
+function mamaRows(){
+  const me=pdOnlyMe(),R=[],H=hData(),when=(k,x)=>{const t=x&&+x.at,d0=pdMs(k)-432e5;return t>=d0&&t<d0+864e5?{at:t}:{at:pdMs(k),noTime:true}};
+  Object.keys(H).forEach(k=>{const x=H[k];if(x.mood||(x.sym||[]).length)R.push(Object.assign({id:'h-'+k,cat:'mhealth',x,me},when(k,x)))});
+  if(!pregOn()){const I=pdInfo();Object.keys(I.D).forEach(k=>{const p=I.per.find(y=>y.indexOf(k)>=0);R.push(Object.assign({id:'p-'+k,cat:'mperiod',x:I.D[k],dn:p?pdDiff(p[0],k)+1:1,me},when(k,I.D[k])))})}
+  return R}
+function mamaRow(e){const x=e.x,hl=e.cat==='mhealth',sym=(x.sym||[]).join(', ');
+  const main=hl?'Health · '+(x.mood?MOOD[x.mood-1]:'Logged'):'Period · Day '+e.dn+' · '+(P_FLOW[x.flow]||'');
+  const sub=[sym,x.by||''].filter(Boolean).map(esc).join(' · ');
+  return '<div class="gwrap" data-gk="'+esc(e.id)+'"><button class="row full '+(hl?'m-health':'m-period')+'" data-a="mlOpen" data-v="'+esc(e.id)+'"><span class="ic">'+(hl?H_ICON:P_DROP)+'</span><span class="tt"><b>'+esc(main)+'</b>'+(sub?'<small>'+sub+'</small>':'')+
+    (e.me?'<em class="hme">'+H_LOCK+'Only you see this</em>':'')+'</span><time>'+(e.noTime?'':clock(e.at))+'</time></button></div>'}
 function medNudge(){
   const el0=document.getElementById('nudge'),d=!document.hidden&&store.api&&store.mode!=='connecting'?medDue()[0]:null;
   if(!d){if(el0&&!el0.hidden&&el0.dataset.med)nudgeHide();return}
@@ -3704,7 +3737,7 @@ function render(){
   if(!render.ach){render.ach=1;INTRO_DONE.then(()=>setTimeout(achPop,2600))}
   if(S.wkScroll&&(S.view==='milestones'||S.view==='pweek')){const st=document.getElementById('wk-strip'),on=st&&st.querySelector('.on');if(on){S.wkScroll=0;st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.offsetWidth/2}}
   if(S.tScroll){S.tScroll=0;const b=S.view==='custom'&&app.querySelector('.tempbox');if(b)requestAnimationFrame(()=>b.scrollIntoView({block:'center',behavior:'smooth'}))}
-  const tab=['village','vpost','mama','pcal','mmood','mbody'].indexOf(S.view)>=0||(S.view==='edittiles'&&S.etKind==='mama')?'mama':S.view==='pweek'?'baby':S.view==='plog'?'log':['baby','growth','moments','milestones','goals','achievements','rhythm','report'].indexOf(S.view)>=0?'baby':S.view==='log'?'log':S.view==='settings'?'':'home';
+  const tab=['village','vpost','mama','pcal','mhealth','mmood','mbody'].indexOf(S.view)>=0||(S.view==='edittiles'&&S.etKind==='mama')?'mama':S.view==='pweek'?'baby':S.view==='plog'?'log':['baby','growth','moments','milestones','goals','achievements','rhythm','report'].indexOf(S.view)>=0?'baby':S.view==='log'?'log':S.view==='settings'?'':'home';
   bar.className='bar three four';
   const bh=!S.me?'':
     '<button data-a="go" data-v="home" class="lg'+(tab==='home'?' cur':'')+'">'+ICON.home+'<span>HOME</span></button>'+
@@ -4441,15 +4474,15 @@ function askRemovePhoto(pid){
     '<div class="actions"><button class="btn" data-a="phNo">No, keep it</button><button class="btn del armed" data-a="phYes">Yes, delete</button></div></div>';
   sheetEl.hidden=false;
 }
-function askRemoveDay(v){
-  S.askDay=v;
+function askRemoveDay(v,kind){
+  S.askDay=v;S.askKind=kind||'p';
   sheetEl.innerHTML='<div class="sheet-bg" data-a="pdNo"></div><div class="sheet anim h-mo" role="alertdialog" aria-label="Remove day">'+
-    '<h2>Remove '+pdNice(v)+'?</h2><p class="by">It will be taken off your period log.</p>'+
+    '<h2>Remove '+pdNice(v)+'?</h2><p class="by">It will be taken off your '+(kind==='h'?'health':'period')+' log.</p>'+
     '<div class="actions"><button class="btn" data-a="pdNo">No, keep it</button><button class="btn del armed" data-a="pdYes">Yes, remove</button></div></div>';
   sheetEl.hidden=false;
 }
 function toEditor(){const g=document.querySelector('.gform');if(g)g.scrollIntoView({block:'center'});else scroller.scrollTo(0,0)}
-function go(v){track('v-'+v);if(v==='village'&&S.view!=='village'&&S.view!=='vpost'&&!S.vgFromJ){S.vgYours=false;S.vgCatF=null}S.vgFromJ=0;if(v!=='village'&&v!=='vpost'){S.vgPeek=null;if(S.vgSheet)vgClose()}if(v==='log'&&S.view!=='log')S.logN=0;if(S.view==='settings'&&v!=='settings')S.setRet=['home','baby','log','pweek','plog'].indexOf(v)<0?{v,y:scroller.scrollTop}:null;const setY=v==='settings'&&S.setRet&&S.setRet.v===S.view?S.setRet.y:null;if(v==='settings')S.setRet=null;if(v==='myreports'){fbRefresh(true);setTimeout(()=>{const L=myFb();L.forEach(x=>{if(x.answerAt)x.seen=x.answerAt});lsSet('bl.myfb',JSON.stringify(L));render()},2500)}if(v==='inbox'&&S.view!=='inbox'){S.inbox=null;S.usage=null}S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
+function go(v){track('v-'+v);if(S.view==='mhealth'&&v!=='mhealth'){S.hDay=null;S.hMood=null;S.hSym=null}if(v==='village'&&S.view!=='village'&&S.view!=='vpost'&&!S.vgFromJ){S.vgYours=false;S.vgCatF=null}S.vgFromJ=0;if(v!=='village'&&v!=='vpost'){S.vgPeek=null;if(S.vgSheet)vgClose()}if(v==='log'&&S.view!=='log')S.logN=0;if(S.view==='settings'&&v!=='settings')S.setRet=['home','baby','log','pweek','plog'].indexOf(v)<0?{v,y:scroller.scrollTop}:null;const setY=v==='settings'&&S.setRet&&S.setRet.v===S.view?S.setRet.y:null;if(v==='settings')S.setRet=null;if(v==='myreports'){fbRefresh(true);setTimeout(()=>{const L=myFb();L.forEach(x=>{if(x.answerAt)x.seen=x.answerAt});lsSet('bl.myfb',JSON.stringify(L));render()},2500)}if(v==='inbox'&&S.view!=='inbox'){S.inbox=null;S.usage=null}S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
   if((v==='moments'||v==='milestones')&&S.view!==v){S.mEdit=null;S.mDel=false;S.stage=null;S.wk=null;S.wkSrc=false;S.wkScroll=1}if(v==='growth'&&S.view!=='growth'){S.gBack=S.view==='who'?'home':S.view;S.gDate=null;S.gPick=null;S.gDel=null}S.view=v;S.sel=null;S.multi=[];S.selTpl=null;S.newAmt='';S.adding=false;S.newLabel='';S.editList=false;scroller.scrollTo(0,0);render();if(setY!=null)scroller.scrollTo(0,setY)}
 function focusNew(){const el=document.getElementById('new-label');if(!el)return;el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
   setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350)}   // keep it clear of the keyboard
@@ -5653,10 +5686,11 @@ const pregAppts=()=>pMap('p_appts').sort((a,b)=>a.at-b.at);
 const pregNames=()=>pMap('p_names').sort((a,b)=>(b.at||0)-(a.at||0));
 const pregLoves=n=>Object.keys(n.love||{}).filter(k=>n.love[k]);
 const P_ORDER=['contr','kicks','appts','bump','names','bag'];
-/* MAMA2-C: the Mama tab is four tiles (Period only after birth); hold and slide to reorder, Edit tiles to hide one */
-const M_ORDER=['mood','period','body','village'];
+/* MAMA2-C / HEALTH-A: the Mama tab is three tiles (Period only after birth); hold and slide to reorder, Edit tiles to hide one.
+   Mood and Body became Health: a saved order with either one puts Health in its place. */
+const M_ORDER=['health','period','village'];
 function mamaOrder(){let o=null;try{o=JSON.parse(lsGet('bl.mOrder')||'null')}catch(e){}
-  o=(Array.isArray(o)?o:[]).filter((c,i,a)=>M_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);M_ORDER.forEach(c=>{if(o.indexOf(c)<0)o.push(c)});return o}
+  o=(Array.isArray(o)?o:[]).map(c=>c==='mood'||c==='body'?'health':c).filter((c,i,a)=>M_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);M_ORDER.forEach(c=>{if(o.indexOf(c)<0)o.push(c)});return o}
 const mamaTiles=()=>mamaOrder().filter(c=>!(c==='period'&&pregOn()));
 /* Edit tiles for the Baby tab (hub) and the pregnancy Home (preg): each phone switches cards on or off (history is kept).
    Defaults: everything on, except Contractions before week 34 (it turns on by itself from week 34 unless switched off). */
@@ -5667,7 +5701,7 @@ function tileOn(k,c){const m=tileVisMap(k);if(typeof m[c]==='boolean')return m[c
   return true}
 const TILE_NAMES={hub:{sleepplan:'Sleep plan',goals:'Overview',growth:'Growth',moments:'Moments',milestones:'Journey',achievements:'Achievements'},
   preg:{contr:'Contractions',mama:'Mama Care',kicks:'Kicks',appts:'Check-ups',bump:'Bump diary',names:'Names',bag:'Hospital bag'},
-  mama:{mood:'Mood',period:'Period',body:'Body',village:'Village'}};
+  mama:{health:'Health',period:'Period',village:'Village'}};
 function pregOrder(){let o=null;try{o=JSON.parse(lsGet('bl.pOrder')||'null')}catch(e){}
   o=(Array.isArray(o)?o:[]).filter((c,i,a)=>P_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);P_ORDER.forEach(c=>{if(o.indexOf(c)<0)o.push(c)});return o}
 const bagKey=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);
@@ -5680,7 +5714,7 @@ function bagGroups(P){const x=store.p_bagx||{};
 function pregBag(P){const d=store.p_bag||{};let n=0,done=0;bagGroups(P).forEach(G=>G.it.forEach(o=>{n++;if(d[o.k])done++}));return {n,done}}
 // a brand-new family (nothing logged, no baby, nothing planned) gets one question first; only once the server has answered
 function needOb(){return !!(S.me&&!S.join&&store.api&&store.synced&&store.pregIn&&store.babyIn&&!store.preg&&!(store.baby&&(store.baby.born||store.baby.name))&&!store.events.length&&!lsGet('bl.ob'))}
-const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama','village','vpost','mmood','mbody','privacy','pdel','pnew','myreports','inbox']);
+const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama','village','vpost','mhealth','mmood','mbody','privacy','pdel','pnew','myreports','inbox']);
 function pregRoute(){
   if(pregOn()){const m={baby:'pweek',log:'plog'}[S.view];if(m)S.view=m;else if(PREG_OK.indexOf(S.view)<0)S.view='home'}
   else if(PREG_ONLY.indexOf(S.view)>=0)S.view='home';
@@ -5908,7 +5942,24 @@ const BLEED=['None','Light','Medium','Heavy'];
 const mWeights=()=>pMap('m_weight').filter(w=>+w.kg>0).sort((a,b)=>b.at-a.at);
 const symKey=t=>'h_'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_');
 function mSyms(preg){const x=store.m_sym||{};return (preg?M_SYM_P:M_SYM_B).filter(t=>!x[symKey(t)]).concat(Object.keys(x).filter(k=>k.indexOf('c_')===0&&x[k]&&x[k].t).sort((a,b)=>(x[a].at||0)-(x[b].at||0)).map(k=>x[k].t))}
-const mToday=()=>(store.m_check||{})[dayStr(Date.now())]||{};
+/* HEALTH-A: one entry a day {YYYY-MM-DD:{mood 1–5, sym[], by, at}} in meta/mcheck (older days may also carry feel, note,
+   pain, bleed: kept, not shown). "Hide from family" (HIDE-A: the same switch as Period) keeps Health on this phone only (bl.hl). */
+const H_SYM=['Headache','Nausea','Tired','Body pain','Sore breasts','Dizzy'],H_SYM_OLD={'Back pain':'Body pain','Breast pain':'Sore breasts','Tender breasts':'Sore breasts'};
+const HL_='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const H_ICON=HL_+'<path d="M12 20.5s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.5c0 5.8-7.5 10.4-7.5 10.4z"/><path d="M7.5 12.5h2.3l1.4-2.6 2 5 1.4-2.4h1.9"/></svg>';
+const H_LOCK=HL_+'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const H_IC={Headache:HL_+'<circle cx="12" cy="12" r="8"/><path d="M8 4.8l1.6 3.2-2.2 1.6M16 4.8l-1.6 3.2 2.2 1.6"/><path d="M9.5 15.5q2.5-1.5 5 0"/></svg>',
+  Nausea:HL_+'<circle cx="12" cy="12" r="8"/><path d="M8.5 10.5l2 1-2 1M15.5 10.5l-2 1 2 1"/><path d="M8.5 16q1-1 2 0t2 0 2 0 1.5 0"/></svg>',
+  Tired:HL_+'<circle cx="12" cy="12" r="8"/><path d="M8.5 11q1.5 1 3 0M12.5 11q1.5 1 3 0"/><path d="M10.5 15.5h3"/><path d="M17 3.5h3l-3 3h3"/></svg>',
+  'Body pain':HL_+'<path d="M13 3L6 13h5l-1 8 8-11h-5z"/></svg>',
+  'Sore breasts':HL_+'<path d="M3.5 9.5c0 4 2 6.5 4.6 6.5 2.3 0 3.9-1.9 3.9-4.5 0 2.6 1.6 4.5 3.9 4.5 2.6 0 4.6-2.5 4.6-6.5"/><path d="M3.5 9.5q4.3-.6 8.5 2 4.2-2.6 8.5-2"/><path d="M6.5 4l1.2 5.6M17.5 4l-1.2 5.6"/></svg>',
+  Dizzy:HL_+'<path d="M10.5 12a2.5 2.5 0 0 1 5 0 5 5 0 0 1-10 0 7.5 7.5 0 0 1 15 0"/></svg>'};
+function hData(){let d;if(pdOnlyMe()){try{d=JSON.parse(lsGet('bl.hl')||'{}')||{}}catch(e){d={}}}else d=store.m_check||{};
+  const o={};Object.keys(d).forEach(k=>{const x=d[k];if(x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(k))o[k]=x.sym&&x.sym.some(y=>H_SYM_OLD[y])?Object.assign({},x,{sym:x.sym.map(y=>H_SYM_OLD[y]||y).filter((y,i,a)=>a.indexOf(y)===i)}):x});return o}
+function hPut(patch){   // {day:{…}} adds or changes, {day:null} removes
+  if(pdOnlyMe()){const d=hData();Object.keys(patch).forEach(k=>{if(patch[k])d[k]=patch[k];else delete d[k]});lsSet('bl.hl',JSON.stringify(d));render();return Promise.resolve(true)}
+  if(!store.api)return Promise.resolve(false);return safe(store.api.mergeMeta('mcheck',patch))}
+const mToday=()=>hData()[dayStr(Date.now())]||{};
 function mGuide(){   // a gentle guide by weeks (IOM ranges by weight before pregnancy)
   const pr=store.m_prof||{},pre=+pr.pre,h=+pr.h;if(!pregOn()||!pre||!h)return null;
   const bmi=pre/Math.pow(h/100,2),R=bmi<18.5?[12.5,18]:bmi<25?[11.5,16]:bmi<30?[7,11.5]:[5,9],w=Math.max(0,Math.min(40,pregInfo().wk));
@@ -6035,7 +6086,7 @@ function pcalView(){
   }
   // settings
   const me=pdOnlyMe(),rem=lsGet('bl.pdRem')==='1';
-  h+='<div class="lbl" style="margin:0">Who sees it</div><div class="pcpriv"><button class="'+(!me?'on':'')+'" data-a="pdPriv" data-v="both"><i class="rd"></i><span><b>Both of us</b><small>Shared with your family’s phones and backed up</small></span></button><button class="'+(me?'on':'')+'" data-a="pdPriv" data-v="me"><i class="rd"></i><span><b>Only on this phone</b><small>Not shared and not backed up</small></span></button></div>';
+  h+='<button class="ehrow hhide" data-a="hHide" role="switch" aria-checked="'+me+'"><span class="tt"><b>Hide from family</b><small>Health and Period stay on this phone only</small></span><i class="sw'+(me?' on':'')+'" aria-hidden="true"></i></button>';
   if(!me&&FAMILY){const hu=pdHu();
     h+='<div class="lbl" style="margin:0">Gentle heads-ups for your partner</div><div class="pcpriv">'+[['off','Off','No notes'],['pre','Before it starts','About a week, 3 days and 1 day before'],['all','Before and during','Also day 1, day 2 and when it ends']].map(([v,b,sm])=>'<button class="'+(hu===v?'on':'')+'" data-a="pdHu" data-v="'+v+'"><i class="rd"></i><span><b>'+b+'</b><small>'+sm+'</small></span></button>').join('')+'</div>'+
       '<p class="fine" style="margin:0">One short note at most a day, 9:00–20:00, on their iPhone. Never about a late period.</p>'}
@@ -6051,83 +6102,48 @@ async function pdRemSchedule(){
   try{await LN.cancel({notifications:[{id:9996}]});if(ok)await LN.schedule({notifications:[{id:9996,title:'Period may start soon',body:'Around '+pdNice(I.next)+'. A gentle guide.',schedule:{at:new Date(at),allowWhileIdle:true}}]})}catch(e){console.warn(e)}
 }
 function mamaView(){
-  const preg=pregOn(),t=mToday(),W=mWeights(),day=dayStr(Date.now()),vit=(store.m_vit||{})[day];
+  const preg=pregOn(),t=mToday();
   let h=header()+'<div class="cathead c-mama"><span class="ic" aria-hidden="true">'+PIC.heart+'</span><h1>Mama</h1></div>';
   const tile=(k,cls,ic,name,sub,v)=>'<button class="tile '+cls+'" data-a="go" data-v="'+v+'" data-k="'+k+'"><span class="ic">'+ic+'</span><span class="tt"><b>'+name+'</b><small>'+sub+'</small></span><span class="chev">›</span></button>';
-  const sym=(t.sym||[]).slice(0,2).join(', '),last=W[0];
+  const sym=(t.sym||[]).slice(0,2).join(', ');
   const I=preg?null:pdInfo(),pd=!I?'':I.on?'Day '+I.day+(I.D[I.today]?' · logged today':' · log today'):!I.starts.length?'First period back · Log it':(()=>{const n=pdDiff(I.today,I.next);return n>1?'Next in '+n+' days':n===1?'Next: tomorrow':n===0?'Next: today':'Any day now'})();
-  const T={mood:['m-mood',PIC.smile,'Mood',t.mood?'Today: '+MOOD[t.mood-1]:preg?'How do you feel today?':'How are you today?','mmood'],
+  const T={health:['m-health',H_ICON,'Health',t.mood?'Today: '+MOOD[t.mood-1]+(sym?' · '+esc(sym):''):preg?'How do you feel today?':'How are you today?','mhealth'],
     period:['m-period',P_DROP,'Period',pd,'pcal'],
-    body:['m-body',PIC.body,'Body',sym?'Today: '+esc(sym):last&&!mHideW()?'Last '+fmtN(+last.kg,1)+' kg'+(vit?' · vitamin ✓':''):'Symptoms, weight, vitamin','mbody'],
     village:['m-vg',PIC.talk,'Village','Anonymous chat with parents','village']};
   h+='<div class="hub" data-sort="mama">'+mamaTiles().filter(k=>tileOn('mama',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink" data-a="etOpen" data-v="mama">✎ Edit tiles</button>';
   return h;
 }
-function mMoodView(){
-  const preg=pregOn(),t=mToday(),q='How '+(preg?'do you feel':'are you')+' today?',N=S.mdR||30,feel=t.feel||[];
-  let h=header()+'<div class="cathead m-mood"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+PIC.smile+'</span><h1>Mood</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
-  h+='<div class="mdc"><h3>'+q+'</h3><div class="mfaces">'+MOOD.map((m,i)=>'<button class="'+(t.mood===i+1?'on':'')+'" data-a="mMood" data-v="'+(i+1)+'" aria-pressed="'+(t.mood===i+1)+'">'+moodFace(i)+m+'</button>').join('')+'</div></div>';
-  // optional, below the one-tap faces
-  h+='<div class="lbl" style="margin:0">Anything on your mind? <em class="op">optional</em></div><div class="chips">'+M_FEEL.map(x=>opt(x,feel.indexOf(x)>=0,'mFeel',x)).join('')+'</div>';
-  if(S.mNote)h+='<div class="amtrow"><input class="txt" id="m-note" type="text" maxlength="200" placeholder="A few words for today" autocomplete="off" value="'+esc(t.note||'')+'"><button class="addamt" data-a="mNoteSave">Save</button></div>';
-  else if(t.note)h+='<button class="mnote" data-a="mNote"><span>'+esc(t.note)+'</span><i>Edit</i></button>';
-  else h+='<button class="pg-pill" data-a="mNote" style="align-self:flex-start">+ Add a note</button>';
-  const C=moodChart(N);
-  h+='<div class="mmcard"><div class="mmtop"><span class="lbl">Your mood</span><small>Last '+(N===14?'2 weeks':N===30?'30 days':'3 months')+'</small></div>'+
-    '<div class="seg s3">'+[[14,'2 weeks'],[30,'30 days'],[90,'3 months']].map(([v,l])=>opt(l,N===v,'mdR',v)).join('')+'</div>'+
-    '<div class="mdch"><div class="ax">'+moodFace(4)+moodFace(0)+'</div><div class="pl">'+C.svg+'</div></div>'+(C.kind?'<p class="fine" style="margin:0;font-weight:800">'+C.kind+'</p>':'')+'</div>';
-  // Talk to someone is always here; after a few low days it comes with a kind word
-  const recent=Object.keys(store.m_check||{}).sort().slice(-5).map(k=>store.m_check[k]).filter(x=>x&&x.mood),low=recent.filter(x=>x.mood<=2).length;
+function mHealthView(){
+  const preg=pregOn(),H=hData(),today=dayStr(Date.now()),yd=dayStr(Date.now()-864e5),sel=S.hDay&&S.hDay<today?S.hDay:today,have=H[sel],isT=sel===today;
+  const mood=S.hMood||(have&&have.mood)||0,sym=S.hSym||(have&&have.sym)||[];
+  let h=header()+'<div class="cathead m-health"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+H_ICON+'</span><h1>Health</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px"><div class="hc">';
+  // the day: today's face in the glowing circle, ‹ › to look back and fill in a day you missed
+  const ld=new Date(pdMs(sel)).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),wd=new Date(pdMs(sel)).toLocaleDateString(undefined,{weekday:'long'});
+  h+='<div class="pdhero"><span class="pdart hart'+(have?' on':'')+'"><i class="gl" aria-hidden="true"></i>'+(mood?moodFace(mood-1):'<span class="q" aria-hidden="true">?</span>')+'<i class="gsh" aria-hidden="true"></i></span><span class="wk-range">'+esc(ld)+'</span>'+
+    '<div class="wk-nav hnav"><button data-a="hDay" data-v="'+dayStr(pdMs(sel)-864e5)+'" aria-label="Previous day"><i class="gsh" aria-hidden="true"></i><span class="ar">‹</span></button><b'+(isT||sel===yd?'':' class="sm"')+'>'+(isT?'Today':sel===yd?'Yesterday':esc(wd))+'</b><button data-a="hDay" data-v="'+dayStr(pdMs(sel)+864e5)+'"'+(isT?' disabled':'')+' aria-label="Next day"><i class="gsh" aria-hidden="true"></i><span class="ar">›</span></button></div>'+
+    (isT?'':'<div class="pdpills"><button class="wk-pill hback" data-a="hDay" data-v="'+today+'">Back to today ›</button></div>')+'</div>';
+  h+='<div class="lbl" style="margin:0">'+(isT?'How are you?':'How were you?')+'</div><div class="mfaces">'+MOOD.map((m,i)=>'<button class="'+(mood===i+1?'on':'')+'" data-a="hMood" data-v="'+(i+1)+'" aria-pressed="'+(mood===i+1)+'">'+moodFace(i)+m+'</button>').join('')+'</div>';
+  h+='<div class="lbl" style="margin:0">Anything bothering you?</div><div class="hsym">'+H_SYM.map(x=>'<button class="'+(sym.indexOf(x)>=0?'on':'')+'" data-a="hSym" data-v="'+esc(x)+'" aria-pressed="'+(sym.indexOf(x)>=0)+'">'+H_IC[x]+esc(x)+'</button>').join('')+'</div>';
+  const changed=have&&(mood!==have.mood||sym.slice().sort().join()!==(have.sym||[]).slice().sort().join());
+  h+=have&&!changed&&have.mood?'<button class="hgo done" data-a="hLog">✓ Logged'+(isT?' today':sel===yd?' yesterday':'')+' · '+MOOD[have.mood-1]+'</button>'
+    :'<button class="hgo" data-a="hLog"'+(mood?'':' disabled')+'>'+(have?'Save changes':'Log health')+'</button>';
+  if(have)h+='<button class="pdrm" data-a="hDel" data-v="'+sel+'">Remove this day</button>';
+  // optional, below the button
+  const me=pdOnlyMe();
+  h+='<button class="ehrow hhide" data-a="hHide" role="switch" aria-checked="'+me+'"><span class="tt"><b>Hide from family</b><small>Health and Period stay on this phone only</small></span><i class="sw'+(me?' on':'')+'" aria-hidden="true"></i></button></div>';
+  // the last 7 days, a face for each day logged; tap one to open it
+  h+='<div class="lbl" style="margin:0">Last 7 days</div><div class="hwk">';
+  for(let i=6;i>=0;i--){const k=dayStr(Date.now()-i*864e5),x=H[k],d=new Date(pdMs(k)).toLocaleDateString(undefined,{weekday:'short'}).slice(0,2);
+    h+='<button class="'+(k===sel?'on':'')+'" data-a="hDay" data-v="'+k+'" aria-label="'+esc(pdNice(k))+(x&&x.mood?', '+MOOD[x.mood-1]:'')+'">'+(x&&x.mood?moodFace(x.mood-1):'<i aria-hidden="true"></i>')+esc(d)+'</button>'}
+  h+='</div>';
+  // after a few low days, a kind word and someone to talk to
+  const recent=Object.keys(H).sort().slice(-5).map(k=>H[k]).filter(x=>x&&x.mood),low=recent.filter(x=>x.mood<=2).length;
   const talk='<button class="helprow" data-a="mTalk"><span class="hi">i</span>Talk to someone<span class="chev">'+(S.mTalk?'Hide':'›')+'</span></button>'+
     (S.mTalk?'<div class="helps"><span>In Singapore, any time:</span><ul><li>Samaritans of Singapore: 1767 (24 hours)</li><li>IMH Mental Health Helpline: 6389 2222 (24 hours)</li></ul><span>Or tell your partner, your doctor or midwife how you feel.</span></div>':'');
-  h+=low>=2?'<div class="msup"><b>It’s okay to ask for help</b><span>'+(preg?'Pregnancy can bring big feelings.':'Feeling low for a while can happen after a baby.')+' Talking helps.</span>'+talk+'</div>':talk;
-  return h+'</div>';
-}
-function mBodyView(){
-  const preg=pregOn(),t=mToday(),W=mWeights(),G=mGuide(),now=Date.now(),day=dayStr(now),vit=(store.m_vit||{})[day];
-  let h=header()+'<div class="cathead m-body"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+PIC.body+'</span><h1>Body</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
-  const SY=mSyms(preg),sel=t.sym||[];
-  h+='<div class="aphead"><div class="lbl">'+(preg?'Anything today?':'How is your body today?')+'</div><button class="apedit" data-a="mSymEd">'+(S.mSymEd?'Done':'Edit')+'</button></div><div class="chips">'+
-    SY.map(x=>S.mSymEd?opt('✕ '+esc(x),false,'mSymDel',x):opt(esc(x),sel.indexOf(x)>=0,'mSym',x)).join('')+(S.mSymNew||S.mSymEd?'':opt('+ Add',false,'mSymNew','1'))+'</div>';
-  if(S.mSymNew)h+='<div class="amtrow"><input class="txt" id="m-sym" type="text" maxlength="30" placeholder="Something else" autocomplete="off"><button class="addamt" data-a="mSymAdd">Add</button></div>';
-  const hideW=mHideW();
-  if(S.mSymEd)h+='<button class="ehrow" data-a="mHideW" role="switch" aria-checked="'+!hideW+'" style="padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)"><span class="tt"><b>Show weight</b><small>On this phone</small></span><i class="sw'+(hideW?'':' on')+'" aria-hidden="true"></i></button>';
-  if(!preg){
-    h+='<div class="mmcard"><div class="mmtop"><span class="lbl">Pain</span><small>0 none · 10 worst</small></div><div class="mmstep"><button data-a="mPain" data-v="-1" aria-label="Less">−</button><b>'+(t.pain!=null?t.pain:'–')+'</b><button data-a="mPain" data-v="1" aria-label="More">+</button></div></div>';
-    // bleeding after birth: only the first 12 weeks; periods have their own place
-    const bd=store.baby&&store.baby.born?ageDays(store.baby.born):null;
-    if(bd==null||bd<=84)h+='<div class="lbl" style="margin:0">Bleeding after birth</div><div class="seg" style="grid-template-columns:repeat(4,1fr)">'+BLEED.map(b=>opt(b,t.bleed===b,'mBleed',b)).join('')+'</div><p class="fine" style="margin:-6px 0 0">Shows for the first 12 weeks. Periods live in Period.</p>';
-  }
-  const pf=(store.m_pf||{})[day];
-  h+='<div class="lbl" style="margin:0">Every day</div><div class="mticks"><button class="mvit'+(vit?' on':'')+'" data-a="mVit" role="checkbox" aria-checked="'+!!vit+'"><i aria-hidden="true">'+(vit?'✓':'')+'</i>'+(preg?'Prenatal vitamin':'Vitamin')+'</button>'+
-    '<button class="mvit'+(pf?' on':'')+'" data-a="mPf" role="checkbox" aria-checked="'+!!pf+'"><i aria-hidden="true">'+(pf?'✓':'')+'</i>Pelvic floor</button></div>';
-  // weight: − / + then the log button; the guide and chart below
-  const last=W[0],kg=S.mKg!=null?S.mKg:last?+last.kg:(+((store.m_prof||{}).pre)||60);
-  const gain=G&&last?(+last.kg-G.pre):null;
-  if(!hideW){h+='<div class="mmcard"><div class="mmtop"><span class="lbl">Weight</span><small>'+(last?'Last '+fmtN(+last.kg,1)+' kg · '+esc(dayLabel(last.at)):'Not logged yet')+'</small></div>'+
-    '<div class="mmstep"><button data-a="mKg" data-v="-1" aria-label="0.1 kg less">−</button><b>'+fmtN(kg,1)+' kg</b><button data-a="mKg" data-v="1" aria-label="0.1 kg more">+</button></div>'+
-    '<button class="addnow" data-a="mKgLog" style="min-height:56px;font-size:20px;margin:0">Log weight</button>'+
-    (G?'<p class="fine" style="margin:0">'+(gain!=null?(gain>=0?'+':'')+fmtN(gain,1)+' kg since before pregnancy · ':'')+'guide '+fmtN(G.lo,1)+'–'+fmtN(G.hi,1)+' kg by now. A gentle guide, not a test.</p>'
-      :preg?'<button class="setlink" data-a="mProf" style="margin:0">'+(S.mProf?'Hide':'Show a gentle guide range')+'<span>›</span></button>':'')+
-    (S.mProf&&preg?'<div class="mmstep"><button data-a="mPre" data-v="-1" aria-label="Less">−</button><b>'+fmtN(+((store.m_prof||{}).pre)||60,1)+' kg</b><button data-a="mPre" data-v="1" aria-label="More">+</button></div><p class="fine" style="margin:-4px 0 0;text-align:center">Weight before pregnancy</p>'+
-      '<div class="mmstep"><button data-a="mH" data-v="-1" aria-label="Less">−</button><b>'+(+((store.m_prof||{}).h)||160)+' cm</b><button data-a="mH" data-v="1" aria-label="More">+</button></div><p class="fine" style="margin:-4px 0 0;text-align:center">Height</p>':'')+
-    mChart(W,G)+(preg?'':'<p class="fine" style="margin:0">Your own line, no targets. Hide weight any time in Edit.</p>')+'</div>';
-  if(W.length)h+='<div class="pg-check">'+W.slice(0,4).map(w=>'<div class="swipe one'+(S.swipeOpen==='mw:'+w.id?' open':'')+'" data-id="mw:'+w.id+'" data-w="88"><div class="acts"><button class="act-del" data-a="mKgDel" data-v="'+w.id+'">Delete</button></div><button class="pgr" style="justify-content:space-between"><b>'+fmtN(+w.kg,1)+' kg</b><span style="color:var(--muted);font-weight:800;font-size:14px">'+esc(dayLabel(w.at))+'</span></button></div>').join('')+'</div>';}
-  // body diary: check-ups, blood pressure, walks… pick what → a few words → the big button
-  const DY=pMap('m_diary').filter(x=>x&&x.t).sort((a,b)=>b.at-a.at);
-  h+='<div class="aphead"><div class="lbl">Body diary</div><button class="apedit" data-a="mDy">'+(S.mDy?'Cancel':'+ Add')+'</button></div>';
-  if(S.mDy){const k=S.mDyT||M_DIARY[0][0],ph=(M_DIARY.find(x=>x[0]===k)||['',''])[1];
-    h+='<div class="chips">'+M_DIARY.map(([x])=>opt(x,k===x,'mDyT',x)).join('')+'</div>'+
-      (ph?'<input class="txt" id="m-dy" type="text" maxlength="60" placeholder="'+esc(ph)+'" autocomplete="off">':'')+
-      '<button class="addnow" data-a="mDyAdd" style="min-height:56px;font-size:20px;margin:0">Add to diary</button>'}
-  else if(!DY.length)h+='<p class="fine" style="margin:-4px 0 0">Check-ups, blood pressure, walks and more.</p>';
-  if(DY.length){const show=S.mDyAll?DY:DY.slice(0,4);
-    h+='<div class="pg-check">'+show.map(x=>'<div class="swipe one'+(S.swipeOpen==='md:'+x.id?' open':'')+'" data-id="md:'+x.id+'" data-w="88"><div class="acts"><button class="act-del" data-a="mDyDel" data-v="'+x.id+'">Delete</button></div><button class="pgr mdy"><span class="tt"><b>'+esc(x.t)+'</b>'+(x.d?'<small>'+esc(x.d)+'</small>':'')+'</span><em>'+esc(dayLabel(x.at))+'</em></button></div>').join('')+'</div>';
-    if(DY.length>4)h+='<button class="qlink" data-a="mDyAll">'+(S.mDyAll?'Show fewer':'Show all '+DY.length)+'</button>'}
-  // calm guidance
+  if(low>=2)h+='<div class="msup"><b>It’s okay to ask for help</b><span>'+(preg?'Pregnancy can bring big feelings.':'Feeling low for a while can happen after a baby.')+' Talking helps.</span>'+talk+'</div>';
   h+='<button class="helprow" data-a="mHelp"><span class="hi">i</span>When to get help<span class="chev">'+(S.mHelp?'Hide':'›')+'</span></button>';
-  if(S.mHelp)h+=preg?'<div class="helps"><b>When to get help</b><span>Most changes in pregnancy are normal. Contact your hospital or midwife if you notice:</span><ul><li>Bleeding</li><li>A bad headache or blurred vision</li><li>Sudden swelling of face or hands</li><li>Baby moving less than usual</li><li>Waters breaking before 37 weeks</li></ul>'+SOSNOTE+'<p class="fine" style="margin:0">Source: NHS, HealthHub Singapore.</p></div>'
-    :'<div class="helps"><b>When to get help</b><span>Recovery takes time. Contact your doctor if you notice:</span><ul><li>Heavy bleeding (a pad an hour) or clots bigger than an egg</li><li>A fever or chills</li><li>Chest pain or trouble breathing</li><li>One leg painful, red or swollen</li><li>A bad headache or changes in your vision</li><li>A red, hot, painful spot on a breast</li><li>Thoughts of harming yourself or your baby</li></ul>'+SOSNOTE+'<p class="fine" style="margin:0">Source: March of Dimes, AIM, NHS.</p></div>';
+  if(S.mHelp)h+=(preg?'<div class="helps"><b>When to get help</b><span>Contact your hospital or midwife if you notice:</span><ul><li>Bleeding</li><li>A bad headache or blurred vision</li><li>Sudden swelling of face or hands</li><li>Baby moving less than usual</li><li>Waters breaking before 37 weeks</li></ul>'+SOSNOTE+'<p class="fine" style="margin:0">Source: NHS, HealthHub Singapore.</p></div>'
+    :'<div class="helps"><b>When to get help</b><span>Recovery takes time. Contact your doctor if you notice:</span><ul><li>Heavy bleeding (a pad an hour) or clots bigger than an egg</li><li>A fever or chills</li><li>Chest pain or trouble breathing</li><li>One leg painful, red or swollen</li><li>A bad headache or changes in your vision</li><li>A red, hot, painful spot on a breast</li><li>Thoughts of harming yourself or your baby</li></ul>'+SOSNOTE+'<p class="fine" style="margin:0">Source: March of Dimes, AIM, NHS.</p></div>')+(low>=2?'':talk);
   return h+'</div>';
 }
 /* ---------- SLEEPPLAN-A: today's sleep plan. Built from her own day (naps logged today) and the same awake times as
@@ -6263,7 +6279,7 @@ function pregSetCard(card,row,link){
   if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
   return '';
 }
-Object.assign(VIEWS,{privacy:privacyView,pdel:pdelView,pnew:pnewView,village:vgView,vpost:vgPostView,myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,mama:mamaView,mmood:mMoodView,mbody:mBodyView,pcal:pcalView,sleepplan:sleepPlanView,names:namesView});
+Object.assign(VIEWS,{privacy:privacyView,pdel:pdelView,pnew:pnewView,village:vgView,vpost:vgPostView,myreports:myReportsView,inbox:inboxView,pweek:pweekView,plog:plogView,kicks:kicksView,appts:apptsView,bump:bumpView,bumptl:bumpTlView,bag:bagView,contr:contrView,edittiles:editTilesView,mama:mamaView,mhealth:mHealthView,mmood:mHealthView,mbody:mHealthView,pcal:pcalView,sleepplan:sleepPlanView,names:namesView});
 setTimeout(()=>{let b=null;try{b=sessionStorage.getItem('bl.bye');sessionStorage.removeItem('bl.bye')}catch(e){}if(b)toast(b==='moved'?'New family link ready. Share it with your partner.':'Everything was deleted from Goldfox.')},1500);
 const pHarvest=()=>{const d=document.getElementById('ap-d'),t=document.getElementById('ap-t');if(d)S.apD=d.value;if(t)S.apTm=t.value};
 Object.assign(ACT,{
@@ -6383,15 +6399,30 @@ Object.assign(ACT,{
     if(await pdPut({[sel]:o})){const J=pdInfo(),per=J.per.find(x=>x.indexOf(sel)>=0);toast((old?'Saved':'Logged')+' · Day '+(per?pdDiff(per[0],sel)+1:1)+' · '+P_FLOW[flow],()=>pdPut({[sel]:old}))}},
   pdDel(v){if(pdInfo().D[v])askRemoveDay(v)},
   pdNo(){S.askDay=null;sheetEl.hidden=true;sheetEl.innerHTML=''},
-  pdYes(){const v=S.askDay;S.askDay=null;sheetEl.hidden=true;sheetEl.innerHTML='';if(v)ACT.pdRm(v)},
+  pdYes(){const v=S.askDay;S.askDay=null;sheetEl.hidden=true;sheetEl.innerHTML='';if(v)(S.askKind==='h'?ACT.hRm:ACT.pdRm)(v)},
   async pdRm(v){const old=pdInfo().D[v];if(!old)return;S.pdFlow=null;S.pdSym=null;if(S.pdDay===v)S.pdDay=null;if(await pdPut({[v]:null}))toast('Removed '+pdNice(v),()=>pdPut({[v]:old}))},
   pcTab(v){S.pcTab=v;render()},
   pcM(v){S.pcM=Math.min(0,(S.pcM||0)+ +v);render()},
   async pcTap(v){const D=pdInfo().D,old=D[v];if(old)askRemoveDay(v);else if(await pdPut({[v]:{flow:2,sym:[],by:S.me||'',at:Date.now()}}))toast('Added '+pdNice(v)+' · Medium',()=>pdPut({[v]:null}))},
-  async pdPriv(v){const me=pdOnlyMe();if((v==='me')===me)return;const D=pdData();
-    if(v==='me'){lsSet('bl.pd',JSON.stringify(D));lsSet('bl.pdPriv','me');const gone={_hu:null};Object.keys(D).forEach(k=>{gone[k]=null});if(store.api)await safe(store.api.mergeMeta('mperiod',gone));toast('Now only on this phone')}
-    else{lsSet('bl.pdPriv','both');if(Object.keys(D).length&&store.api)await safe(store.api.mergeMeta('mperiod',D));lsSet('bl.pd','');toast('Now shared with your family')}
+  // HIDE-A: one switch for Health and Period. On: both move to this phone only (not shared, not backed up); off: back to the family
+  async pdPriv(v){const me=pdOnlyMe();if((v==='me')===me)return;const D=pdData(),H=hData();
+    if(v==='me'){lsSet('bl.pd',JSON.stringify(D));lsSet('bl.hl',JSON.stringify(H));lsSet('bl.pdPriv','me');const gone={_hu:null},hg={};Object.keys(D).forEach(k=>{gone[k]=null});Object.keys(H).forEach(k=>{hg[k]=null});
+      if(store.api){await safe(store.api.mergeMeta('mperiod',gone));if(Object.keys(hg).length)await safe(store.api.mergeMeta('mcheck',hg))}toast('Hidden from family')}
+    else{lsSet('bl.pdPriv','both');if(store.api){if(Object.keys(D).length)await safe(store.api.mergeMeta('mperiod',D));if(Object.keys(H).length)await safe(store.api.mergeMeta('mcheck',H))}lsSet('bl.pd','');lsSet('bl.hl','');toast('Shared with your family')}
     render()},
+  hHide(){return ACT.pdPriv(pdOnlyMe()?'both':'me')},
+  hDay(v){const t=dayStr(Date.now());S.hDay=v&&v<t?v:null;S.hMood=null;S.hSym=null;render()},
+  hMood(v){S.hMood=+v;render()},
+  hSym(v){const sel=S.hDay||dayStr(Date.now()),a=(S.hSym||(hData()[sel]||{}).sym||[]).slice(),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);S.hSym=a;render()},
+  async hLog(){const sel=S.hDay||dayStr(Date.now()),old=hData()[sel]||null,mood=S.hMood||(old&&old.mood);if(!mood)return toast('Pick a face first.',null,true);
+    const o=Object.assign({},old||{},{mood,sym:S.hSym||(old&&old.sym)||[],by:S.me||'',at:(old&&old.at)||Date.now()});S.hMood=null;S.hSym=null;try{buzz(12)}catch(e){}
+    if(await hPut({[sel]:o}))toast((old?'Saved':'Logged')+' · in the event log');render()},
+  hDel(v){if(hData()[v])askRemoveDay(v,'h')},
+  async hRm(v){const old=hData()[v];if(!old)return;S.hMood=null;S.hSym=null;if(await hPut({[v]:null}))toast('Removed '+pdNice(v),()=>hPut({[v]:old}))},
+  // a Health or Period row in the Event log opens that day, ready to change
+  mlOpen(v){const k=String(v).slice(2),t=dayStr(Date.now());
+    if(v[0]==='h'){S.hDay=k<t?k:null;S.hMood=null;S.hSym=null;go('mhealth')}
+    else{S.pdDay=k;S.pdFlow=null;S.pdSym=null;S.pdOpen=true;go('pcal')}},
   pnoteSet(v){lsSet('bl.pnote',v);pushSave({pnote:v==='on'});if(v==='on')pushStart(true);render()},
   pdRem(){const on=lsGet('bl.pdRem')!=='1';lsSet('bl.pdRem',on?'1':'0');if(on&&LN)LN.requestPermissions().catch(()=>{});pdRemSig='';render()},
   pdHelp(){S.pdHelp=!S.pdHelp;render()},
@@ -6778,7 +6809,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='311';
+const VERSION='312';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
