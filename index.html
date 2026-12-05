@@ -174,8 +174,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 .hsym{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hsym button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-weight:900;font-size:14.5px;color:var(--fg);line-height:1.15}
 .hsym svg{width:26px;height:26px;color:var(--hl)}.hsym button.on{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 18%,var(--card))}
-.hgo{width:100%;min-height:60px;border-radius:18px;background:var(--hl);color:#fff;font-size:21px;font-weight:900}
-.hgo.done{background:var(--card);color:var(--hl);border:2px solid var(--hl);font-size:18px}.hgo:disabled{opacity:.45}
+.hlgo{width:100%;min-height:60px;border-radius:18px;background:var(--hl);color:#fff;font-size:21px;font-weight:900}
+.hlgo.done{background:var(--card);color:var(--hl);border:2px solid var(--hl);font-size:18px}
 .hhide{padding:12px 14px!important;border-radius:16px;background:var(--card)!important;border:1px solid var(--line)!important}
 .hwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .hwk button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:900;color:var(--muted);padding:5px 0;border-radius:12px;min-width:0}
@@ -6177,8 +6177,8 @@ function mHealthView(){
   h+='<div class="lbl" style="margin:0">'+(isT?'How are you?':'How were you?')+'</div><div class="mfaces">'+MOOD.map((m,i)=>'<button class="'+(mood===i+1?'on':'')+'" data-a="hMood" data-v="'+(i+1)+'" aria-pressed="'+(mood===i+1)+'">'+moodFace(i)+m+'</button>').join('')+'</div>';
   h+='<div class="lbl" style="margin:0">Anything bothering you?</div><div class="hsym">'+H_SYM.map(x=>'<button class="'+(sym.indexOf(x)>=0?'on':'')+'" data-a="hSym" data-v="'+esc(x)+'" aria-pressed="'+(sym.indexOf(x)>=0)+'">'+H_IC[x]+esc(x)+'</button>').join('')+'</div>';
   const changed=have&&(mood!==have.mood||sym.slice().sort().join()!==(have.sym||[]).slice().sort().join());
-  h+=have&&!changed&&have.mood?'<button class="hgo done" data-a="hLog">✓ Logged'+(isT?' today':sel===yd?' yesterday':'')+' · '+MOOD[have.mood-1]+'</button>'
-    :'<button class="hgo" data-a="hLog"'+(mood?'':' disabled')+'>'+(have?'Save changes':'Log health')+'</button>';
+  h+=have&&!changed&&have.mood?'<button class="hlgo done" data-a="hLog">✓ Logged'+(isT?' today':sel===yd?' yesterday':'')+' · '+MOOD[have.mood-1]+'</button>'
+    :'<button class="hlgo" data-a="hLog">'+(have?'Save changes':'Log health')+'</button>';
   if(have)h+='<button class="pdrm" data-a="hDel" data-v="'+sel+'">Remove this day</button>';
   // optional, below the button
   const me=pdOnlyMe();
@@ -6862,7 +6862,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='313';
+const VERSION='314';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
