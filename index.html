@@ -874,7 +874,10 @@ html.gest *,html.gest *::before,html.gest *::after{animation-play-state:paused!i
 .vgwel i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,#6C5CE7 14%,var(--card));color:#6C5CE7}.vgwel i svg{width:22px;height:22px}
 .vgsos{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border-radius:16px;background:color-mix(in srgb,#E5484D 10%,var(--card));border:1.5px solid color-mix(in srgb,#E5484D 45%,var(--line));color:var(--fg);font-weight:800;font-size:15px;text-align:left}
 .vgsos b{background:#E5484D;color:#fff;border-radius:99px;padding:4px 10px;font-size:13px;flex:none}
-.vgnm>span{flex:none!important}.vgnm .txt{flex:1;min-width:0;text-align:left;min-height:50px;font-size:17px;font-weight:900}
+:root{--vgf:#E39A00}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--vgf:#FFC53D}}:root[data-theme="dark"]{--vgf:#FFC53D}
+.vgci.fun{background:color-mix(in srgb,var(--vgf) 20%,var(--card));color:var(--vgf)}.vgc.vgcf.fun span{color:var(--vgf)}.vgc.vgcf.fun.on{border-color:var(--vgf);background:color-mix(in srgb,var(--vgf) 18%,var(--card));color:var(--fg)}
+.vgics button.fun{color:var(--vgf)}.vgics button.fun.on{border-color:var(--vgf);background:color-mix(in srgb,var(--vgf) 18%,var(--card));color:var(--vgf);box-shadow:0 0 0 4px color-mix(in srgb,var(--vgf) 25%,transparent)}.vglbl b.fun{color:var(--vgf)!important}
+.vgsw[hidden]{display:none}.vgnm>span{flex:none!important}.vgnm .txt{flex:1;min-width:0;text-align:left;min-height:50px;font-size:17px;font-weight:900}
 .vgdice{width:50px;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:#6C5CE7;display:grid;place-items:center;flex:none;padding:0}.vgdice svg{width:22px;height:22px}
 .vgrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.vgrow>span{flex:1;min-width:0;display:flex;flex-direction:column}.vgrow b{font-size:16px}.vgrow small{color:var(--muted);font-weight:700;font-size:13px}.vgrow .btn{flex:none;min-height:44px;padding:0 14px}
 .vgspace{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;padding:0 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--fg);font-size:18px;font-weight:900}
@@ -5318,7 +5321,9 @@ function myReportsView(){
    Light on data: the newest 40 posts are fetched once when Village opens (and on Refresh), never a live listener.
    "Yours" remembers on this phone which posts you wrote, replied to or hugged. No notifications, ever. ---------- */
 const VG_SP={ex:'Expecting',bb:'With baby'};
-const VG_CAT={ex:[['fe','Feelings',PIC.heart],['bo','Body',PIC.you],['pl','Planning',PIC.bag]],bb:[['fe','Feelings',PIC.heart],['sl','Sleep',ICON.nap],['fd','Feeding',ICON.feeding]]};
+/* VFUN-B / VNAME-A: a happy and funny category in both spaces, with its own laughing-with-happy-tears icon in sunny yellow */
+const VG_FUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M8 8.6l2.4 1.3L8 11.2M16 8.6l-2.4 1.3 2.4 1.3"/><path d="M7.8 13.4h8.4a4.2 4.2 0 0 1-8.4 0z"/><path d="M3 12.6c-.9 1.3-1.3 2.1-1.3 2.7a1.3 1.3 0 0 0 2.6 0c0-.6-.4-1.4-1.3-2.7zM21 12.6c-.9 1.3-1.3 2.1-1.3 2.7a1.3 1.3 0 0 0 2.6 0c0-.6-.4-1.4-1.3-2.7z"/></svg>';
+const VG_CAT={ex:[['fe','Feelings',PIC.heart],['bo','Body',PIC.you],['pl','Planning',PIC.bag],['fun','Happy & funny',VG_FUN]],bb:[['fe','Feelings',PIC.heart],['sl','Sleep',ICON.nap],['fd','Feeding',ICON.feeding],['fun','Happy & funny',VG_FUN]]};
 const VG_ADJ=['Sleepy','Calm','Gentle','Brave','Kind','Quiet','Little','Soft','Sunny','Cosy','Happy','Bright'],VG_ANI=['Otter','Panda','Fox','Koala','Owl','Robin','Heron','Bear','Bunny','Deer','Seal','Wren'];
 const VG_COL=['#E0679B','#2E9E8F','#6C5CE7','#E58A2E','#3B82F6','#C0569E','#4E9A4A','#B7791F'];
 const VG_DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
@@ -5351,7 +5356,7 @@ function vgNear(sp){const st=vgStage(sp);if(!st)return null;return sp==='ex'?[st
 const vgMs=x=>x&&x.at?(typeof x.at.toMillis==='function'?x.at.toMillis():+x.at||0):0;
 function vgAgo(ms){if(!ms)return 'now';const m=Math.round((Date.now()-ms)/6e4);if(m<1)return 'now';if(m<60)return m+'m';const h=Math.round(m/60);if(h<24)return h+'h';const d=Math.round(h/24);return d<7?d+'d':dayLabel(ms)}
 const vgMine=()=>vgJ('bl.vgMine',{}),vgMineSet=o=>{const k=Object.keys(o).sort((a,b)=>(o[b].at||0)-(o[a].at||0));const n={};k.slice(0,60).forEach(x=>n[x]=o[x]);lsSet('bl.vgMine',JSON.stringify(n))};
-function vgMark(key,k,reps){const o=vgMine(),c=o[key]||{};const rank={p:3,r:2,h:1};o[key]={k:(rank[c.k]||0)>=rank[k]?c.k:k,seen:reps!=null?reps:(c.seen||0),at:Date.now()};vgMineSet(o)}
+function vgMark(key,k,reps){const o=vgMine(),c=o[key]||{};const rank={p:3,r:2,h:1};o[key]={k:(rank[c.k]||0)>=rank[k]?c.k:k,seen:reps!=null?reps:(c.seen||0),at:Date.now()};if(k==='h'||c.hg)o[key].hg=1;vgMineSet(o)}   // hg: you hugged it (kept even when you also posted or replied)
 const vgBlocked=()=>vgJ('bl.vgBlock',[]),vgHidden=()=>vgJ('bl.vgHide',[]);
 function vgVis(x){if(!x)return false;const me=window.__vg&&window.__vg.uid;if(x.uid===me)return x.hid!==true;if(x.hid===true)return false;if(x.hid!==false&&(x.flags||0)>=3)return false;
   return vgBlocked().indexOf(x.uid)<0&&vgHidden().indexOf(x.id)<0}
@@ -5359,12 +5364,12 @@ function vgNew(sp,x){const m=vgMine()[sp+'/'+x.id];return m?Math.max(0,(x.reps||
 function vgAv(name,c){const p=String(name||'?').split(' ');return '<span class="vgav" style="background:'+VG_COL[(+c||0)%VG_COL.length]+'" aria-hidden="true">'+esc((p[0]||'?')[0]+((p[1]||'')[0]||''))+'</span>'}
 const vgCat=(sp,k)=>(VG_CAT[sp]||VG_CAT.ex).find(c=>c[0]===k)||null;
 function vgCard(sp,x,full){
-  const c=vgCat(sp,x.cat),mine=vgMine()[sp+'/'+x.id],n=vgNew(sp,x),me=window.__vg&&x.uid===window.__vg.uid,hugged=mine&&mine.k==='h'||(S.vgHugs||{})[sp+'/'+x.id];
+  const c=vgCat(sp,x.cat),mine=vgMine()[sp+'/'+x.id],n=vgNew(sp,x),me=window.__vg&&x.uid===window.__vg.uid,hugged=mine&&(mine.k==='h'||mine.hg)||(S.vgHugs||{})[sp+'/'+x.id];
   let h='<div class="vgp'+(full?' full':'')+'"'+(full?'':' data-a="vgOpen" data-v="'+sp+'/'+esc(x.id)+'" role="button" tabindex="0"')+'>';
   if(S.vgYours&&!full&&mine)h+='<div class="vgme">'+(me||mine.k==='p'?'Your post':mine.k==='r'?'You replied':'You sent a hug')+(n?' · <b>'+n+' new '+(n>1?'replies':'reply')+'</b>':'')+'</div>';
   h+='<div class="vgwho">'+vgAv(x.by,x.c)+'<b>'+esc(x.by||'Someone')+'</b>'+(x.st?'<span class="vgst '+sp+'">'+esc(vgStageTxt(sp,x.st))+'</span>':'')+'<span class="vgago">'+vgAgo(vgMs(x))+'</span>'+
     (full?'<button class="vgmore" data-a="vgMore" data-v="'+sp+'/'+esc(x.id)+'" aria-label="More">'+VG_DOTS+'</button>':'')+'</div>';
-  h+='<h3>'+(c?'<span class="vgci" title="'+c[1]+'">'+c[2]+'</span>':'')+'<span>'+esc(x.t||'')+'</span></h3>';
+  h+='<h3>'+(c?'<span class="vgci'+(c[0]==='fun'?' fun':'')+'" title="'+esc(c[1])+'">'+c[2]+'</span>':'')+'<span>'+esc(x.t||'')+'</span></h3>';
   h+='<p>'+esc(full?(x.x||''):(x.x||'').slice(0,160)+((x.x||'').length>160?'…':''))+'</p>';
   if(x.vent)h+='<span class="vgvent">Just venting · no advice please</span>';
   h+='<div class="vgfoot"><button class="vghug'+(hugged?' on':'')+'" data-a="vgHug" data-v="'+sp+'/'+esc(x.id)+'" aria-label="Send a hug">'+PIC.heart+'<span>'+(x.hugs||0)+'</span></button><span class="vgrc">'+PIC.talk+'<span>'+(x.reps||0)+'</span></span>'+(n&&!S.vgYours&&!full?'<span class="vgnew">'+n+' new</span>':'')+'</div>';
@@ -5384,7 +5389,7 @@ function vgView(){
   h+='<div class="vgchips"><button class="vgc'+(Y?' on':'')+'" data-a="vgYours">Yours'+(nn?'<i>'+nn+' new</i>':'')+'</button>'+
     (near?'<button class="vgc'+(!Y&&f==='near'?' on':'')+'" data-a="vgF" data-v="near">'+near[2]+'</button>':'')+
     '<button class="vgc'+(!Y&&f==='all'?' on':'')+'" data-a="vgF" data-v="all">'+(near?(sp==='ex'?'All weeks':'All ages'):'All')+'</button>'+
-    VG_CAT[sp].map(c=>'<button class="vgc vgcf'+(!Y&&S.vgCatF===c[0]?' on':'')+'" data-a="vgCatF" data-v="'+c[0]+'"><span>'+c[2]+'</span>'+c[1]+'</button>').join('')+'</div>';
+    VG_CAT[sp].slice(-1).concat(VG_CAT[sp].slice(0,-1)).map(c=>'<button class="vgc vgcf'+(c[0]==='fun'?' fun':'')+(!Y&&S.vgCatF===c[0]?' on':'')+'" data-a="vgCatF" data-v="'+c[0]+'"><span>'+c[2]+'</span>'+esc(c[1])+'</button>').join('')+'</div>';
   if(Y){
     h+='<p class="fine" style="margin:0">Posts you wrote, replied to or hugged, in both spaces. Nothing is ever sent to your phone.</p>';
     if(!S.vgY){vgLoadYours();return h+'<div class="note">Loading…</div>'+vgAsk()}
@@ -5401,7 +5406,7 @@ function vgView(){
   h+='<button class="vgrefresh" data-a="vgRefresh">'+VG_REFRESH+'Refresh</button>';
   return h+vgAsk();
 }
-const vgAsk=()=>'<button class="vgask" data-a="vgNew">+ Ask or vent</button>';
+const vgAsk=()=>'<button class="vgask" data-a="vgNew">+ Ask or share</button>';
 function vgYoursNew(){const M=vgMine(),seen={};let n=0;const add=(sp,x)=>{const k=sp+'/'+x.id;if(seen[k]||!M[k])return;seen[k]=1;n+=vgNew(sp,x)};['ex','bb'].forEach(sp=>(((S.vg||{})[sp]||{}).list||[]).forEach(x=>add(sp,x)));(S.vgY||[]).forEach(z=>add(z[0],z[1]));return n}
 async function vgLoad(sp){S.vgLoading=S.vgLoading||{};if(S.vgLoading[sp])return;S.vgLoading[sp]=1;S.vg=S.vg||{};
   try{S.vg[sp]={list:await window.__vg.list(sp),at:Date.now()}}catch(e){console.warn('village',e);S.vg[sp]={list:[],err:1}}S.vgLoading[sp]=0;render()}
@@ -5430,12 +5435,12 @@ function vgSheet(k,v){
       '<div><i>'+PIC.heart+'</i><span>Be kind. Share, don’t diagnose.</span></div><div><i>'+VG_DOTS+'</i><span>Report or block from any post.</span></div></div>'+
       vgNameRow(me)+'<button class="vgsos" data-a="vgSos"><b>SOS</b><span>Feeling unsafe? Get help right away.</span></button><button class="btn save vgbig" data-a="vgHiOk">I’m in</button>'}
   else if(k==='new'){const C=VG_CAT[sp];S.vgNewCat=C[0][0];S.vgVent=false;
-    b=top('Ask or vent')+'<label class="vglbl" for="vg-t">Topic</label><input id="vg-t" class="txt" type="text" maxlength="100" autocomplete="off" placeholder="'+(sp==='ex'?'e.g. Hospital bag: what did you use?':'e.g. Waking every 2 hours again?')+'">'+
+    b=top('Ask or share')+'<label class="vglbl" for="vg-t">Topic</label><input id="vg-t" class="txt" type="text" maxlength="100" autocomplete="off" placeholder="'+(sp==='ex'?'e.g. Hospital bag: what did you use?':'e.g. Waking every 2 hours again?')+'">'+
       '<label class="vglbl" for="vg-x">Message</label><textarea id="vg-x" class="txt" rows="4" maxlength="2000" placeholder="Say as much or as little as you like."></textarea>'+
       '<div class="vgcare" id="vg-care" hidden><span>You don’t have to wait for replies.</span><button data-a="vgSos">SOS ›</button></div>'+
-      '<div class="vglbl">What it’s about <b id="vg-cap">'+C[0][1]+'</b></div><div class="vgics">'+C.map((c,i)=>'<button class="'+(i?'':'on')+'" data-a="vgCat" data-v="'+c[0]+'" aria-label="'+c[1]+'" aria-pressed="'+(!i)+'">'+c[2]+'</button>').join('')+'</div>'+
+      '<div class="vglbl">What it’s about <b id="vg-cap">'+C[0][1]+'</b></div><div class="vgics">'+C.map((c,i)=>'<button class="'+(c[0]==='fun'?'fun ':'')+(i?'':'on')+'" data-a="vgCat" data-v="'+c[0]+'" aria-label="'+esc(c[1])+'" aria-pressed="'+(!i)+'">'+c[2]+'</button>').join('')+'</div>'+
       '<button class="btn save vgbig" data-a="vgPost">Post as '+esc(me.n)+'</button>'+
-      '<button class="ehrow vgsw" data-a="vgVent" role="switch" aria-checked="false"><span class="tt"><b>Just need to vent</b><small>“No advice please”: only hugs and kind words.</small></span><i class="sw" aria-hidden="true"></i></button>'+
+      '<button class="ehrow vgsw" id="vg-vent" data-a="vgVent" role="switch" aria-checked="false"><span class="tt"><b>Just need to vent</b><small>“No advice please”: only hugs and kind words.</small></span><i class="sw" aria-hidden="true"></i></button>'+
       '<p class="fine" style="margin:0">Posting in '+VG_SP[sp]+'. Other parents’ experiences, not medical advice.</p>'}
   else if(k==='set'){const m=lsGet('bl.vgSp')||'auto',bl=vgBlocked().length;
     b=top('Village settings')+'<div class="vglbl">My space</div><div class="chips">'+[['auto','Auto · matches the app'],['ex','Expecting'],['bb','With baby']].map(([x,l])=>opt(l,m===x,'vgMySp',x)).join('')+'</div>'+
@@ -5482,13 +5487,14 @@ Object.assign(ACT,{
     if(S.view==='vpost')render()},
   vgMore(v){vgSheet('more',v)},
   vgNew(){if(!window.__vg)return;vgSheet('new')},
-  vgCat(v,el){S.vgNewCat=v;const c=vgCat(vgCur(),v);sheetEl.querySelectorAll('[data-a="vgCat"]').forEach(b=>{const on=b===el;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const cap=document.getElementById('vg-cap');if(cap&&c)cap.textContent=c[1]},
+  vgCat(v,el){S.vgNewCat=v;const c=vgCat(vgCur(),v);sheetEl.querySelectorAll('[data-a="vgCat"]').forEach(b=>{const on=b===el;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const cap=document.getElementById('vg-cap');if(cap&&c){cap.textContent=c[1];cap.classList.toggle('fun',v==='fun')}
+    const vs=document.getElementById('vg-vent');if(vs)vs.hidden=v==='fun'},   // happy posts don't need the vent switch
   vgVent(v,el){S.vgVent=!S.vgVent;el.setAttribute('aria-checked',S.vgVent);const i=el.querySelector('.sw');if(i)i.classList.toggle('on',S.vgVent)},
   async vgPost(){const t=(document.getElementById('vg-t')||{}).value||'',x=(document.getElementById('vg-x')||{}).value||'',T=t.trim(),X=x.trim();
     if(!T){const e=document.getElementById('vg-t');if(e)e.focus();return toast('Add a topic first.',null,true)}
     if(!X){const e=document.getElementById('vg-x');if(e)e.focus();return toast('Write a message first.',null,true)}
     if(VG_BAD.test(T+' '+X))return toast('Please reword: links and some words aren’t allowed in Village.',null,true);
-    const sp=vgCur(),me=vgMe(),o={by:me.n,c:me.c,st:vgStage(sp),cat:S.vgNewCat||VG_CAT[sp][0][0],t:T.slice(0,100),x:X.slice(0,2000),vent:!!S.vgVent};
+    const sp=vgCur(),me=vgMe(),o={by:me.n,c:me.c,st:vgStage(sp),cat:S.vgNewCat||VG_CAT[sp][0][0],t:T.slice(0,100),x:X.slice(0,2000),vent:!!S.vgVent&&S.vgNewCat!=='fun'};
     vgClose();try{const id=await window.__vg.post(sp,o);vgMark(sp+'/'+id,'p',0);S.vg=S.vg||{};const D=S.vg[sp];
       if(D&&D.list)D.list.unshift(Object.assign({id,uid:window.__vg.uid,at:Date.now(),hugs:0,reps:0,flags:0},o));S.vgF='all';S.vgCatF=null;S.vgYours=false;S.vgPeek=sp===vgMySp()?null:sp;toast('Posted as '+me.n);go('village')}
     catch(e){console.warn('village post',e);toast('Couldn’t post. Check your internet.',null,true)}},
@@ -5498,7 +5504,7 @@ Object.assign(ACT,{
     try{const rid=await window.__vg.reply(sp,id,{by:me.n,c:me.c,st:vgStage(sp),x:X.slice(0,1000)});const R=(S.vgReps||{})[sp+'/'+id]||[];
       R.push({id:rid,uid:window.__vg.uid,by:me.n,c:me.c,st:vgStage(sp),x:X.slice(0,1000),at:Date.now(),flags:0});S.vgReps[sp+'/'+id]=R;x.reps=(x.reps||0)+1;vgMark(sp+'/'+id,'r',x.reps);render()}
     catch(e){el.value=X;console.warn('village reply',e);toast('Couldn’t send. Check your internet.',null,true)}},
-  async vgHug(v){const [sp,id,x]=vgFind(v);if(!x)return;const k=sp+'/'+id,m=vgMine()[k];S.vgHugs=S.vgHugs||{};if(S.vgHugs[k]||(m&&m.k==='h')||(window.__vg&&x.uid===window.__vg.uid))return;
+  async vgHug(v){const [sp,id,x]=vgFind(v);if(!x)return;const k=sp+'/'+id,m=vgMine()[k];S.vgHugs=S.vgHugs||{};if(S.vgHugs[k]||(m&&(m.k==='h'||m.hg)))return;
     S.vgHugs[k]=1;x.hugs=(x.hugs||0)+1;vgMark(k,'h',m?m.seen:(x.reps||0));try{buzz(10)}catch(e){}render();
     try{await window.__vg.hug(sp,id)}catch(e){console.warn('hug',e)}},
   async vgRep(i){const v=S.vgSv||'',[sp,id,rid]=v.split('/'),why=VG_WHY[+i]||VG_WHY[4];const x=vgFind(sp+'/'+id)[2],r=rid?((S.vgReps||{})[sp+'/'+id]||[]).find(y=>y.id===rid):null,t=r||x;
@@ -6878,7 +6884,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='316';
+const VERSION='317';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

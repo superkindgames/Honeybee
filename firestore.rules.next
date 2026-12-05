@@ -80,7 +80,7 @@ service cloud.firestore {
       allow read: if vgIn() && vgSp(sp);
       allow create: if vgIn() && vgSp(sp)
         && request.resource.data.keys().hasOnly(['by', 'c', 'st', 'cat', 't', 'x', 'vent', 'uid', 'at', 'last', 'hugs', 'reps', 'flags'])
-        && vgWho(request.resource.data) && request.resource.data.cat in ['fe', 'bo', 'pl', 'sl', 'fd']
+        && vgWho(request.resource.data) && request.resource.data.cat in ['fe', 'bo', 'pl', 'sl', 'fd', 'fun']
         && vgTxt(request.resource.data.t, 1, 100) && vgTxt(request.resource.data.x, 1, 2000) && request.resource.data.vent is bool
         && request.resource.data.hugs == 0 && request.resource.data.reps == 0 && request.resource.data.last == request.time;
       allow update: if vgIn() && vgSp(sp) && (
