@@ -6132,7 +6132,7 @@ async function pdRemSchedule(){
 }
 function mamaView(){
   const preg=pregOn(),t=mToday();
-  let h=header()+'<div class="cathead c-mama"><span class="ic" aria-hidden="true">'+PIC.heart+'</span><h1>Mama</h1></div>';
+  let h=header();
   const tile=(k,cls,ic,name,sub,v)=>'<button class="tile '+cls+'" data-a="go" data-v="'+v+'" data-k="'+k+'"><span class="ic">'+ic+'</span><span class="tt"><b>'+name+'</b><small>'+sub+'</small></span><span class="chev">›</span></button>';
   const sym=(t.sym||[]).slice(0,2).join(', ');
   const I=preg?null:pdInfo(),pd=!I?'':I.on?'Day '+I.day+(I.D[I.today]?' · logged today':' · log today'):!I.starts.length?'First period back · Log it':(()=>{const n=pdDiff(I.today,I.next);return n>1?'Next in '+n+' days':n===1?'Next: tomorrow':n===0?'Next: today':'Any day now'})();
@@ -6884,7 +6884,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='318';
+const VERSION='319';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

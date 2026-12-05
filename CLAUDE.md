@@ -14,6 +14,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Bundle owner steps: when several things need switching on (e.g. Google APIs), give one link that does them all at once (e.g. `https://console.cloud.google.com/flows/enableapi?apiid=a,b,c&project=honeybee-33b2d`), never one at a time.
 - Phone builds (TestFlight + Android test APK) start by themselves whenever a change to the app reaches main (index.html, version.json, pictures, app/). No nightly build. After pushing an app change, tell the owner the build is running and report when it's in TestFlight.
 - For any visual or design change, show mockups first and wait for the owner's pick before building it.
+- Before pushing a screen or tab change, put it side by side with its sibling screens (e.g. Mama tab next to Baby and Home tabs) and remove anything only one of them has, like an extra heading.
 - Apply every design or feature change consistently across the whole product: app screens (light and dark), lock screen / Live Activity, widgets, website and mockups. Never leave one place on the old look.
 - Anything ongoing or highlighted (running sleep, breastfeed, live tiles, ongoing rows, timers) always gets the soft breathing glow plus the moving shine, everywhere it appears.
 - Tips and hints in the app: one short, factual line (e.g. "Hold and drag to select and add to a folder."). No examples, no suggestions, no extra explanation.
