@@ -5443,7 +5443,7 @@ function vgSheet(k,v){
       '<button class="ehrow vgsw" id="vg-vent" data-a="vgVent" role="switch" aria-checked="false"><span class="tt"><b>Just need to vent</b><small>“No advice please”: only hugs and kind words.</small></span><i class="sw" aria-hidden="true"></i></button>'+
       '<p class="fine" style="margin:0">Posting in '+VG_SP[sp]+'. Other parents’ experiences, not medical advice.</p>'}
   else if(k==='set'){const m=lsGet('bl.vgSp')||'auto',bl=vgBlocked().length;
-    b=top('Village settings')+'<div class="vglbl">My space</div><div class="chips">'+[['auto','Auto · matches the app'],['ex','Expecting'],['bb','With baby']].map(([x,l])=>opt(l,m===x,'vgMySp',x)).join('')+'</div>'+
+    b=top('Village settings')+'<div class="vglbl">My space</div><div class="chips">'+[['auto','Auto'],['ex','Expecting'],['bb','With baby']].map(([x,l])=>opt(l,m===x,'vgMySp',x)).join('')+'</div>'+
       '<button class="ehrow vgsw" data-a="vgTabsSet" role="switch" aria-checked="'+vgTabs()+'"><span class="tt"><b>Show both spaces as tabs</b><small>For anyone in both, e.g. expecting again.</small></span><i class="sw'+(vgTabs()?' on':'')+'" aria-hidden="true"></i></button>'+
       '<div class="vglbl">Your name in Village</div>'+vgNameRow(me)+'<button class="btn save vgbig" data-a="vgNameSave">Save name</button>'+
       '<button class="setlink" data-a="vgVisit">Visit '+VG_SP[my==='ex'?'bb':'ex']+'<span>›</span></button><button class="setlink" data-a="vgRules">House rules<span>›</span></button>'+
@@ -6884,7 +6884,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='317';
+const VERSION='318';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
