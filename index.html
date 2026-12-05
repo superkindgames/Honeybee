@@ -874,6 +874,8 @@ html.gest *,html.gest *::before,html.gest *::after{animation-play-state:paused!i
 .vgwel i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,#6C5CE7 14%,var(--card));color:#6C5CE7}.vgwel i svg{width:22px;height:22px}
 .vgsos{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border-radius:16px;background:color-mix(in srgb,#E5484D 10%,var(--card));border:1.5px solid color-mix(in srgb,#E5484D 45%,var(--line));color:var(--fg);font-weight:800;font-size:15px;text-align:left}
 .vgsos b{background:#E5484D;color:#fff;border-radius:99px;padding:4px 10px;font-size:13px;flex:none}
+.vgnm>span{flex:none!important}.vgnm .txt{flex:1;min-width:0;text-align:left;min-height:50px;font-size:17px;font-weight:900}
+.vgdice{width:50px;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:#6C5CE7;display:grid;place-items:center;flex:none;padding:0}.vgdice svg{width:22px;height:22px}
 .vgrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.vgrow>span{flex:1;min-width:0;display:flex;flex-direction:column}.vgrow b{font-size:16px}.vgrow small{color:var(--muted);font-weight:700;font-size:13px}.vgrow .btn{flex:none;min-height:44px;padding:0 14px}
 .vgspace{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;padding:0 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--fg);font-size:18px;font-weight:900}
 .vgspace.on.ex{border-color:#E0679B;background:color-mix(in srgb,#E0679B 12%,var(--card))}.vgspace.on.bb{border-color:#2E9E8F;background:color-mix(in srgb,#2E9E8F 12%,var(--card))}.vgspace i{font-style:normal}
@@ -5326,6 +5328,16 @@ const VG_BAD=/https?:\/\/|www\.|\b(fuck\w*|shit\w*|cunt\w*|bitch\w*|slut\w*|whor
 const VG_CARE=/suicid|kill myself|end my life|end it all|hurt myself|harm myself|self[- ]?harm|don.?t want to (live|be here)|hurt (the|my) baby|not safe at home|he hits me|she hits me/i;
 const vgJ=(k,d)=>{try{const v=JSON.parse(lsGet(k)||'null');return v==null?d:v}catch(e){return d}};
 function vgMe(){let m=vgJ('bl.vgMe',null);if(!m||!m.n){m=vgNewName();lsSet('bl.vgMe',JSON.stringify(m))}return m}
+/* VNICK-A: you type your own Village name (a random one is suggested; shuffle for ideas). Not your name in the app,
+   your family's names or your baby's name, so strangers can't tell who you are. Old posts keep the name they had. */
+const VG_SHUF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3.5c3 0 4.5 10 8 10H20M4 17h3.5c1.4 0 2.4-2 3.3-4.2M13.2 11.2C14.1 9 15.1 7 16.5 7H20"/><path d="M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg>';
+function vgNameRow(me){return '<div class="vgrow vgnm"><span id="vg-av">'+vgAv(me.n,me.c)+'</span><input id="vg-nm" class="txt" type="text" maxlength="24" autocomplete="off" autocapitalize="words" value="'+esc(me.n)+'" aria-label="Your name in Village"><button class="vgdice" data-a="vgShuffle" aria-label="Suggest a name">'+VG_SHUF+'</button></div>'+
+  '<p class="fine" style="margin:-4px 0 0">Avoid your real name. Only Village sees this.</p>'}
+function vgNameOk(){const el=document.getElementById('vg-nm');if(!el)return vgMe();const n=el.value.replace(/\s+/g,' ').trim(),me=vgMe();
+  if(n.length<2){toast('Pick a name with at least 2 letters.',null,true);el.focus();return null}
+  const low=n.toLowerCase(),own=[S.me].concat(store.people||[],[(store.baby||{}).name]).filter(Boolean).map(x=>String(x).trim().toLowerCase());
+  if(own.some(x=>x&&(x===low||low.split(' ').indexOf(x)>=0))){toast('That’s a name from your family. Pick one only Village sees.',null,true);el.focus();return null}
+  if(n!==me.n){const m={n,c:me.c};lsSet('bl.vgMe',JSON.stringify(m));return m}return me}
 function vgNewName(){const r=n=>Math.floor(Math.random()*n);return {n:VG_ADJ[r(VG_ADJ.length)]+' '+VG_ANI[r(VG_ANI.length)],c:r(VG_COL.length)}}
 const vgMySp=()=>{const m=lsGet('bl.vgSp');return m==='ex'||m==='bb'?m:pregOn()?'ex':'bb'};
 const vgCur=()=>S.vgPeek||vgMySp();
@@ -5414,9 +5426,9 @@ function vgPostView(){
 function vgSheet(k,v){
   S.vgSheet=k;S.vgSv=v;const me=vgMe(),sp=vgCur(),my=vgMySp();let b='';
   const top=t=>'<div class="vghd"><h2>'+t+'</h2><button class="vgx" data-a="vgClose" aria-label="Close">✕</button></div>';
-  if(k==='hi'){b='<div class="vghd"><h2>Welcome to the Village</h2></div><div class="vgwel"><div>'+vgAv(me.n,me.c)+'<span>You’re <b>'+esc(me.n)+'</b>. Nobody knows who you are.</span></div>'+
+  if(k==='hi'){b='<div class="vghd"><h2>Welcome to the Village</h2></div><div class="vgwel"><div><i>'+PIC.you+'</i><span>Pick a name for Village. Nobody knows who you are.</span></div>'+
       '<div><i>'+PIC.heart+'</i><span>Be kind. Share, don’t diagnose.</span></div><div><i>'+VG_DOTS+'</i><span>Report or block from any post.</span></div></div>'+
-      '<button class="vgsos" data-a="vgSos"><b>SOS</b><span>Feeling unsafe? Get help right away.</span></button><button class="btn save vgbig" data-a="vgHiOk">I’m in</button>'}
+      vgNameRow(me)+'<button class="vgsos" data-a="vgSos"><b>SOS</b><span>Feeling unsafe? Get help right away.</span></button><button class="btn save vgbig" data-a="vgHiOk">I’m in</button>'}
   else if(k==='new'){const C=VG_CAT[sp];S.vgNewCat=C[0][0];S.vgVent=false;
     b=top('Ask or vent')+'<label class="vglbl" for="vg-t">Topic</label><input id="vg-t" class="txt" type="text" maxlength="100" autocomplete="off" placeholder="'+(sp==='ex'?'e.g. Hospital bag: what did you use?':'e.g. Waking every 2 hours again?')+'">'+
       '<label class="vglbl" for="vg-x">Message</label><textarea id="vg-x" class="txt" rows="4" maxlength="2000" placeholder="Say as much or as little as you like."></textarea>'+
@@ -5428,7 +5440,7 @@ function vgSheet(k,v){
   else if(k==='set'){const m=lsGet('bl.vgSp')||'auto',bl=vgBlocked().length;
     b=top('Village settings')+'<div class="vglbl">My space</div><div class="chips">'+[['auto','Auto · matches the app'],['ex','Expecting'],['bb','With baby']].map(([x,l])=>opt(l,m===x,'vgMySp',x)).join('')+'</div>'+
       '<button class="ehrow vgsw" data-a="vgTabsSet" role="switch" aria-checked="'+vgTabs()+'"><span class="tt"><b>Show both spaces as tabs</b><small>For anyone in both, e.g. expecting again.</small></span><i class="sw'+(vgTabs()?' on':'')+'" aria-hidden="true"></i></button>'+
-      '<div class="vgrow">'+vgAv(me.n,me.c)+'<span><b>'+esc(me.n)+'</b><small>Your name in Village</small></span><button class="btn" data-a="vgRename">New name</button></div>'+
+      '<div class="vglbl">Your name in Village</div>'+vgNameRow(me)+'<button class="btn save vgbig" data-a="vgNameSave">Save name</button>'+
       '<button class="setlink" data-a="vgVisit">Visit '+VG_SP[my==='ex'?'bb':'ex']+'<span>›</span></button><button class="setlink" data-a="vgRules">House rules<span>›</span></button>'+
       (bl?'<button class="setlink" data-a="vgUnblock">Unblock everyone ('+bl+')<span>›</span></button>':'')}
   else if(k==='space'){b=top('Which space?')+['ex','bb'].map(x=>'<button class="vgspace '+x+(sp===x?' on':'')+'" data-a="vgGo" data-v="'+x+'"><b>'+VG_SP[x]+'</b>'+(sp===x?'<i>✓</i>':'')+'</button>').join('')+'<p class="fine" style="margin:0">Village always opens on '+VG_SP[my]+'.</p>'}
@@ -5444,7 +5456,7 @@ document.addEventListener('input',e=>{if(e.target.id==='vg-x'||e.target.id==='vg
 Object.assign(ACT,{
   vgNoop(){},
   vgClose(){vgClose()},
-  vgHiOk(){lsSet('bl.vgHi','1');vgClose();render()},
+  vgHiOk(){if(!vgNameOk())return;lsSet('bl.vgHi','1');vgClose();render()},
   vgSos(){vgClose();go('sos')},
   vgSpace(){vgSheet('space')},
   vgSet(){vgSheet('set')},
@@ -5455,7 +5467,9 @@ Object.assign(ACT,{
   vgTab(v){ACT.vgGo(v)},
   vgMySp(v){if(v==='auto')lsSet('bl.vgSp','');else lsSet('bl.vgSp',v);S.vgPeek=null;S.vgF=null;vgSheet('set');render()},
   vgTabsSet(){lsSet('bl.vgTabs',vgTabs()?'':'1');S.vgPeek=null;vgSheet('set');render()},
-  vgRename(){const m=vgNewName();lsSet('bl.vgMe',JSON.stringify(m));vgSheet('set');toast('You’re now '+m.n)},
+  // shuffle only fills the box (nothing saved until Save name / I'm in); patched in place, no sheet rebuild
+  vgShuffle(){const el=document.getElementById('vg-nm'),av=document.getElementById('vg-av');if(!el)return;const m=vgNewName();el.value=m.n;if(av)av.innerHTML=vgAv(m.n,vgMe().c)},
+  vgNameSave(){const old=vgMe().n,m=vgNameOk();if(!m)return;const el=document.getElementById('vg-nm');if(el)el.blur();toast(m.n===old?'Your name stays '+m.n:'You’re now '+m.n+' in Village');render()},
   vgUnblock(){lsSet('bl.vgBlock','[]');vgSheet('set');render()},
   vgYours(){S.vgYours=!S.vgYours;S.vgY=null;S.vgCatF=null;scroller.scrollTo(0,0);render()},
   vgF(v){S.vgF=v;S.vgYours=false;S.vgCatF=null;render()},
@@ -6864,7 +6878,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='315';
+const VERSION='316';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
