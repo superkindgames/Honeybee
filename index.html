@@ -1520,17 +1520,17 @@ const HEXBG=(c,o)=>'none';const HEXBG_OLD=(c,o)=>"url(\"data:image/svg+xml,%3Csv
 // each theme: name, line, the little thing that flies by, preview colours, and its light + dark colours
 const THEMES={
   original:{name:'Goldfox',line:'Warm gold and cosy, with Goldie',fly:'leaf',pv:{L:['#FFF6E9','#F5A524','#2A2340'],D:['#141B26','#1F2836','#F5A524']},L:{},D:{}},
-  sakura:{name:'Sakura',line:'Cherry blossom pinks',fly:'petal',pv:{L:['#FFF0F5','#FFC3D6','#3A1626'],D:['#1A0D13','#2E1823','#FF8DB7']},
+  sakura:{name:'Sakura',line:'Cherry blossom pinks',fly:'glow',glow:{L:['#FF6FA3','rgba(255,95,150,.55)'],D:['#FFB8D2','rgba(255,130,180,.7)']},pv:{L:['#FFF0F5','#FFC3D6','#3A1626'],D:['#1A0D13','#2E1823','#FF8DB7']},
     L:{bg:'#FFF0F5',card:'#FFFAFC',fg:'#3A1626',muted:'#9A5C74',line:'#F5CDDB',sel:'#E0457F','sel-fg':'#FFFFFF',bgcomb:HEXBG('E0457F','.12'),glow:'radial-gradient(120% 60% at 50% -10%,rgba(255,150,190,.32),transparent 60%)',
       'bar-bg':'linear-gradient(180deg,#FFD6E5,#FFB4CC)','bar-line':'transparent','bar-shadow':'0 -6px 24px rgba(200,60,110,.18)','bar-fg':'#3A1626','bar-btn':'rgba(255,255,255,.35)','bar-btn-line':'rgba(120,30,60,.15)','tab-on-bg':'#3A1626','tab-on-fg':'#FFD6E5','tab-on-line':'#3A1626'},
     D:{bg:'#1A0D13',card:'#2A1720',fg:'#FFE4EE',muted:'#D49AB2',line:'#4A2537',sel:'#FF8DB7','sel-fg':'#2A0614',bgcomb:HEXBG('FF8DB7','.08'),glow:'radial-gradient(120% 55% at 50% -12%,rgba(255,110,170,.16),transparent 62%)',
       'bar-bg':'linear-gradient(180deg,#2E1823,#20101A)','bar-line':'transparent','bar-shadow':'0 -6px 24px rgba(0,0,0,.4)','bar-fg':'#FFD6E5','bar-btn':'rgba(255,141,183,.06)','bar-btn-line':'rgba(255,141,183,.22)','tab-on-bg':'linear-gradient(180deg,#FFB4CC,#FF7FAE)','tab-on-fg':'#2A0614','tab-on-line':'#FF8DB7'}},
-  ocean:{name:'Sea Breeze',line:'Cool seaside blues',fly:'fish',pv:{L:['#EAF6F8','#7FDCE6','#0C2A33'],D:['#05151A','#0F2A32','#3FCAD7']},
+  ocean:{name:'Sea Breeze',line:'Cool seaside blues',fly:'glow',glow:{L:['#22C3D6','rgba(20,180,205,.5)'],D:['#9CF1F7','rgba(70,215,230,.65)']},pv:{L:['#EAF6F8','#7FDCE6','#0C2A33'],D:['#05151A','#0F2A32','#3FCAD7']},
     L:{bg:'#EAF6F8',card:'#F7FDFE',fg:'#0C2A33',muted:'#4D7884',line:'#C4E4EA',sel:'#0B97A6','sel-fg':'#FFFFFF',bgcomb:HEXBG('0B97A6','.12'),glow:'radial-gradient(120% 60% at 50% -10%,rgba(70,200,225,.28),transparent 60%)',
       'bar-bg':'linear-gradient(180deg,#A6E9F0,#5FCAD9)','bar-line':'transparent','bar-shadow':'0 -6px 24px rgba(0,110,130,.18)','bar-fg':'#0C2A33','bar-btn':'rgba(255,255,255,.3)','bar-btn-line':'rgba(0,60,80,.15)','tab-on-bg':'#0C2A33','tab-on-fg':'#A6E9F0','tab-on-line':'#0C2A33'},
     D:{bg:'#05151A',card:'#0D242B',fg:'#E0F6F8',muted:'#88B6BF',line:'#1B3D45',sel:'#3FCAD7','sel-fg':'#022027',bgcomb:HEXBG('3FCAD7','.08'),glow:'radial-gradient(120% 55% at 50% -12%,rgba(40,190,215,.16),transparent 62%)',
       'bar-bg':'linear-gradient(180deg,#0F2A32,#081B21)','bar-line':'transparent','bar-shadow':'0 -6px 24px rgba(0,0,0,.4)','bar-fg':'#BDEFF4','bar-btn':'rgba(63,202,215,.06)','bar-btn-line':'rgba(63,202,215,.22)','tab-on-bg':'linear-gradient(180deg,#7FE3EC,#2FB9C8)','tab-on-fg':'#022027','tab-on-line':'#3FCAD7'}},
-  midnight:{name:'Midnight',line:'Pitch black and dim, gentle on sleepy eyes at 3 am',fly:'spark',dark:1,pv:{L:['#000000','#0F0D0B','#E9DCC6'],D:['#000000','#0F0D0B','#E9DCC6']},
+  midnight:{name:'Midnight',line:'Pitch black and dim, gentle on sleepy eyes at 3 am',fly:'glow',glow:{dim:1,L:['#D9A05A','rgba(200,137,58,.45)'],D:['#D9A05A','rgba(200,137,58,.45)']},dark:1,pv:{L:['#000000','#0F0D0B','#E9DCC6'],D:['#000000','#0F0D0B','#E9DCC6']},
     D:{bg:'#000000',card:'#0F0D0B',fg:'#E9DCC6',muted:'#8F8270',line:'#24201B',sel:'#C8893A','sel-fg':'#000000',bgcomb:HEXBG('E9DCC6','.035'),glow:'none',
       'bar-bg':'#050403','bar-line':'#1A1714','bar-fg':'#CDBFA8','bar-btn':'transparent','bar-btn-line':'#24201B','tab-on-bg':'#E9DCC6','tab-on-fg':'#000000','tab-on-line':'#E9DCC6'},
     css:'.tile,.row.full,.sleepbar,.nursebar,.addnow,.opt.on,.btn.save{filter:brightness(.86) saturate(.82)}'}
@@ -2599,7 +2599,7 @@ const VIEWS={
     const onoff=k=>seg(k,[['on','On'],['off','Off']]);
     const b=store.baby||{},ad=ageDays(b.born),ex=ad!=null&&ad>=0?ad:30;
     const was=SET.age,ageEx=v=>{SET.age=v;const t=ageShown(ex);SET.age=was;return t};
-    const flyName={leaf:'leaves (fireflies at night)',bee:'bees',petal:'blossom petals',fish:'little fish',spark:'sparkles'}[T.fly]||'bees';
+    const flyName={leaf:'leaves (fireflies at night)',bee:'bees',glow:'soft glowing dots'}[T.fly]||'bees';
     const link=(a,label,val,v)=>'<button class="setlink" data-a="'+a+'"'+(v?' data-v="'+v+'"':'')+'>'+label+'<span>'+(val||'›')+'</span></button>';
     const syncTxt=!FIREBASE_CONFIG?'Saved on this phone only':!FAMILY?'Not connected yet':store.mode==='local'?'Not connected · check internet':'Connected ✓';
     let h=header()+'<div class="cathead"><button class="back" data-a="setBack" aria-label="Back">'+BACK+'</button><span class="ic" style="background:var(--sel);color:var(--sel-fg)">'+COG_SVG+'</span><h1>Settings</h1></div><div class="sets">';
@@ -3359,12 +3359,13 @@ const BEE_SVG='<svg viewBox="0 0 40 32" aria-hidden="true"><defs><clipPath id="b
 const LEAF_SVG=()=>{const c=['#78B85A','#F5A524','#E8941A','#9CC97A'][Math.floor(Math.random()*4)];return '<svg class="leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15C7 5 19 4 21 5c-1 2-6 15-18 10z" fill="'+c+'"/><path d="M4 15C9 11 14 8 20 6" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.2" stroke-linecap="round"/></svg>'};
 const isDarkNow=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)};
 // at night: a few warm fireflies glow softly and drift a little, then fade
-function fireflies(){
-  const n=6+Math.floor(Math.random()*6);   // twice as many as before
-  for(let i=0;i<n;i++){const f=document.createElement('i');f.className='firefly';const x=innerWidth*(.1+Math.random()*.8),y=innerHeight*(.15+Math.random()*.6);
+function fireflies(g){
+  const dim=g&&g.dim,c=g&&g[isDarkNow()?'D':'L'],mx=dim?.6:1;
+  const n=dim?4+Math.floor(Math.random()*3):6+Math.floor(Math.random()*6);   // Midnight: fewer and dimmer, gentle at 3 am
+  for(let i=0;i<n;i++){const f=document.createElement('i');f.className='firefly';if(c){f.style.background=c[0];f.style.boxShadow='0 0 '+(dim?7:10)+'px '+(dim?2:3)+'px '+c[1];if(dim)f.style.width=f.style.height='4px'}const x=innerWidth*(.1+Math.random()*.8),y=innerHeight*(.15+Math.random()*.6);
     f.style.left=x+'px';f.style.top=y+'px';document.body.appendChild(f);
     const dx=(Math.random()-.5)*60,dy=-20-Math.random()*40,d=5000+Math.random()*3000;
-    const a=f.animate([{opacity:0,transform:'translate(0,0)'},{opacity:1,offset:.3},{opacity:.3,offset:.55},{opacity:1,offset:.75},{opacity:0,transform:'translate('+dx+'px,'+dy+'px)'}],{duration:d,delay:i*350,easing:'ease-in-out',fill:'both'});
+    const a=f.animate([{opacity:0,transform:'translate(0,0)'},{opacity:mx,offset:.3},{opacity:.3*mx,offset:.55},{opacity:mx,offset:.75},{opacity:0,transform:'translate('+dx+'px,'+dy+'px)'}],{duration:d,delay:i*350,easing:'ease-in-out',fill:'both'});
     a.onfinish=()=>f.remove();a.oncancel=()=>f.remove()}
 }
 function beeFly(){
@@ -3372,7 +3373,8 @@ function beeFly(){
     if(SET.fly==='off'||document.hidden||document.querySelector('.bee-fly')||!sheetEl.hidden||document.body.classList.contains('typing'))return;
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const W=innerWidth,H=innerHeight,ltr=Math.random()<.5,y0=H*(.15+Math.random()*.5),y1=Math.max(60,Math.min(H-140,y0+(Math.random()-.5)*H*.35)),ym=(y0+y1)/2-30-Math.random()*60;
-    const fl=(THEMES[SET.theme]||THEMES.original).fly;
+    const TT=THEMES[SET.theme]||THEMES.original,fl=TT.fly;
+    if(fl==='glow'){if(!document.querySelector('.firefly'))fireflies(TT.glow);return}
     if(fl==='leaf'&&isDarkNow()){if(!document.querySelector('.firefly'))fireflies();return}
     const el=document.createElement('div');el.className='bee-fly'+(fl==='leaf'?' leafy':'');el.innerHTML='<div class="bob"><div class="dir'+((fl==='fish'?!ltr:ltr)?'':' l')+'">'+(fl==='bee'?BEE_SVG:fl==='leaf'?LEAF_SVG():'<span class="fly-emo fly-'+fl+'">'+(EI[fl]||'')+'</span>')+'</div></div>';
     document.body.appendChild(el);
@@ -5729,7 +5731,7 @@ function tileOn(k,c){const m=tileVisMap(k);if(typeof m[c]==='boolean')return m[c
   return true}
 const TILE_NAMES={hub:{sleepplan:'Sleep plan',goals:'Overview',growth:'Growth',moments:'Moments',milestones:'Journey',achievements:'Achievements'},
   preg:{contr:'Contractions',mama:'Mama Care',kicks:'Kicks',appts:'Check-ups',bump:'Bump diary',names:'Names',bag:'Hospital bag'},
-  mama:{overview:'Overview',health:'Health',period:'Period',village:'Village'}};
+  mama:{overview:'Summary',health:'Health',period:'Period',village:'Village'}};
 function pregOrder(){let o=null;try{o=JSON.parse(lsGet('bl.pOrder')||'null')}catch(e){}
   o=(Array.isArray(o)?o:[]).filter((c,i,a)=>P_ORDER.indexOf(c)>=0&&a.indexOf(c)===i);P_ORDER.forEach(c=>{if(o.indexOf(c)<0)o.push(c)});return o}
 const bagKey=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,40);
@@ -6137,7 +6139,7 @@ function mamaView(){
   const tile=(k,cls,ic,name,sub,v)=>'<button class="tile '+cls+'" data-a="go" data-v="'+v+'" data-k="'+k+'"><span class="ic">'+ic+'</span><span class="tt"><b>'+name+'</b><small>'+sub+'</small></span><span class="chev">›</span></button>';
   const sym=(t.sym||[]).slice(0,2).join(', ');
   const I=preg?null:pdInfo(),pd=!I?'':I.on?'Day '+I.day+(I.D[I.today]?' · logged today':' · log today'):!I.starts.length?'First period back · Log it':(()=>{const n=pdDiff(I.today,I.next);return n>1?'Next in '+n+' days':n===1?'Next: tomorrow':n===0?'Next: today':'Any day now'})();
-  const T={overview:['h-dg',ICON.goals,'Overview',mOvLately(),'mov'],
+  const T={overview:['h-dg',ICON.goals,'Summary',mOvLately(),'mov'],
     health:['m-health',H_ICON,'Health',t.mood?'Today: '+MOOD[t.mood-1]+(sym?' · '+esc(sym):''):preg?'How do you feel today?':'How are you today?','mhealth'],
     period:['m-period',P_DROP,'Period',pd,'pcal'],
     village:['m-vg',PIC.talk,'Village','Anonymous chat with parents','village']};
@@ -6172,7 +6174,7 @@ function mOvGraph(N){
   return {svg:g,kind,days,logged:raw.filter(v=>v!=null).length,any:P.length||days.some(k=>pd[k])}}
 function mOvView(){
   const preg=pregOn(),N=S.movR||30,G=mOvGraph(N),H=hData(),lab=k=>new Date(pdMs(k)).toLocaleDateString(undefined,{day:'numeric',month:'short'});
-  let h=header()+'<div class="cathead h-dg"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+ICON.goals+'</span><h1>Overview</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
+  let h=header()+'<div class="cathead h-dg"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+ICON.goals+'</span><h1>Summary</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">';
   h+='<div class="seg s3">'+[[14,'2 weeks'],[30,'30 days'],[90,'3 months']].map(([v,l])=>opt(l,N===v,'movR',v)).join('')+'</div>';
   h+='<div class="mmcard"><div class="mmtop"><span class="lbl">Mood and body</span><small>'+(N===14?'Last 2 weeks':N===30?'Last 30 days':'Last 3 months')+'</small></div>';
   if(G.any)h+=G.svg+'<div class="movx"><span>'+esc(lab(G.days[0]))+'</span><span>'+esc(lab(G.days[Math.floor(N/2)]))+'</span><span>Today</span></div>'+
@@ -6885,7 +6887,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='320';
+const VERSION='321';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
