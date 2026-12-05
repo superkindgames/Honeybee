@@ -6031,13 +6031,13 @@ const PD_FOX=[4,3,3,2,1,0];
 function pdArtSvg(dn){   // PDAY-C: the owner's foxes, hearts rising
   const f=dn?PD_FOX[Math.min(dn,PD_FOX.length)-1]:0;
   return '<img class="f'+f+'" src="goldie-period'+(f?'-'+f:'')+'.webp" alt=""><svg class="pdhs" viewBox="0 0 64 64" aria-hidden="true"><g class="h1" fill="#fff">'+PD_HEART+'</g><g class="h2" fill="#fff">'+PD_HEART+'</g><g class="h3" fill="#fff">'+PD_HEART+'</g></svg>'}
-function pdHero(I,sel,have,flow){const D=I.D,per=I.per.find(x=>x.indexOf(sel)>=0)||I.per.find(x=>pdDiff(x[x.length-1],sel)>=1&&pdDiff(x[x.length-1],sel)<=2);
+function pdHero(I,sel,have,flow,nxt){const D=I.D,per=I.per.find(x=>x.indexOf(sel)>=0)||I.per.find(x=>pdDiff(x[x.length-1],sel)>=1&&pdDiff(x[x.length-1],sel)<=2);
   const dn=per?pdDiff(per[0],sel)+1:0,prev=dayStr(pdMs(sel)-864e5),nx=dayStr(pdMs(sel)+864e5),isT=sel===I.today,yd=dayStr(Date.now()-864e5);
   const when=isT?'Today':sel===yd?'Yesterday':have?'Logged':'';const st=have?P_FLOW[have.flow]:'Not logged';
   const ld=new Date(pdMs(sel)).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
   return '<div class="pdhero"><span class="pdart vC'+(have?' on':'')+'"><i class="gl" aria-hidden="true"></i>'+pdArtSvg(dn)+'<i class="gsh" aria-hidden="true"></i></span><span class="wk-range">'+esc(ld)+'</span>'+
     '<div class="wk-nav pdnav"><button data-a="pdDay" data-v="'+prev+'" aria-label="Previous day"><i class="gsh" aria-hidden="true"></i><span class="ar">‹</span></button><b'+(dn?'':' class="sm"')+'>'+(dn?'Day '+dn:'No period')+'</b><button data-a="pdDay" data-v="'+nx+'"'+(isT?' disabled':'')+' aria-label="Next day"><i class="gsh" aria-hidden="true"></i><span class="ar">›</span></button></div>'+
-    '<div class="pdpills"><span class="wk-pill pdpill'+(have?' now':'')+'">'+(when?when+' · ':'')+st+'</span>'+(isT?'':'<button class="wk-pill pdback" data-a="pdDay" data-v="'+I.today+'">Back to today ›</button>')+'</div></div>'}
+    '<div class="pdpills"><span class="wk-pill pdpill'+(have?' now':'')+'">'+(when?when+' · ':'')+st+'</span>'+(nxt&&isT&&!dn?'<span class="wk-pill pdpill">'+esc(nxt)+'</span>':'')+(isT?'':'<button class="wk-pill pdback" data-a="pdDay" data-v="'+I.today+'">Back to today ›</button>')+'</div></div>'}
 function periodCard(){
   const I=pdInfo(),D=I.D,open=I.on||S.pdOpen,sel=S.pdDay&&pdDiff(S.pdDay,I.today)>=0?S.pdDay:I.today,have=D[sel];
   let title,sub;
@@ -6048,12 +6048,14 @@ function periodCard(){
     title='Next period: <em>'+(n>1?n+' days':n===1?'tomorrow':n===0?'today':'any day now')+'</em>';
     sub=n>14?'Around '+on:n>7?'Coming up · around '+on:n>3?'Likely within a week':n>1?'Likely coming soon':n>=0?'Any day now':n>=-7?'Expected around '+on:'Cycles can change after a baby';
     if(I.guess&&n>=0)sub+=' · first guess'}
-  let h='<div class="pdc'+(I.on?' on':'')+'"><div class="pdh"><span class="ic">'+P_DROP+'</span><span class="tt"><b>'+title+'</b><small>'+esc(sub)+'</small></span>'+(S.view==='pcal'?'':'<button class="cal" data-a="go" data-v="pcal" aria-label="Period calendar">'+P_CAL+'</button>')+'</div>';
-  if(!open)return h+'<button class="pdopen" data-a="pdOpen">Log period</button></div>';
+  // the header line only shows while the card is folded; open, the day circle and Day N say it (PDHEAD: saves space, like Health)
+  const head='<div class="pdh"><span class="ic">'+P_DROP+'</span><span class="tt"><b>'+title+'</b><small>'+esc(sub)+'</small></span>'+(S.view==='pcal'?'':'<button class="cal" data-a="go" data-v="pcal" aria-label="Period calendar">'+P_CAL+'</button>')+'</div>';
+  let h='<div class="pdc'+(I.on?' on':'')+'">';
+  if(!open)return h+head+'<button class="pdopen" data-a="pdOpen">Log period</button></div>';
   const flow=S.pdFlow!=null?S.pdFlow:have?have.flow:(I.cur&&D[I.cur[I.cur.length-1]]?D[I.cur[I.cur.length-1]].flow:2);
   const sym=S.pdSym||(have&&have.sym)||[];
   const yd=dayStr(Date.now()-864e5),other=sel!==I.today&&sel!==yd;
-  h+=pdHero(I,sel,have,flow);
+  h+=pdHero(I,sel,have,flow,I.on||!I.next?'':(n=>n>1?'Next in '+n+' days':n===1?'Next: tomorrow':n===0?'Next: today':'Next: any day now')(pdDiff(I.today,I.next)));
   h+='<div class="lbl" style="margin:0">Flow</div><div class="pflow">'+P_FLOW.map((f,i)=>'<button class="'+(flow===i?'on':'')+'" data-a="pdFlow" data-v="'+i+'" aria-pressed="'+(flow===i)+'"><i style="width:'+P_FW[i]+'px"></i>'+f+'</button>').join('')+'</div>';
   h+='<div class="lbl" style="margin:0">How you feel</div><div class="psym">'+P_SYM.map(x=>'<button class="'+(sym.indexOf(x)>=0?'on':'')+'" data-a="pdSym" data-v="'+esc(x)+'" aria-pressed="'+(sym.indexOf(x)>=0)+'">'+esc(x)+'</button>').join('')+'</div>';
   const changed=have&&(flow!==have.flow||sym.slice().sort().join()!==(have.sym||[]).slice().sort().join());
@@ -6862,7 +6864,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='314';
+const VERSION='315';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
