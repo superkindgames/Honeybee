@@ -1123,7 +1123,8 @@ html.i-hello #splash .ifirst,html:not(.i-hello) #splash .ihfirst{display:none}
 #nudge.out{transform:translate(-50%,16px);opacity:0;transition:transform .22s ease-in,opacity .22s ease-in}
 #nudge .nem{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--gold) 22%,var(--card))}
 #nudge .ntx{flex:1;min-width:0}#nudge .ntx b{display:block;font-size:15px;font-weight:900;line-height:1.2}#nudge .ntx small{display:block;color:var(--muted);font-size:12.5px;font-weight:800;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nudge .nx{flex:none;width:44px;height:44px;border-radius:13px;font-size:19px;font-weight:900;color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,var(--card));border:1.5px solid color-mix(in srgb,var(--danger) 55%,transparent)}
+#nudge .nx svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+#nudge .nx{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:13px;font-size:19px;font-weight:900;color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,var(--card));border:1.5px solid color-mix(in srgb,var(--danger) 55%,transparent)}
 #nudge .nlog{flex:none;min-width:64px;height:44px;padding:0 14px;border-radius:13px;font-size:16px;font-weight:900;color:#0F2A18;background:#3CCB6E;border:1.5px solid #2FAF5C}
 #nudge .nx:active,#nudge .nlog:active{transform:scale(.94)}
 #nudge .nbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gold);transform-origin:left;transform:scaleX(0)}
@@ -3062,7 +3063,7 @@ function nudgeCheck(){
   let el=document.getElementById('nudge');if(!el){el=document.createElement('div');el.id='nudge';el.setAttribute('role','status');document.body.appendChild(el)}
   el.className='c-'+(one?'custom':'custom');delete el.dataset.med;
   el.innerHTML='<span class="nem" aria-hidden="true">'+(one?x.c.em:EI.bell)+'</span><span class="ntx"><b>'+esc(one?(NUDGE_TXT[x.c.k]||x.label):pl(due.length,'reminder'))+'</b><small>'+esc(one?ago:due.map(y=>y.c.name).join(' · '))+'</small></span>'+
-    '<button class="nlog" data-a="'+(one?'nudgeLog':'nudgeAll')+'" data-v="'+esc(x.label)+'">'+(one?'Log':'See')+'</button><button class="nx" data-a="nudgeX" aria-label="Dismiss">✕</button><i class="nbar" aria-hidden="true"></i>';
+    '<button class="nlog" data-a="'+(one?'nudgeLog':'nudgeAll')+'" data-v="'+esc(x.label)+'">'+(one?'Log':'See')+'</button><button class="nx" data-a="nudgeX" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><i class="nbar" aria-hidden="true"></i>';
   el.hidden=false;el.classList.remove('out');void el.offsetWidth;el.classList.add('in');
   clearTimeout(nudgeT);nudgeT=setTimeout(nudgeHide,10000);
 }
@@ -6884,7 +6885,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='319';
+const VERSION='320';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
