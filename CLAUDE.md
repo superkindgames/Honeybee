@@ -26,6 +26,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Close buttons: the ✕ always sits on the far right; any other buttons (Log, See, Undo…) go to its left.
 - Mockups and choices: every choice gets a unique code (e.g. MEALS-A), and list only the open picks in chat.
 - Always link: every pick code, mockup or change named in chat (the "Still open" line too) carries a direct link to where the owner can see it, using the master page plus its section, e.g. https://claude.ai/artifact/RbvbyZkLkfyZJjgtn2V2dm#glow. Never a bare code like "GLOW-A or B". A pick with no picture yet gets a section on the master page first.
+- Mockups lead with the answer: the new options for what the owner asked sit at the very top, small enough to compare all of them on one phone screen. "Today", other screens and comparisons go below, folded. No long intro before the options.
 - Mockups go two places: first, send just the new mockups straight into the chat as their own page (SendUserFile, shown inline), with only this round's ideas and picks; then also add them to the master page as the second, keep-everything copy.
 - Every master-page update marks what changed: a blue "New in this update" box in the section, a blue NEW tag and outline on each changed part, and a "Latest update ↓" link at the top. Clear the old NEW tags on the next update.
 - Flows with more than one screen (sheets, states, calendars) get a clickable phone ("Try it: tap around") first, with the static screens folded below.
