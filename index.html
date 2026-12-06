@@ -231,6 +231,44 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-of
 .pcgrid button.p{background:var(--pd);color:#fff;font-weight:900}.pcgrid button.e{border:2px dashed var(--pd);color:var(--pd)}
 .pcgrid button.t{box-shadow:0 0 0 3px var(--gold)}.pcgrid button:disabled{opacity:.35}
 .pcmh{display:flex;align-items:center;justify-content:space-between;font-family:var(--head);font-size:20px}
+/* CAL-F: compact calendar + one day card (flow, then the big button) */
+.pcf-head{gap:10px}.pcf-head .back{width:46px;height:46px}.pcf-head .ic{width:46px;height:46px}.pcf-tt{min-width:0;flex:1;line-height:1.1}.pcf-tt h1{font-size:27px!important}
+.pcf-tt small{display:block;font-weight:800;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcf-tt small b{color:var(--pdt)}
+.pcf-seg{display:flex;flex:none;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.pcf-seg button{min-height:38px;padding:0 10px;font-weight:900;font-size:13.5px;color:var(--fg);border-radius:0}.pcf-seg button.on{background:var(--gold);color:#2A2340}
+.pcf .pcmh{font-size:18px}.pcf .pcmh button{width:40px;height:36px;border-radius:12px;font-size:18px}.pcf .pcmh button:disabled{opacity:.35}
+.pcf-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px 3px;text-align:center}
+.pcf-grid .wd{font-size:11px;font-weight:900;color:var(--muted)}
+.pcf-grid button{position:relative;width:36px;height:36px;justify-self:center;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;color:var(--fg);padding:0;min-width:0;min-height:0}
+.pcf-grid button.fu{color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.pcf-grid button.f0{background:color-mix(in srgb,var(--pd) 22%,var(--card))}
+.pcf-grid button.f1{background:color-mix(in srgb,var(--pd) 55%,var(--card));color:#fff}
+.pcf-grid button.f2{background:var(--pd);color:#fff}
+.pcf-grid button.f3{background:var(--pd);color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--pd)}
+.pcf-grid button.e{border:2px dashed var(--pd);color:var(--pdt)}
+.pcf-grid button.t::before{content:"";position:absolute;inset:1px;border-radius:50%;border:2.5px solid var(--gold)}
+.pcf-grid button.sel{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--fg)}
+.pcf-grid button .hd{position:absolute;bottom:1px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--hl);box-shadow:0 0 0 1.5px var(--card)}
+.pclg.pcf-lg{gap:2px 7px;font-size:11px;flex-wrap:nowrap;white-space:nowrap;justify-content:space-between}.pcf-lg i{width:10px;height:10px}.pcf-lg .g0{background:color-mix(in srgb,var(--pd) 22%,var(--card))}.pcf-lg .g1{background:color-mix(in srgb,var(--pd) 55%,var(--card))}.pcf-lg .g3{background:var(--pd);box-shadow:0 0 0 1.5px var(--bg),0 0 0 3px var(--pd)}.pcf-lg .gh{background:var(--hl);width:7px;height:7px}
+.pcf-day{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:8px 12px 10px;box-shadow:0 2px 10px rgba(40,30,60,.06)}
+.pcf-t1{display:flex;align-items:baseline;gap:8px}.pcf-t1 b{font-family:var(--head);font-size:18px}.pcf-t1 small{margin-left:auto;font-weight:800;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pcf-fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.pcf-fl button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 2px}
+.pcf-fl button i{display:block;height:6px;border-radius:99px;background:var(--pd)}
+.pcf-fl button.on{border-color:var(--pd);background:color-mix(in srgb,var(--pd) 13%,var(--card))}.pcf-fl button:disabled{opacity:.4}
+.pcf-br{display:flex;gap:8px;margin-top:8px}
+.pcf-go{flex:1;min-height:50px;border-radius:16px;background:var(--pd);color:#fff;font-weight:900;font-size:16.5px;width:100%;border:2px solid var(--pd)}
+.pcf-go[aria-disabled="true"]{opacity:.45}.pcf-go.done{background:var(--card);color:var(--pdt)}
+.pcf-rm{flex:none;width:66px;min-height:50px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-weight:900;font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.pcf-rm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pcf-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pcf-row span{padding:4px 10px;border-radius:99px;font-weight:900;font-size:12.5px;background:color-mix(in srgb,var(--fg) 7%,var(--card));border:1.5px solid var(--line)}
+.pcf-row span.hl{background:color-mix(in srgb,var(--hl) 13%,var(--card));border-color:color-mix(in srgb,var(--hl) 40%,transparent);color:var(--hlt)}
+.pcf-feel{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--pd) 45%,var(--line));background:var(--card);color:var(--fg);font-weight:900;font-size:13px}
+.pcf-feel em{font-style:normal;color:var(--pdt);font-size:17px;line-height:1}
+.pcf-sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.pcf-sh b{display:block;font-family:var(--head);font-size:21px}.pcf-sh small{display:block;font-weight:800;font-size:13px;color:var(--muted)}
+.pcf-x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;padding:0;flex:none}.pcf-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+:root{--pdt:#E3262E;--hlt:#2F6BFF}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pdt:#FF6B6B;--hlt:#8FB0FF}}:root[data-theme="dark"]{--pdt:#FF6B6B;--hlt:#8FB0FF}
 .pcmh button{width:44px;height:44px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:20px;font-weight:900;color:var(--fg)}
 .pclg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;font-weight:800;color:var(--muted)}.pclg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .pclg .gp{background:var(--pd)}.pclg .ge{border:2px dashed var(--pd)}.pclg .gt{box-shadow:0 0 0 2.5px var(--gold) inset}
@@ -6097,19 +6135,42 @@ function periodCard(){
   h+='<p class="fine" style="margin:0">Log each day you like. It ends by itself when you stop.</p>';
   return h+'</div>';
 }
+function pcDayCard(I,sel,HD){
+  const D=I.D,p=D[sel],fut=pdDiff(I.today,sel)>0,hd=HD[sel],pk=S.pcPick!=null?S.pcPick:p?p.flow:null;
+  const per=p?I.per.find(x=>x.indexOf(sel)>=0):null,dn=per?pdDiff(per[0],sel)+1:0;
+  const exp=I.next&&pdDiff(I.next,sel)>=0&&pdDiff(I.next,sel)<(I.len||5);
+  let h='<div class="pcf-day"><div class="pcf-t1"><b>'+(sel===I.today?'Today · ':'')+esc(new Date(pdMs(sel)).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))+'</b><small>'+(p?'Period · day '+dn:exp?'Period likely':fut?'':'No period')+'</small></div>';
+  h+='<div class="pcf-fl">'+P_FLOW.map((f,i)=>'<button class="'+(pk===i?'on':'')+'" data-a="pcPick" data-v="'+i+'" aria-pressed="'+(pk===i)+'"'+(fut?' disabled':'')+'><i style="width:'+[6,12,20,28][i]+'px"></i>'+f+'</button>').join('')+'</div>';
+  if(fut)return h+'<p class="fine" style="margin:8px 0 0">'+(exp?'Your next period may start around here. A gentle guide, not a test.':'You can log this day when it comes.')+'</p></div>';
+  const same=p&&pk===p.flow;
+  h+='<div class="pcf-br"><button class="pcf-go'+(same?' done':'')+'" data-a="pcLog"'+(pk==null?' aria-disabled="true"':'')+'>'+(same?'Logged · '+P_FLOW[p.flow]:p?'Save changes':'Log period')+'</button>'+
+    (p?'<button class="pcf-rm" data-a="pcRm" aria-label="Remove this day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.5v5.5M13.8 10.5v5.5"/></svg>Remove</button>':'')+'</div>';
+  const hs=hd?(hd.mood?MOOD[hd.mood-1]:'')+(hd.sym&&hd.sym.length?(hd.mood?' · ':'')+hd.sym.slice(0,2).join(', '):''):'';
+  if(p||hs)h+='<div class="pcf-row">'+(p&&p.sym?p.sym.map(x=>'<span>'+esc(x)+'</span>').join(''):'')+(hs?'<span class="hl">Health · '+esc(hs)+'</span>':'')+(p?'<button class="pcf-feel" data-a="pcFeel">How you feel <em aria-hidden="true">›</em></button>':'')+'</div>';
+  return h+'</div>';
+}
+function pcFeelSheet(){const v=S.pcFeel;if(!v){sheetEl.hidden=true;sheetEl.innerHTML='';return}
+  const a=S.pcSym||[];
+  sheetEl.innerHTML='<div class="sheet-bg" data-a="pcFeelX"></div><div class="sheet anim h-mo c-mama" role="dialog" aria-label="How you feel"><div class="pcf-sh"><span><b>How you feel</b><small>'+esc(pdNice(v))+'</small></span><button class="nx pcf-x" data-a="pcFeelX" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'+
+    '<div class="psym">'+P_SYM.map(x=>'<button class="'+(a.indexOf(x)>=0?'on':'')+'" data-a="pcSym" data-v="'+esc(x)+'" aria-pressed="'+(a.indexOf(x)>=0)+'">'+esc(x)+'</button>').join('')+'</div><button class="pcf-go" data-a="pcFeelOk" style="margin-top:14px">Done</button></div>';
+  sheetEl.hidden=false}
 function pcalView(){
   const I=pdInfo(),D=I.D,tab=S.pcTab||'month',now=new Date();
-  let h=header()+'<div class="cathead m-period"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+P_DROP+'</span><h1>Period</h1></div><div class="c-mama" style="display:flex;flex-direction:column;gap:12px">'+periodCard();
-  h+='<div class="seg">'+opt('Month',tab==='month','pcTab','month')+opt('Year',tab==='year','pcTab','year')+'</div>';
+  // CAL-F: one line under the title says where you are; Month/Year sits beside it, so the calendar and the day card fit on one screen
+  const nn=I.next?pdDiff(I.today,I.next):null,line=I.on?'Period · <b>day '+I.day+'</b>':!I.starts.length?'Log your first period back below':nn>1?'Next in <b>'+nn+' days</b>':nn===1?'Next: <b>tomorrow</b>':nn===0?'Next: <b>today</b>':'Next: <b>any day now</b>';
+  let h=header()+'<div class="cathead m-period pcf-head"><button class="back" data-a="go" data-v="mama" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+P_DROP+'</span><span class="pcf-tt"><h1>Period</h1><small>'+line+'</small></span>'+
+    '<span class="pcf-seg" role="tablist">'+[['month','Month'],['year','Year']].map(([v,l])=>'<button class="'+(tab===v?'on':'')+'" data-a="pcTab" data-v="'+v+'" aria-selected="'+(tab===v)+'">'+l+'</button>').join('')+'</span></div><div class="c-mama pcf" style="display:flex;flex-direction:column;gap:'+(tab==='month'?6:12)+'px">';
   // expected days: the next period, for its usual length
   const exp={};if(I.next){const L=I.len||5;for(let i=0;i<L;i++){const k=dayStr(pdMs(I.next)+i*864e5);if(!D[k])exp[k]=1}}
   if(tab==='month'){
-    const off=S.pcM||0,m0=new Date(now.getFullYear(),now.getMonth()+off,1),dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),lead=(m0.getDay()+6)%7;
-    h+='<div class="pcmh"><button data-a="pcM" data-v="-1" aria-label="Earlier month">‹</button>'+esc(m0.toLocaleDateString(undefined,{month:'long',year:'numeric'}))+'<button data-a="pcM" data-v="1" aria-label="Later month">›</button></div>';
-    h+='<div class="pcgrid">'+['M','T','W','T','F','S','S'].map(x=>'<span class="wd">'+x+'</span>').join('')+'<span class="o"></span>'.repeat(lead);
-    for(let d=1;d<=dim;d++){const k=dayStr(new Date(m0.getFullYear(),m0.getMonth(),d,12).getTime()),fut=pdDiff(I.today,k)>0;
-      h+='<button class="'+(D[k]?'p':exp[k]?'e':'')+(k===I.today?' t':'')+'" data-a="pcTap" data-v="'+k+'"'+(fut?' disabled':'')+' aria-label="'+esc(pdNice(k))+(D[k]?', period':'')+'">'+d+'</button>'}
-    h+='</div><div class="pclg"><span><i class="gp"></i>Period</span><span><i class="ge"></i>Expected</span><span><i class="gt"></i>Today</span></div><p class="fine" style="margin:0">Tap a day to add or remove it.</p>';
+    const off=S.pcM||0,m0=new Date(now.getFullYear(),now.getMonth()+off,1),dim=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),lead=(m0.getDay()+6)%7,HD=hData(),sel=S.pcSel||I.today;
+    h+='<div class="pcmh"><button data-a="pcM" data-v="-1" aria-label="Earlier month">‹</button>'+esc(m0.toLocaleDateString(undefined,{month:'long',year:'numeric'}))+'<button data-a="pcM" data-v="1" aria-label="Later month"'+(off>=0?' disabled':'')+'>›</button></div>';
+    h+='<div class="pcf-grid">'+['M','T','W','T','F','S','S'].map(x=>'<span class="wd">'+x+'</span>').join('')+'<span></span>'.repeat(lead);
+    for(let d=1;d<=dim;d++){const k=dayStr(new Date(m0.getFullYear(),m0.getMonth(),d,12).getTime()),fut=pdDiff(I.today,k)>0,p=D[k];
+      const c=(p?'f'+(p.flow|0):exp[k]?'e':fut?'fu':'')+(k===I.today?' t':'')+(k===sel?' sel':'');
+      h+='<button class="'+c+'" data-a="pcTap" data-v="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+esc(pdNice(k))+(p?', '+P_FLOW[p.flow]:'')+'">'+d+(HD[k]?'<i class="hd" aria-hidden="true"></i>':'')+'</button>'}
+    h+='</div><div class="pclg pcf-lg"><span><i class="g0"></i>Spotting</span><span><i class="g1"></i>Light</span><span><i class="gp"></i>Medium</span><span><i class="g3"></i>Heavy</span><span><i class="ge"></i>Likely</span><span><i class="gh"></i>Health</span></div>';
+    h+=pcDayCard(I,sel,HD);
   }else{
     h+='<div class="pcsum"><div><b>'+(I.cyc?I.cyc+' days':'–')+'</b><small>between periods</small></div><div><b>'+(I.len?pl(I.len,'day'):'–')+'</b><small>period length</small></div><div><b>'+(I.next?pdNice(I.next):'–')+'</b><small>next, around</small></div></div>';
     // from the first month with a logged day (at least 4 months, at most 12), so the view is never mostly empty
@@ -6488,7 +6549,18 @@ Object.assign(ACT,{
   async pdRm(v){const old=pdInfo().D[v];if(!old)return;S.pdFlow=null;S.pdSym=null;if(S.pdDay===v)S.pdDay=null;if(await pdPut({[v]:null}))toast('Removed '+pdNice(v),()=>pdPut({[v]:old}))},
   pcTab(v){S.pcTab=v;render()},
   pcM(v){S.pcM=Math.min(0,(S.pcM||0)+ +v);render()},
-  async pcTap(v){const D=pdInfo().D,old=D[v];if(old)askRemoveDay(v);else if(await pdPut({[v]:{flow:2,sym:[],by:S.me||'',at:Date.now()}}))toast('Added '+pdNice(v)+' · Medium',()=>pdPut({[v]:null}))},
+  pcTap(v){S.pcSel=v;S.pcPick=null;render()},   // CAL-F: a tap only picks the day; changes need the button
+  pcPick(v){S.pcPick=+v;render()},
+  async pcLog(){const I=pdInfo(),sel=S.pcSel||I.today;if(pdDiff(I.today,sel)>0)return;const old=I.D[sel]||null,f=S.pcPick!=null?S.pcPick:old?old.flow:null;
+    if(f==null)return toast('Pick the flow first.',null,true);if(old&&old.flow===f)return;
+    S.pcPick=null;try{buzz(12)}catch(e){}
+    if(await pdPut({[sel]:{flow:f,sym:(old&&old.sym)||[],by:S.me||'',at:Date.now()}})){const J=pdInfo(),per=J.per.find(x=>x.indexOf(sel)>=0);toast((old?'Saved':'Logged')+' · Day '+(per?pdDiff(per[0],sel)+1:1)+' · '+P_FLOW[f],()=>pdPut({[sel]:old}))}},
+  pcRm(){const I=pdInfo(),sel=S.pcSel||I.today;S.pcPick=null;ACT.pdRm(sel)},
+  pcFeel(){const I=pdInfo(),sel=S.pcSel||I.today;if(!I.D[sel])return;S.pcFeel=sel;S.pcSym=(I.D[sel].sym||[]).slice();pcFeelSheet()},
+  pcSym(v,el){const a=S.pcSym||(S.pcSym=[]),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);const b=sheetEl.querySelector('[data-a="pcSym"][data-v="'+CSS.escape(v)+'"]');if(b){b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0)}},
+  pcFeelX(){S.pcFeel=null;S.pcSym=null;pcFeelSheet()},
+  async pcFeelOk(){const v=S.pcFeel,a=(S.pcSym||[]).slice(),old=pdInfo().D[v];S.pcFeel=null;S.pcSym=null;pcFeelSheet();if(!old)return;
+    if(await pdPut({[v]:Object.assign({},old,{sym:a,at:Date.now()})}))toast('Saved how you feel',()=>pdPut({[v]:old}))},
   // HIDE-A: one switch for Health and Period. On: both move to this phone only (not shared, not backed up); off: back to the family
   async pdPriv(v){const me=pdOnlyMe();if((v==='me')===me)return;const D=pdData(),H=hData();
     if(v==='me'){lsSet('bl.pd',JSON.stringify(D));lsSet('bl.hl',JSON.stringify(H));lsSet('bl.pdPriv','me');const gone={_hu:null},hg={};Object.keys(D).forEach(k=>{gone[k]=null});Object.keys(H).forEach(k=>{hg[k]=null});
@@ -6895,7 +6967,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='323';
+const VERSION='324';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
