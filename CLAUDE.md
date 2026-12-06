@@ -20,6 +20,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Tips and hints in the app: one short, factual line (e.g. "Hold and drag to select and add to a folder."). No examples, no suggestions, no extra explanation.
 - Few words, clearly clickable: keep every card and line short. Anything tappable shows it with a visible button, chevron or icon inside it (e.g. a "Click for details ›" pill), never a small grey "tap for…" note.
 - Logging screens always follow the easy-add order: pick what → amount → the big log button. Anything optional (extras, notes, details) goes below that button, never above it.
+- Anything the owner can add (photos, documents, notes, list items, logs) must also be deletable, with a visible delete button where it's shown (not only hidden inside another screen), a confirm or Undo, and the same in light and dark. Check this before shipping any feature that adds things.
 - Big, easy controls over tiny ones: prefer − / + steppers and full-size buttons to small edit icons.
 - Choosing never flashes: picking a chip, tab or type (on screens and in sheets) updates in place, with no blink, replayed slide-in or lost keyboard. Open sheets are patched, not rebuilt.
 - No emojis in the design (app screens, mockups, notifications we add): reuse an icon the app already has for the same thing, or draw a new bespoke icon in the same line style. Brand consistency over speed.

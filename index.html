@@ -1262,7 +1262,8 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .pr-when{background:none;font-weight:900;font-size:13px;color:var(--muted);padding:6px 4px;white-space:nowrap}.pr-when.ok{color:#1E9E57}.pr-when.due{color:var(--gold-deep)}
 .pr-vdate{width:150px;padding:6px 8px;min-height:0}
 .pr-docs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pr-docs:empty{display:none}
-.pr-doc{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;padding:0;border:1px solid var(--line)}
+.pr-docw{position:relative}.pr-docx{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;padding:0;border:1.5px solid rgba(255,255,255,.55);background:rgba(20,16,32,.6);color:#fff;display:grid;place-items:center}.pr-docx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pr-docx:active{transform:scale(.92)}
+.pr-doc{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;padding:0;border:1px solid var(--line)}
 .pr-doc img{width:100%;height:100%;object-fit:cover}.pr-doc span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;text-align:left;font-weight:900;font-size:12.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 .pr-lock{margin:0;color:var(--muted);font-weight:800;font-size:12.5px;text-align:center}
 .em{background:#E5484D;color:#fff;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
@@ -2315,7 +2316,7 @@ function profView(){
   }else{
     const D=store.photos.filter(x=>phKind(x)==='doc').sort((x,y)=>y.at-x.at);
     if(store.mode!=='shared')h+='<div class="note">Documents need the shared family log. Check your internet connection.</div>';
-    h+='<div class="pr-docs">'+D.map(x=>'<button class="pr-doc" data-a="docView" data-v="'+esc(x.id)+'"><img src="'+x.thumb+'" alt=""><span>'+esc(x.caption||'Document')+'</span></button>').join('')+'</div>';
+    h+='<div class="pr-docs">'+D.map(x=>'<div class="pr-docw"><button class="pr-doc" data-a="docView" data-v="'+esc(x.id)+'"><img src="'+x.thumb+'" alt=""><span>'+esc(x.caption||'Document')+'</span></button><button class="pr-docx" data-a="docDel" data-v="'+esc(x.id)+'" aria-label="Delete '+esc(x.caption||'document')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.5v5.5M13.8 10.5v5.5"/></svg></button></div>').join('')+'</div>';
     h+=S.docOpen?'<div class="pr-card"><h3>Add a document</h3><input class="txt" id="pf-doc" type="text" maxlength="40" placeholder="What is it? e.g. Birth certificate" autocomplete="off" value="'+esc(S.docLabel||'')+'"><div class="actions"><button class="btn" data-a="docAdd" data-v="cam">'+ei(ICON.camera)+'Take photo</button><button class="btn save" data-a="docAdd" data-v="lib">Choose photo</button></div><button class="link pr-cancel" data-a="docOpen" data-v="0">Cancel</button></div>'
       :'<button class="pr-addbtn" data-a="docOpen">+ Add a document</button>';
     h+='<p class="pr-lock">'+ei('lock')+'Only phones in your family can see these. They never show in Moments or the Event log.</p>';
@@ -4482,15 +4483,16 @@ async function removeMs(m){
   render();
 }
 async function deletePhoto(id){
+  const dx=store.photos.find(x=>x.id===id),isDoc=!!(dx&&phKind(dx)==='doc');
   const ok=await safe(store.api.photoDel(id));
   if(store.events.find(e=>e.id==='ph-'+id))await safe(store.api.remove('ph-'+id));
-  if(ok)toast('Photo deleted');
+  if(ok)toast(isDoc?'Document deleted':'Photo deleted');
 }
 function askRemovePhoto(pid){
   S.askPhoto=pid;const ph=store.photos.find(x=>x.id===pid);
   sheetEl.innerHTML='<div class="sheet-bg" data-a="phNo"></div><div class="sheet anim h-mo" role="alertdialog" aria-label="Delete photo">'+
     (ph?'<div class="pview"><img src="'+ph.thumb+'" alt="" style="max-height:30vh"></div>':'')+
-    '<h2>Delete this photo?</h2><p class="by">It will be removed from Moments and the event log on both phones.</p>'+
+    (ph&&phKind(ph)==='doc'?'<h2>Delete this document?</h2><p class="by">“'+esc(ph.caption||'Document')+'” will be removed from both phones.</p>':'<h2>Delete this photo?</h2><p class="by">It will be removed from Moments and the event log on both phones.</p>')+
     '<div class="actions"><button class="btn" data-a="phNo">No, keep it</button><button class="btn del armed" data-a="phYes">Yes, delete</button></div></div>';
   sheetEl.hidden=false;
 }
@@ -4819,6 +4821,7 @@ const ACT={
     document.getElementById(v==='cam'?'bp-cam':'bp-in').click()},
   docAdd(v){if(store.mode!=='shared')return toast('Documents need the shared log. Check your internet connection.',null,true);
     const el=document.getElementById('pf-doc');S.docLabel=el?el.value.trim().slice(0,40):'';S.docOpen=false;document.getElementById(v==='cam'?'doc-cam':'doc-in').click()},
+  docDel(id){askRemovePhoto(id)},
   docView(id){ACT.pview(id,store.photos.filter(x=>phKind(x)==='doc').sort((x,y)=>y.at-x.at).map(x=>x.id))},
   async profShare(){const b=store.baby||{},P=store.profile||{},V=P.vax||{};
     const t=emText()+(P.place?'\nBorn at: '+P.place:'')+(b.kg?'\nBirth weight: '+kgTxt(b.kg):'')+'\nVaccines given: '+(VAX.filter(x=>V[x[1]]).map(x=>x[2]+' ('+V[x[1]]+')').join(', ')||'none recorded')+'\n\nMade with Goldfox';
@@ -6892,7 +6895,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='322';
+const VERSION='323';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
