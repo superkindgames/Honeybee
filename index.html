@@ -735,6 +735,7 @@ html.bg #achban *{animation-play-state:paused!important}
 .swipe .acts button{width:84px;color:#fff;font-size:16px;font-weight:900}
 .swipe .act-edit{background:var(--custom)}
 .swipe .act-copy{background:#5B8DEF}
+.swipe .act-split{background:#14B88A}
 .swipe.three.open .row{transform:translateX(-252px)}
 .swipe .act-del{background:var(--danger)}
 .swipe.one.open .row{transform:translateX(-84px)}
@@ -1542,19 +1543,20 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .t-vit{--c:#22C55E;--cs:color-mix(in srgb,#22C55E 22%,var(--bg));--on:#fff}
 .t-ready{--c:#06B6D4;--cs:color-mix(in srgb,#06B6D4 22%,var(--bg));--on:#fff}
 .ttiles{display:flex;flex-direction:column;gap:12px}
-.thero{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 14px 16px;border-radius:26px;background:var(--card);border:1.5px solid var(--line)}
-.tring{position:relative;width:208px;height:208px}
-.tring svg{width:100%;height:100%;display:block}
-.tring path{fill:none;stroke-linecap:round;stroke-width:13;stroke:var(--line)}
-.tring .p{stroke:#E3262E}.tring .f{stroke:#F5A524}.tring .o{stroke:#F5A524;stroke-width:20}.tring .l{stroke:color-mix(in srgb,#E3262E 30%,var(--line))}
-.tring .mk{fill:var(--card);stroke:var(--fg);stroke-width:3}.tring text{font:900 12px Nunito,system-ui,sans-serif;fill:var(--fg)}
-.tctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.tctr img{width:84px;height:84px;object-fit:contain}
-.tctr b{font-family:var(--head,var(--font));font-size:30px;line-height:1}
-.tctr small{font-weight:800;color:var(--muted);font-size:13px}
-.tpill{position:relative;display:inline-flex;align-items:center;padding:7px 16px;border-radius:99px;font-weight:900;font-size:15px}
-.tpill.f{background:#F5A524;color:#2A2340}.tpill.p{background:color-mix(in srgb,#E3262E 16%,var(--card));color:var(--pdt,#E3262E)}.tpill.n{background:color-mix(in srgb,var(--fg) 8%,var(--card));color:var(--fg)}
-.tsub{margin:0;text-align:center;font-weight:700;color:var(--muted);font-size:14.5px;line-height:1.35}.tsub b{color:var(--fg)}
+.twin{display:flex;flex-direction:column;gap:9px;padding:16px;border-radius:26px;background:var(--card);border:1.5px solid var(--line)}
+.twin .wey{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.twin .wbig{font-family:var(--head,var(--font));font-weight:800;font-size:30px;line-height:1.08}.twin .wbig em{font-style:normal;color:color-mix(in srgb,#F5A524 72%,var(--fg))}
+.twin .wsub{margin:0;font-weight:800;color:var(--muted);font-size:14.5px;line-height:1.35}.twin .wsub b{color:var(--fg)}
+.wstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wstrip .wd{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 0 8px;border-radius:14px;min-width:0}
+.wstrip .wd small{font-size:10.5px;font-weight:900;color:var(--muted);letter-spacing:-.02em}.wstrip .wd b{font-size:16px;font-weight:900}
+.wstrip .wl{width:70%;height:6px;border-radius:9px;background:var(--line)}
+.wstrip .g{background:color-mix(in srgb,#F5A524 30%,var(--card))}.wstrip .g .wl{background:color-mix(in srgb,#F5A524 70%,var(--card))}
+.wstrip .b{--c:#F5A524;background:#F5A524;color:#2A2340}.wstrip .b small{color:#5A4300}.wstrip .b .wl{background:#2A2340}
+.wstrip .t{outline:2px solid var(--fg);outline-offset:-2px}.wstrip .t.b{outline-offset:2px}
+.wleg{display:flex;gap:12px;font-size:12px;font-weight:800;color:var(--muted)}
+.wleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--line)}.wleg i.b{background:#F5A524}.wleg i.g{background:color-mix(in srgb,#F5A524 40%,var(--card))}
+.twin .wfine{font-weight:700;color:var(--muted);font-size:12.5px}
 .tvt{flex:none;padding:9px 16px;border-radius:14px;background:var(--card);border:2px solid var(--c);font-weight:900;color:var(--fg);font-size:15px}.tvt.on{background:var(--c);color:#fff}
 .tq2{display:flex;align-items:center;gap:10px;width:100%;padding:14px 16px;border-radius:18px;background:var(--card);border:1.5px dashed color-mix(in srgb,#7C5CFF 55%,var(--line));font-weight:900;font-size:16px;color:var(--fg);text-align:left}
 .tq2 svg{width:22px;height:22px;color:#7C5CFF;flex:none}.tq2 span{flex:1}.tq2 em{font-style:normal;color:color-mix(in srgb,#7C5CFF 70%,var(--fg));white-space:nowrap}
@@ -3094,7 +3096,7 @@ const VIEWS={
         d.items.map(e=>e.cat==='growth'?growthRow(e):e.cat==='ach'?achRow(e):e.cat==='mhealth'||e.cat==='mperiod'?mamaRow(e):'<div data-k="'+esc(e.id)+'" style="'+pawAt(e.id)+'">'+(()=>{
           const t=e.cat==='nap'&&e.end?clock(e.at)+'<br>– '+clock(e.end):clock(e.at);
           const sleeping=e.cat==='nap'&&!e.end;
-          return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canCopy(e)?' three':'')+(S.swipeOpen===e.id?' open':'')+'" data-id="'+esc(e.id)+'"'+(canCopy(e)?' data-w="252"':'')+'><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+'<button class="act-edit" data-a="edit" data-v="'+esc(e.id)+'">Edit</button><button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · '+ei('bolt')+'Quick add':'')+'</small>'+medChip(e)+'</span><time>'+t+'</time>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'');
+          return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canSplit(e)?' three':canCopy(e)?'':' one')+(S.swipeOpen===e.id?' open':'')+'" data-id="'+esc(e.id)+'" data-w="'+(canSplit(e)?252:canCopy(e)?168:84)+'"><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+(canSplit(e)?'<button class="act-split" data-a="swSplit" data-v="'+esc(e.id)+'">Split</button>':'')+'<button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · '+ei('bolt')+'Quick add':'')+'</small>'+medChip(e)+'</span><time>'+t+'</time>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'');
         })()+'</div>').join('')+'</div></section>';
     });
     if(days.length>nDays)h+='<button class="btn logmore" data-a="logMore">Show earlier days ›</button>';
@@ -3930,6 +3932,36 @@ function freshScan(){
 }
 /* Copy is offered for finished entries (not photos, milestones or a sleep/breastfeed that's still running) */
 const canCopy=e=>e&&e.cat!=='photo'&&e.cat!=='milestone'&&!((e.cat==='nap'||e.type==='breastfeed')&&!e.end);
+/* Split (SPLIT-A): one tap turns a finished entry into two. Totals never change:
+   bottle feed / pump: the amount halves (pumping "Both" becomes Left + Right), both at the same time;
+   breastfeed: one entry per side, one after the other (one side only: the time halves);
+   sleep: cut around a feed, diaper, meal or bath logged during it, else in the middle. */
+const canSplit=e=>{if(!canCopy(e))return false;
+  if(isBF(e)){const t=bfTimes(e);return t.L+t.R>=120000}
+  if(e.cat==='feeding'||e.cat==='pump')return +e.ml>=2;
+  return e.cat==='nap'&&e.end-e.at>=20*60000};
+const WOKE_CATS=['feeding','diaper','meal','hyg'];   // logs that mean the baby was awake (not Mama's pumping)
+function splitParts(e){
+  const o={};for(const k in e)if(k!=='id'&&k!=='_pw'&&k!=='loves'&&k!=='mid'&&k!=='src')o[k]=e[k];
+  const a=Object.assign({},o),b=Object.assign({},o);let msg='';
+  if(isBF(e)){const t=bfTimes(e),f=(e.first||'L')==='R'?['R','L']:['L','R'],both=t.L>=30000&&t.R>=30000;
+    const s1=both?f[0]:(t.L>=t.R?'L':'R'),s2=both?f[1]:s1,d1=both?t[s1]:Math.round(t[s1]/2000)*1000,d2=both?t[s2]:t[s1]-d1;
+    const cut=Math.min(e.end-1000,e.at+d1);
+    Object.assign(a,{l:s1==='L'?d1:0,r:s1==='R'?d1:0,side:s1,first:s1,end:cut});
+    Object.assign(b,{l:s2==='L'?d2:0,r:s2==='R'?d2:0,side:s2,first:s2,at:cut,segAt:cut});if(a.segAt!=null)a.segAt=e.at;
+    msg=bfSide(s1)+' '+dur(mm(d1))+' + '+bfSide(s2)+' '+dur(mm(d2))}
+  else if(e.cat==='nap'){const pad=5*60000,mid=e.at+(e.end-e.at)/2;
+    const inside=store.events.filter(x=>x.id!==e.id&&WOKE_CATS.indexOf(x.cat)>=0&&x.at>e.at+pad&&x.at<e.end-pad).sort((x,y)=>Math.abs(x.at-mid)-Math.abs(y.at-mid))[0];
+    let c1,c2;
+    if(inside){c1=inside.at;c2=inside.end&&inside.end>inside.at&&inside.end<e.end-pad?inside.end:inside.at+1}
+    else{c1=c2=e.at+Math.round((e.end-e.at)/120000)*60000}
+    a.end=c1;b.at=c2;
+    msg=dur(mm(c1-e.at))+' + '+dur(mm(e.end-c2))+(inside?' · woke at '+clock(c1):' · cut at '+clock(c1)+', tap one to change')}
+  else{const ml=+e.ml,h=Number.isInteger(ml)?Math.ceil(ml/2):Math.round(ml*5)/10;
+    a.ml=h;b.ml=Math.round((ml-h)*100)/100;b.at=e.at-1;
+    if(e.cat==='pump'&&e.side==='both'){a.side='left';b.side='right'}
+    msg=amt(a.ml)+' + '+amt(b.ml)}
+  return {a,b,orig:o,msg}}
 function gestOn(){document.documentElement.classList.add('gest')}
 function gestOff(){document.documentElement.classList.remove('gest')}
 document.addEventListener('touchstart',()=>{if(!(lp&&lp.dragging)&&!(sw&&sw.drag))gestOff()},{passive:true,capture:true});   // never left paused by an interrupted gesture
@@ -5082,6 +5114,12 @@ const ACT={
     const c={};for(const k in e)if(k!=='id'&&k!=='loves'&&k!=='_pw'&&k!=='mid'&&k!=='src')c[k]=e[k];
     c.at=e.at-1;if(e.end)c.end=e.end-1;c.by=S.me||e.by;
     const nid=store.api.newId();if(await safe(store.api.set(nid,c))){freshMap[nid]=Date.now();toast('Copied: '+title(e),()=>store.api.remove(nid))}
+  },
+  async swSplit(id){   // the first part keeps this entry's id, the second part is a new entry
+    const e=store.events.find(x=>x.id===id);closeSwipes();S.swipeOpen=null;if(!e||!canSplit(e)||!store.api)return;
+    const P=splitParts(e),nid=store.api.newId();
+    if(await safe(store.api.set(nid,P.b))&&await safe(store.api.set(id,P.a))){const t=Date.now();freshMap[id]=t;freshMap[nid]=t;
+      toast('Split: '+P.msg,async()=>{await store.api.remove(nid);return store.api.set(id,P.orig)})}
   },
   async swDel(id){
     const ev=store.events.find(x=>x.id===id);if(!ev)return;S.swipeOpen=null;
@@ -6533,24 +6571,31 @@ function ttcFert(T){T=T||ttcInfo();const M={};if(!T.st)return M;
   for(let n=0;n<(T.day>T.cyc?1:4);n++){const b=pdMs(T.st)+n*T.cyc*864e5;for(let d=T.f0;d<=T.ov;d++)M[dayStr(b+(d-1)*864e5)]=d===T.ov?'ov':'fw'}return M}
 function ttcLogs(){const L=store.t_log||{};return Object.keys(L).filter(id=>L[id]&&L[id].at&&L[id].k).map(id=>Object.assign({id},L[id])).sort((a,b)=>b.at-a.at)}
 function ttcByDay(){const o={};ttcLogs().forEach(x=>{const k=dayStr(x.at);(o[k]=o[k]||[]).push(x)});return o}
-function ttcRing(T){const N=Math.max(T.cyc,T.day||1),R0=94,c=110,pl0=T.I.on?Math.max(T.I.day,T.I.len||5):(T.I.len||5),P=[];
-  const pt=a=>{const r=a*Math.PI/180;return (c+R0*Math.cos(r)).toFixed(1)+' '+(c+R0*Math.sin(r)).toFixed(1)};
-  for(let d=1;d<=N;d++){const a0=(d-1)/N*360-90+1.7,a1=d/N*360-90-1.7,cl=!T.st?'n':d<=pl0?'p':d===T.ov?'o':d>=T.f0&&d<T.ov?'f':d>T.cyc?'l':'n';
-    P.push('<path class="'+cl+'" d="M'+pt(a0)+' A'+R0+' '+R0+' 0 0 1 '+pt(a1)+'"/>')}
-  if(T.st){const a=((T.day-.5)/N*360-90)*Math.PI/180,x=(c+R0*Math.cos(a)).toFixed(1),y=(c+R0*Math.sin(a)).toFixed(1);
-    P.push('<circle class="mk" cx="'+x+'" cy="'+y+'" r="13"/><text x="'+x+'" y="'+(+y+4.5).toFixed(1)+'" text-anchor="middle">'+T.day+'</text>')}
-  return '<svg viewBox="0 0 220 220" aria-hidden="true">'+P.join('')+'</svg>'}
 function ttcBrand(){return '<button class="brand brandbtn" data-a="tCal" aria-label="Your cycle calendar"><span class="avw"><img class="gold-ava" src="goldie-awake.webp" alt="">'+meBadge()+'</span><span class="bn">Our plan<small>Trying for a baby</small></span></button>'}
 const tNice=k=>new Date(pdMs(k)).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+/* WIN-A: "when to try" leads the Trying home. Best = the 2 days before likely ovulation, good = the rest of the
+   6-day fertile window (Wilcox et al., BMJ 1995). Always a gentle guide, never a promise. */
+function ttcLv(T,d){if(d>T.cyc)d-=T.cyc;return d===T.ov-2||d===T.ov-1?'b':d>=T.f0&&d<=T.ov?'g':''}
+function ttcWin(T){
+  const fine=t=>'<span class="wfine">'+t+'</span>',card=(ey,big,sub,rest)=>'<div class="twin"><span class="wey">'+ey+'</span><span class="wbig">'+big+'</span><p class="wsub">'+sub+'</p>'+(rest||'')+'</div>';
+  if(!T.st)return card('Your best days to try','Let’s begin','Tap Cycle below and pick the day your last period started.');
+  if(T.day>T.cyc)return card('Your cycle','Day '+T.day,'Your period may come any day. If you’d like, a pregnancy test can tell you more.',fine('A gentle guide, not a test.'));
+  const base=pdMs(T.st),at=d=>base+(d-1)*864e5,dn=n=>n===1?'tomorrow':'in '+n+' days';
+  const lv=ttcLv(T,T.day),nb=T.day<=T.ov-1?T.ov-2:T.cyc+T.ov-2,b0=Math.max(nb,T.day)-T.day,b1=nb+1-T.day;   // days from today to the next best days
+  const f0=T.day<T.f0?T.f0:T.cyc+T.f0,wd=ms=>new Date(ms).toLocaleDateString(undefined,{weekday:'short'}),mo=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short'}),D=ms=>wd(ms)+' '+new Date(ms).getDate()+' '+mo(ms);
+  const span=(a,b)=>new Date(a).getMonth()===new Date(b).getMonth()?wd(a)+' '+new Date(a).getDate()+' – '+D(b):D(a)+' – '+D(b);
+  let big,sub;
+  if(lv==='b'){big='<em>Today</em>'+(b1>0?' and tomorrow':'');sub=b1>0?'Today and tomorrow may be your best chance.':'Today may be your best chance. Ovulation is likely around tomorrow.'}
+  else{big='<em>'+esc(span(at(T.day+b0),at(T.day+b1)))+'</em>';
+    sub=lv==='g'?(T.day<T.ov?'Today is a good day. Your best days are '+dn(b0)+'.':'Today is still a good day. Ovulation is likely today.')
+      :T.I.on?'Period · day '+T.I.day+'. Your fertile window may open '+(f0-T.day===1?'tomorrow':'around <b>'+esc(D(at(f0)))+'</b>')+'.'
+      :T.day<T.f0?'In '+pl(b0,'day')+'. Your fertile window may open '+(f0-T.day===1?'tomorrow':'around <b>'+esc(D(at(f0)))+'</b>')+'.'
+      :'In '+pl(b0,'day')+', after your next period (around '+esc(D(at(T.cyc+1)))+').'}
+  let st='';for(let i=0;i<7;i++){const l=ttcLv(T,T.day+i),d=new Date(at(T.day+i));
+    st+='<span class="wd'+(l==='b'?' b going':l==='g'?' g':'')+(i?'':' t')+'"><small>'+(i?esc(wd(+d)):'Today')+'</small><b>'+d.getDate()+'</b><i class="wl"></i>'+(l==='b'?'<i class="sheen" aria-hidden="true"></i>':'')+'</span>'}
+  return card('Your best days to try',big,sub,'<div class="wstrip" aria-hidden="true">'+st+'</div><div class="wleg"><span><i class="b"></i>Best</span><span><i class="g"></i>Good</span><span><i></i>Less likely</span></div>'+fine('Day '+T.day+' of about '+T.cyc+' · A gentle guide, not a test.'))}
 function ttcHome(){
-  const T=ttcInfo(),I=T.I,now=Date.now(),today=dayStr(now);let h=header(),pill,sub;
-  if(!T.st){pill='<span class="tpill n">Log your last period to begin</span>';sub='Tap Cycle below and pick the day it started.'}
-  else if(I.on){pill='<span class="tpill p">Period · day '+I.day+'</span>';sub='Your fertile window may start around <b>'+tNice(T.f0K)+'</b>. A gentle guide, not a test.'}
-  else if(T.fert){pill='<span class="tpill f going">Fertile window · day '+T.fert+' of 6<i class="sheen" aria-hidden="true"></i></span>';sub=(T.day<T.ov?'Ovulation is likely around <b>'+tNice(T.ovK)+'</b>. ':'Ovulation is likely <b>today</b>. ')+'A gentle guide, not a test.'}
-  else if(T.day<T.f0){pill='<span class="tpill n">Fertile window in '+pl(T.f0-T.day,'day')+'</span>';sub='It may start around <b>'+tNice(T.f0K)+'</b>. A gentle guide, not a test.'}
-  else if(T.day<=T.cyc){pill='<span class="tpill n">Next period around '+esc(pdNice(T.next))+'</span>';sub='Around <b>'+tNice(T.next)+'</b>. A gentle guide, not a test.'}
-  else{pill='<span class="tpill n">Day '+T.day+' of your cycle</span>';sub='Your period may come any day. If you’d like, a pregnancy test can tell you more.'}
-  h+='<div class="thero"><div class="tring">'+ttcRing(T)+'<div class="tctr"><img src="goldie-period.webp" alt=""><b>'+(T.st?'Day '+T.day:'Hello')+'</b><small>'+(T.st?'of about '+T.cyc:'Let’s begin')+'</small></div></div>'+pill+'<p class="tsub">'+sub+'</p></div>';
+  const T=ttcInfo(),now=Date.now(),today=dayStr(now);let h=header()+ttcWin(T);
   const last=ttcLogs()[0],vit=(store.m_vit||{})[today];
   const tile=(c,a,v,ic,t,s,end)=>'<button class="tile '+c+'" data-a="'+a+'"'+(v?' data-v="'+v+'"':'')+'><span class="ic" aria-hidden="true">'+ic+'</span><span class="tt"><b>'+t+'</b><small>'+esc(s)+'</small></span>'+(end||'<span class="chev" aria-hidden="true">›</span>')+'</button>';
   h+='<div class="ttiles">'+
@@ -7186,7 +7231,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='326';
+const VERSION='327';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
