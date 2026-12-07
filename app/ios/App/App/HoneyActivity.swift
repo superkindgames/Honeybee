@@ -55,31 +55,39 @@ enum GFShare {
     static var onChange: (([String: Any]) -> Void)?
     /// called by the app: keep the widgets' copy current and redraw them (only when something changed)
     static func put(quick: [String: Any]?, hub: [String: Any]?, baby: String?) {
-        var o = load()
+        var o = load(); let lastAt = o["hubAt"]; o["hubAt"] = nil
         if let q = quick { var k = q; k["hub"] = nil; o["q"] = k }
         if var h = hub { h["cfg"] = nil; h["flash"] = nil; h["flashKind"] = nil; h["pick"] = nil; h["chosen"] = nil; o["hub"] = h }
         if let b = baby { o["baby"] = b }
         let sig = (try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? ""
         let same: Bool = gfLocked { if sig == lastSig { return true }; lastSig = sig; return false }
         if same { return }
+        o["hubAt"] = hub != nil ? NSNumber(value: Date().timeIntervalSince1970 * 1000) : lastAt   // LIVE-FIX: when the app last gave its own times
         save(o)
         reload()
         onChange?(o)
     }
-    /// the family's latest times (from meta/now or a silent push) folded into the widgets' copy: only ever moves forward
-    static func merged(_ hub: [String: Any], now: [String: Any]) -> [String: Any] {
+    /// the family's latest times (from meta/now or a silent push) folded into the widgets' copy: only ever moves forward,
+    /// except a time the family program corrected (fx…, LIVE-FIX) after the app last gave its own: that one is taken as it is
+    static func merged(_ hub: [String: Any], now: [String: Any], hubAt: Any? = nil) -> [String: Any] {
         func n(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
+        func fixed(_ k: String) -> Bool { n(now[k]) > n(hubAt) }
         var h = hub
-        for k in ["feedAt", "diaperAt", "pumpAt"] { let v = max(n(h[k]), n(now[k])); if v > 0 { h[k] = NSNumber(value: v) } }
-        let s = max(n(h["sleepAt"]), n(now["sleepStart"])), w = max(n(h["wakeAt"]), n(now["wakeAt"]))
+        for (k, f) in [("feedAt", "fxFeed"), ("diaperAt", "fxDiaper"), ("pumpAt", "fxPump")] {
+            let v = fixed(f) ? n(now[k]) : max(n(h[k]), n(now[k]))
+            if v > 0 { h[k] = NSNumber(value: v) } else if fixed(f) { h[k] = nil }
+        }
+        let fs = fixed("fxSleep")
+        let s = fs ? n(now["sleepStart"]) : max(n(h["sleepAt"]), n(now["sleepStart"])), w = fs ? n(now["wakeAt"]) : max(n(h["wakeAt"]), n(now["wakeAt"]))
         if s > w { h["sleepAt"] = NSNumber(value: s) } else { h["sleepAt"] = nil }
-        if w > 0 { h["wakeAt"] = NSNumber(value: w) }
-        if s > n(hub["sleepAt"]) || w > n(hub["wakeAt"]) { h["napFrom"] = nil; h["napTo"] = nil }   // sleep changed elsewhere: old nap window no longer fits
+        if w > 0 { h["wakeAt"] = NSNumber(value: w) } else if fs { h["wakeAt"] = nil }
+        // sleep changed elsewhere: old nap window no longer fits
+        if s > max(n(hub["sleepAt"]), n(hub["wakeAt"])) || w > n(hub["wakeAt"]) || (fs && w != n(hub["wakeAt"])) { h["napFrom"] = nil; h["napTo"] = nil }
         return h
     }
     static func mergeNow(_ now: [String: Any]) {
         var o = load()
-        o["hub"] = merged(o["hub"] as? [String: Any] ?? [:], now: now)
+        o["hub"] = merged(o["hub"] as? [String: Any] ?? [:], now: now, hubAt: o["hubAt"])
         save(o); gfLocked { lastSig = "" }
         reload()
         onChange?(o)

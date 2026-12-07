@@ -587,7 +587,7 @@ struct GFProvider: TimelineProvider {
             var o = GFShare.load()
             // top up with the family's latest times (never saved back: the app's copy stays the source)
             if let now = await GFProvider.fetchNow(o["q"] as? [String: Any] ?? [:]) {
-                o["hub"] = GFShare.merged(o["hub"] as? [String: Any] ?? [:], now: now)
+                o["hub"] = GFShare.merged(o["hub"] as? [String: Any] ?? [:], now: now, hubAt: o["hubAt"])
             }
             let s = GFSnap.from(o), start = Date()
             let entries = (0..<60).map { GFEntry(date: start.addingTimeInterval(Double($0) * 60), s: s) }

@@ -122,6 +122,30 @@ function nowPatch(before, after, now) {
   return null;
 }
 const mergeNow = (cur, patch) => { const o = Object.assign({}, cur || {}); for (const k in patch) o[k] = Math.max(num(o[k]), num(patch[k])); return o };
+/* LIVE-FIX: a change the steps above can't follow (an entry deleted or its time moved, a sleep ended more than 2 h late,
+   an entry filled in afterwards) re-reads the latest entries and corrects every phone. fx<kind> = when it was corrected:
+   a phone's own older copy of that time (la.at / the widgets' hubAt) no longer wins over it. */
+const FIXF = { feeding: 'feedAt', diaper: 'diaperAt', pump: 'pumpAt' };
+const FXK = { feeding: 'fxFeed', diaper: 'fxDiaper', pump: 'fxPump', nap: 'fxSleep' };
+/* which kinds need correcting (null = nothing): only recent entries, or a sleep that was still running (any age) */
+function fixCats(before, after, now) {
+  if (nowPatch(before, after, now)) return null;
+  if (before && after && before.cat === after.cat && num(before.at) === num(after.at) && num(before.end) === num(after.end)) return null;
+  const counts = e => !!e && !!FXK[e.cat] && ((e.cat === 'nap' && !e.end) || [e.at, e.end].some(t => num(t) && Math.abs(now - num(t)) <= 864e5));
+  const c = [];
+  for (const e of [before, after]) if (counts(e) && c.indexOf(e.cat) < 0) c.push(e.cat);
+  return c.length ? c : null;
+}
+/* the family's real latest times for those kinds, from the newest entries (0 = none) */
+function latestNow(events, cats) {
+  const ev = events.filter(e => e && e.cat).sort((a, b) => num(b.at) - num(a.at)), first = f => ev.find(f), o = {};
+  for (const c of cats) {
+    if (c === 'nap') { const n = first(e => e.cat === 'nap'), d = first(e => e.cat === 'nap' && e.end); o.sleepStart = n ? num(n.at) : 0; o.wakeAt = d ? num(d.end) : 0 }
+    else { const e = first(x => x.cat === c); o[FIXF[c]] = e ? num(e.at) : 0 }
+  }
+  return o;
+}
+const applyFix = (cur, vals, cats, now) => { const o = Object.assign({}, cur || {}, vals); for (const c of cats) o[FXK[c]] = now; o.at = now; return o };
 function flashText(e, p) {
   if (p.woke) return '✓ Woke up · slept ' + dur((num(e.end) - num(e.at)) / 6e4);
   return '✓ ' + (e.by || 'Logged') + ' · ' + describe(e)[1];
@@ -135,13 +159,15 @@ function cardHub(la, nowDoc, flash, kind, now) {
   h.feedLbl = typeof h.feedLbl === 'string' ? h.feedLbl : 'Feed';
   h.diaperLbl = typeof h.diaperLbl === 'string' ? h.diaperLbl : 'Diaper';
   h.pumpLbl = typeof h.pumpLbl === 'string' ? h.pumpLbl : 'Pump';
-  for (const k of ['feedAt', 'diaperAt', 'pumpAt']) { const v = Math.max(num(la[k]), num(nowDoc[k])); if (v) h[k] = apple(v) }
-  const S = Math.max(num(la.sleepAt), num(nowDoc.sleepStart)), W = Math.max(num(la.wakeAt), num(nowDoc.wakeAt));
+  const fixed = k => num(nowDoc[k]) > num(la.at);   // LIVE-FIX: corrected after this phone last saved its card
+  for (const c in FIXF) { const k = FIXF[c], v = fixed(FXK[c]) ? num(nowDoc[k]) : Math.max(num(la[k]), num(nowDoc[k])); if (v) h[k] = apple(v) }
+  const fs = fixed('fxSleep');
+  const S = fs ? num(nowDoc.sleepStart) : Math.max(num(la.sleepAt), num(nowDoc.sleepStart)), W = fs ? num(nowDoc.wakeAt) : Math.max(num(la.wakeAt), num(nowDoc.wakeAt));
   const sleeping = S > W;
   if (sleeping) h.sleepAt = apple(S);
   if (W) h.wakeAt = apple(W);
   // this phone's next-nap window, while it's still ahead and nothing changed the sleep since
-  if (!sleeping && num(la.napTo) > now && W <= num(la.at)) { h.napFrom = apple(num(la.napFrom)); h.napTo = apple(num(la.napTo)); h.napNow = now >= num(la.napFrom) }
+  if (!sleeping && !(fs && W !== num(la.wakeAt)) && num(la.napTo) > now && W <= num(la.at)) { h.napFrom = apple(num(la.napFrom)); h.napTo = apple(num(la.napTo)); h.napNow = now >= num(la.napFrom) }
   if (flash) { h.flash = flash; h.flashKind = kind }
   return h;
 }
@@ -152,7 +178,7 @@ function livePayload(hub, now, start, baby) {
 }
 /* which phones get what: the card update (laToken), the card switched on (lsToken, B1) and the widget refresh (token) */
 function livePlan(devs, e, p, now) {
-  const others = devs.filter(d => d.platform === 'ios' && !(e.dev && d.id === e.dev && !p.woke));
+  const others = devs.filter(d => d.platform === 'ios' && !(e && e.dev && d.id === e.dev && !p.woke && !p.fix));
   return {
     update: others.filter(d => d.laToken),
     start: p.start ? others.filter(d => !d.laToken && d.lsToken && d.laOn !== false && now - num(d.laStartAt) > START_GAP) : [],
@@ -252,7 +278,7 @@ const pnRecipients = (devs, hu) => devs.filter(d => d.token && d.platform === 'i
   (d.pnote === true || (d.pnote !== false && d.notify !== false)));
 const pnAwake = (tz, now) => { const h = hourIn(tz, now); return h >= PN_HOURS[0] && h < PN_HOURS[1] };
 
-module.exports = { contrStart, pnInfo, pnTier, pnMark, pnText, pnPayload, pnRecipients, pnAwake, dayIn, contrPayload, describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend };
+module.exports = { contrStart, pnInfo, pnTier, pnMark, pnText, pnPayload, pnRecipients, pnAwake, dayIn, contrPayload, describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, fixCats, latestNow, applyFix, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend };
 
 /* ---------- the Firebase trigger (only loaded when deployed) ---------- */
 if (!process.env.GOLDFOX_TEST) {
@@ -280,17 +306,20 @@ if (!process.env.GOLDFOX_TEST) {
   const { onDocumentWritten } = require('firebase-functions/v2/firestore');
   exports.liveFollow = onDocumentWritten({ document: 'families/{fam}/events/{id}', region: REGION, secrets: [APNS_KEY, APNS_KEY_ID, APPLE_TEAM_ID], memory: '256MiB', maxInstances: 3 }, async ev => {
     const before = ev.data.before.exists ? ev.data.before.data() : null, after = ev.data.after.exists ? ev.data.after.data() : null, now = Date.now();
-    const p = nowPatch(before, after, now);
-    if (!p) return;
+    let p = nowPatch(before, after, now), cats = null;
+    if (!p) { cats = fixCats(before, after, now); if (!cats) return; p = { kind: null, fix: true } }
     const db = admin.firestore(), base = 'families/' + ev.params.fam;
     const nowRef = db.doc(base + '/meta/now');
-    const nowDoc = await db.runTransaction(async t => { const s = await t.get(nowRef); const n = mergeNow(s.exists ? s.data() : {}, p.patch); n.at = now; t.set(nowRef, n); return n });
+    let vals = null;
+    if (cats) { const q = await db.collection(base + '/events').orderBy('at', 'desc').limit(60).get(); vals = latestNow(q.docs.map(d => d.data()), cats) }
+    const nowDoc = await db.runTransaction(async t => { const s = await t.get(nowRef), cur = s.exists ? s.data() : {};
+      const n = cats ? applyFix(cur, vals, cats, now) : mergeNow(cur, p.patch); n.at = now; t.set(nowRef, n); return n });
     const snap = await db.collection(base + '/devices').get();
     const devs = snap.docs.map(d => Object.assign({ id: d.id, ref: d.ref }, d.data()));
     const plan = livePlan(devs, after, p, now);
     if (!plan.update.length && !plan.start.length && !plan.widgets.length) return;
     const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
-    const flash = flashText(after, p);
+    const flash = p.fix ? null : flashText(after, p);
     const gone = r => r.status === 410 || /BadDeviceToken|Unregistered|ExpiredToken/.test(r.data || '');
     await Promise.all([
       ...plan.update.map(async d => {

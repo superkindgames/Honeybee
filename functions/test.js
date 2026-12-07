@@ -66,6 +66,38 @@ ok(od.map(d => d.id).join() === 'a', 'only the owner’s phone with notification
   ok(F.livePlan(devs, { dev: 'mama' }, pw, t).update.length === 2, 'woke up: every phone’s card updates');
 }
 
+// LIVE-FIX: deleted or moved entries and late wakes correct every phone's lock screen
+{
+  const t = at(14), H = 3600e3;
+  ok(F.fixCats({ cat: 'nap', at: t - 5 * H }, null, t).join() === 'nap', 'a deleted sleep: the sleep is re-checked');
+  ok(F.fixCats({ cat: 'nap', at: t - 40 * H }, null, t).join() === 'nap', 'a deleted sleep that was still running (even 40 h old): re-checked');
+  ok(F.fixCats({ cat: 'nap', at: t - 40 * H, end: t - 39 * H }, null, t) === null && F.fixCats({ cat: 'feeding', at: t - 5 * 864e5 }, null, t) === null, 'deleting old finished entries (or wiping the log) changes nothing');
+  ok(F.fixCats({ cat: 'nap', at: t - 5 * H, end: null }, { cat: 'nap', at: t - 5 * H, end: t - 3 * H }, t).join() === 'nap', 'a sleep ended more than 2 h late: re-checked');
+  ok(F.fixCats({ cat: 'nap', at: t - 80 * 6e4, end: null }, { cat: 'nap', at: t - 80 * 6e4, end: t }, t) === null, 'a normal wake-up keeps the usual path');
+  ok(F.fixCats({ cat: 'feeding', at: t - H, ml: 50 }, { cat: 'feeding', at: t - H, ml: 60 }, t) === null, 'changing only the amount: nothing to correct');
+  ok(F.fixCats({ cat: 'feeding', at: t - H }, { cat: 'feeding', at: t - 3 * H }, t).join() === 'feeding', 'a feed moved to an earlier time: re-checked');
+  ok(F.fixCats(null, { cat: 'diaper', at: t - 3 * H }, t).join() === 'diaper', 'a diaper filled in 3 h later: re-checked');
+  ok(F.fixCats(null, { cat: 'custom', at: t - 3 * H }, t) === null, 'other entries never touch the lock screen');
+  const ev = [{ cat: 'nap', at: t - 2 * H, end: t - H }, { cat: 'feeding', at: t - 30 * 6e4 }, { cat: 'nap', at: t - 6 * H, end: t - 5 * H }, { cat: 'diaper', at: t - 3 * H }];
+  const v = F.latestNow(ev, ['nap', 'feeding']);
+  ok(v.sleepStart === t - 2 * H && v.wakeAt === t - H && v.feedAt === t - 30 * 6e4 && !('diaperAt' in v), 'the real latest sleep and feed come from the log');
+  const v0 = F.latestNow([{ cat: 'feeding', at: t }], ['nap']);
+  ok(v0.sleepStart === 0 && v0.wakeAt === 0, 'no sleep left in the log: the card stops showing one');
+  // the bug: Papa’s phone still says "sleeping for 5 hours" after the sleep was deleted
+  const la = { feedLbl: 'Formula 60 ml', sleepAt: t - 5 * H, feedAt: t - 30 * 6e4, at: t - 5 * H };
+  ok(F.cardHub(la, { sleepStart: t - 5 * H }, null, null, t).sleepAt, 'before: his old copy keeps it sleeping');
+  const nd = F.applyFix({ sleepStart: t - 5 * H, feedAt: t - 30 * 6e4 }, { sleepStart: t - 7 * H, wakeAt: t - 6 * H }, ['nap'], t);
+  ok(nd.fxSleep === t && nd.sleepStart === t - 7 * H && nd.feedAt === t - 30 * 6e4, 'the family’s times are set to the real ones (not just moved forward)');
+  const hf = F.cardHub(la, nd, null, null, t);
+  ok(!hf.sleepAt && hf.wakeAt === F.apple(t - 6 * H) && hf.feedAt === F.apple(t - 30 * 6e4) && !hf.flash, 'after: awake since the real last wake, no "✓" note');
+  const later = F.mergeNow(nd, { diaperAt: t + 6e4 });
+  ok(!F.cardHub(la, later, '✓ Diaper', 'diaper', t + 6e4).sleepAt, 'a diaper logged afterwards doesn’t bring the old sleep back');
+  ok(F.cardHub(Object.assign({}, la, { at: t + 60e3 }), nd, null, null, t + 2 * 60e3).sleepAt, 'once his phone saves a newer card itself, his own times count again');
+  const devs = [{ id: 'mama', platform: 'ios', laToken: 'a', token: 'x' }, { id: 'papa', platform: 'ios', laToken: 'b', token: 'y', lsToken: 'z' }];
+  const fp = F.livePlan(devs, { dev: 'mama' }, { kind: null, fix: true }, t), dp = F.livePlan(devs, null, { kind: null, fix: true }, t);
+  ok(fp.update.length === 2 && fp.widgets.length === 2 && !fp.start.length && dp.update.length === 2, 'a correction reaches every phone (whoever logged it), never switches a card on');
+}
+
 // CONTRACT-A: first contraction after a quiet half hour pings the partner
 {
   const t = at(14), b = { a: { at: t - 50 * 6e4, end: t - 49 * 6e4 } };
