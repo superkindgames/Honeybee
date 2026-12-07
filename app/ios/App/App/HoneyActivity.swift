@@ -347,6 +347,7 @@ enum HoneyQuick {
             // chosen on the lock screen: feed:formula:60 · diaper:dirty · pump:120
             if key == "feed", part.count >= 3, let ml = Int(part[2]) { f = ["type": part[1], "ml": NSNumber(value: ml)] }
             if key == "diaper", part.count >= 2 { f = ["kind": part[1]] }
+            if key == "diaper" { f["size"] = "m" }   // quick adds are always a normal (medium) diaper
             if key == "pump", part.count >= 2, let ml = Int(part[1]) { f["ml"] = NSNumber(value: ml) }
             f["cat"] = cat; f["at"] = NSNumber(value: ms); f["by"] = me; f["quick"] = true
             ok = await write(c, id: newId(), fields: f)

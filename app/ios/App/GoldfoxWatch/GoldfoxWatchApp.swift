@@ -191,6 +191,7 @@ final class GFWatchStore: NSObject, ObservableObject, WCSessionDelegate {
             let cat = kind == "feed" ? "feeding" : kind
             var f = tpl[kind] as? [String: Any] ?? [:]
             if kind == "diaper" && f["kind"] == nil { f["kind"] = "wet" }
+            if kind == "diaper" { f["size"] = "m" }   // quick adds are always a normal (medium) diaper
             f["cat"] = cat; f["at"] = ms; f["by"] = me; f["quick"] = true
             ok = await write(newId(), f)
             if ok { hub[kind + "At"] = ms; msg = kind == "feed" ? "Feed logged" : kind == "diaper" ? "Diaper logged" : "Pumping logged" }

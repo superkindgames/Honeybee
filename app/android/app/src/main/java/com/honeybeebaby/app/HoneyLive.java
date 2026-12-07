@@ -520,6 +520,7 @@ public class HoneyLive {
                 JSONObject f = tpl != null && tpl.optJSONObject(key) != null ? copy(tpl.optJSONObject(key)) : new JSONObject();
                 if (key.equals("feed") && part.length >= 3) f = new JSONObject().put("type", part[1]).put("ml", Integer.parseInt(part[2]));
                 if (key.equals("diaper") && part.length >= 2) f = new JSONObject().put("kind", part[1]);
+                if (key.equals("diaper")) f.put("size", "m");   // quick adds are always a normal (medium) diaper
                 if (key.equals("pump") && part.length >= 2) f.put("ml", Integer.parseInt(part[1]));
                 f.put("cat", cat).put("at", ms).put("by", me).put("quick", true);
                 ok = write(c, newId(), f, null);
