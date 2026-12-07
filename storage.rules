@@ -1,0 +1,14 @@
+rules_version = '2';
+// Firebase file storage: the full-size family photos (PHOTOS-A, v329). Installed by tools/storage-setup.js.
+// Same idea as the database rules (firestore.rules): anyone with the family link can view, add and delete that family's
+// photos. Nobody can list files, so a photo can't be found without its family code and photo ID. Pictures only, up to 3 MB.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /families/{family}/photos/{pid} {
+      allow get, delete: if family.size() >= 16;
+      allow create, update: if family.size() >= 16
+        && request.resource.size < 3 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

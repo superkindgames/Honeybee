@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['functions/**', 'firebase.json', 'firestore.indexes.json', 'firestore.rules', 'firestore.rules.next', 'tools/rules-deploy.js', '.github/workflows/notifications-deploy.yml']
+    paths: ['functions/**', 'firebase.json', 'firestore.indexes.json', 'firestore.rules', 'firestore.rules.next', 'storage.rules', 'tools/rules-deploy.js', 'tools/storage-setup.js', '.github/workflows/notifications-deploy.yml']
 
 jobs:
   deploy:
@@ -57,6 +57,11 @@ jobs:
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           node tools/rules-deploy.js
+      - name: Photo file storage (PHOTOS-A; only over starter rules, never overwrites hand edits)
+        if: steps.chk.outputs.skip != '1'
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          node tools/storage-setup.js
       - name: Nightly backup (BACKUP-A)
         if: steps.chk.outputs.skip != '1'
         run: |

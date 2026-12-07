@@ -31,6 +31,16 @@ Everything this project costs (or could cost), in one place. Update this file wh
 - Widgets: about one small read per widget per hour on each iPhone (≈ 70 reads a day per phone).
 - At one family: **$0** (well inside the free allowance). At 1,000 users: roughly **$1–2/month** extra.
 
+## Photos (PHOTOS-A/B/C, since v329, 7 Dec 2026)
+- **Full-size photos are files in Firebase file storage** (Cloud Storage, bucket `honeybee-33b2d.firebasestorage.app`), not in the database. About 2.6 US cents per GB per month (≈ 7× cheaper than the database), and they are **not** in the nightly database backup. The database keeps only the small preview (~10–15 KB).
+- **Each phone keeps its own copy inside the app** (app cache folder, not in iCloud/Google backups, up to ~150 MB), so a photo is downloaded about once per phone. Downloads: about 12 US cents per GB.
+- **Smaller files:** WebP where the phone can make it (Android: about half the size), slightly lighter JPEG on iPhone; previews about 20–40% smaller. Files are stored as real files, not as text, which alone saves 25%.
+- Older photos move from the database to file storage by themselves the next time the app opens (one at a time, in the background).
+- Setup: `tools/storage-setup.js` (run by the deploy workflow) sets the rules (`storage.rules`) and allows app downloads. Until file storage is switched on, the app keeps saving photos in the database, so nothing breaks.
+- **Estimate per family (≈ 1,000 photos a year):** year 1 ≈ $0.20 (was ≈ $1.25), year 2 ≈ $0.35 (was ≈ $3.20), 5 years ≈ $2.50 (was ≈ $26). Breakdown of year 1: downloads ≈ $0.08, previews in the database incl. backups ≈ $0.06, photo files ≈ $0.05, records ≈ $0.01.
+- Free allowance: 5 GB of file storage only for buckets in US regions; a Singapore bucket pays from the first GB (cents).
+- Further savings if ever needed: move photos older than a year to "Coldline" storage (≈ 70% cheaper), keep database backups 3 days instead of 7.
+
 ## Free allowances that matter (Firestore / Functions)
 - 50,000 database reads/day, 20,000 writes/day, 1 GB stored — free.
 - 2 million Cloud Functions calls/month — free.
@@ -42,4 +52,4 @@ Everything this project costs (or could cost), in one place. Update this file wh
 | 1 family | 1 | $0 – a few cents |
 | 1,000 | 500 | **$30–35** (reads ≈ $22, writes ≈ $2, photo storage ≈ $5 and growing, notifications ≈ $0–3) |
 
-≈ 3–4 US cents per user per month. **Photos are the part that keeps growing** — moving them from the database to Firebase file storage would cut that cost if we grow.
+≈ 3–4 US cents per user per month. **Photos were the part that kept growing**; since v329 they are files plus a copy on each phone (see Photos above), so photo storage at 1,000 users is ≈ $1 rather than ≈ $5 and growing.

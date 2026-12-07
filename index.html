@@ -2154,7 +2154,7 @@ async function saveBackupFile(){
 /* ---------- PRIVACY: the policy, exporting, deleting, and a new family link ----------
    The policy text below is also the public page site/privacy.html (made from this block by tools/privacy-page.js).
    Change both together whenever what Goldfox stores, or where, changes. */
-const PRIVACY_DATE='6 December 2026';
+const PRIVACY_DATE='7 December 2026';
 const PRIVACY_HTML=
 '<p class="pdate">Last updated '+PRIVACY_DATE+'</p>'+
 '<h2>The short version</h2><p>Goldfox keeps your family’s log so your phones can share it. We never sell it, never show ads, and never add tracking code. You can save a copy or delete everything at any time.</p>'+
@@ -2165,7 +2165,7 @@ const PRIVACY_HTML=
 '<li>Feedback you send us, with a screenshot if you add one.</li>'+
 '<li>Anonymous counts, such as “Moments opened 12 times”, unless you switch them off in Settings. Never names, photos or what you log.</li>'+
 '<li>Village posts and replies, if you write any.</li></ul>'+
-'<h2>Where it lives</h2><p>In a Google Firebase database (part of Google Cloud), plus a copy on each of your family’s phones so the app works without internet. '+
+'<h2>Where it lives</h2><p>In Google Firebase (part of Google Cloud): the log in its database, and full-size photos as private files in its file storage. Plus a copy on each of your family’s phones so the app works without internet. Photos kept on a phone stay inside the app, never in the phone’s own photo library. '+
 'Partner notifications and lock-screen updates go through Apple’s (or Google’s) notification service and carry only the short note, such as “Formula · 90 ml”. The app’s lettering comes from Google Fonts, which, like any website, sees your phone’s internet address.</p>'+
 '<h2>Who can see it</h2><ul><li><b>Your family’s phones.</b> Someone already in the family taps Allow before a new phone gets in, and you can remove a phone any time.</li>'+
 '<li><b>Your family link is the key.</b> Keep it private. If it gets out, make a new one: Settings, Privacy and your data, New family link.</li>'+
@@ -2175,9 +2175,9 @@ const PRIVACY_HTML=
 '<li>We never use your family’s log to train AI.</li><li>If the law ever forces us to hand something over, we will share only what is required, and tell you if we are allowed to.</li></ul>'+
 '<h2>Your location</h2><p>Only when you tap the location button on the Emergency screen. Your position is rounded to about 1 km and sent to BigDataCloud to find your country, so the right emergency number shows. Your exact position stays on your phone.</p>'+
 '<h2>Your choices</h2><ul><li><b>Export:</b> save the log as a spreadsheet, or everything (with photos) as a file.</li><li><b>Delete our family’s data:</b> removes everything, for every phone in the family.</li>'+
-'<li><b>New family link:</b> moves everything to a new private link; the old one stops working.</li><li><b>Hide from family:</b> keeps your Health and Period entries on your phone only. They are not shared or backed up.</li><li>Remove a phone, delete your own Village posts, and switch notifications or anonymous counts off.</li></ul>'+
+'<li><b>New family link:</b> moves everything, photos included, to a new private link; the old one stops working.</li><li><b>Hide from family:</b> keeps your Health and Period entries on your phone only. They are not shared or backed up.</li><li>Remove a phone, delete your own Village posts, and switch notifications or anonymous counts off.</li></ul>'+
 '<p>All of these are in Settings, under Privacy and your data.</p>'+
-'<h2>When you delete</h2><p>Everything is removed from our database straight away. Your family’s other phones clear their copy the next time they open Goldfox. Files you saved yourself stay with you. Google’s own backup copies of its systems clear on their own within about six months.</p>'+
+'<h2>When you delete</h2><p>Everything is removed from our database and file storage straight away. Your family’s other phones clear their copy the next time they open Goldfox. Files you saved yourself stay with you. Google’s own backup copies of its systems clear on their own within about six months.</p>'+
 '<h2>Children</h2><p>Goldfox is for parents and parents-to-be. What it holds about your baby is what you choose to log.</p>'+
 '<h2>Changes</h2><p>If this policy changes, we update this page and its date. Bigger changes also show in the app.</p>'+
 '<h2>Questions</h2><p>In the app: Settings, Help make Goldfox better, Send feedback.</p>';
@@ -4442,14 +4442,51 @@ function endPsw(){if(!psw)return;const p=psw;psw=null;if(!p.drag)return;
   if(step&&k+step>=0&&k+step<L.length)ACT.pstep(step);
   else{p.img.style.transition='transform .18s';p.img.style.transform=''}}
 document.addEventListener('pointerup',endPsw);document.addEventListener('pointercancel',endPsw);
-/* shrink a picture on the phone before saving: full ~1600px, thumbnail ~360px */
+/* shrink a picture on the phone before saving (PHOTOS-C, v329): full ~1280px (documents 1600px), preview 300px.
+   Smarter files, same look: a high-quality resize (sharper, so it needs less data), WebP where the phone can make it
+   (Android: about a third smaller), otherwise JPEG a touch lighter than before. */
+let WEBP_OK=null;
+const canWebp=()=>{if(WEBP_OK===null){try{const c=document.createElement('canvas');c.width=c.height=2;WEBP_OK=c.toDataURL('image/webp',.5).indexOf('data:image/webp')===0}catch(e){WEBP_OK=false}}return WEBP_OK};
+const enc=(c,q)=>canWebp()?c.toDataURL('image/webp',Math.max(.4,q-.04)):c.toDataURL('image/jpeg',q);
+const hq=c=>{const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';return x};
 function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
-    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
-    let out=c.toDataURL('image/jpeg',q);while(out.length>480000&&q>0.4){q-=0.08;out=c.toDataURL('image/jpeg',q)}res(out)};
+    const c=document.createElement('canvas');c.width=w;c.height=h;hq(c).drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+    let out=enc(c,q);while(out.length>480000&&q>0.4){q-=0.08;out=enc(c,q)}res(out)};
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};im.src=u})}
 function squareThumb(dataUrl,size){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;
-  const m=Math.min(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,size,size);res(c.toDataURL('image/jpeg',0.72))};im.src=dataUrl})}
+  const m=Math.min(im.naturalWidth,im.naturalHeight);hq(c).drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,size,size);res(enc(c,0.64))};im.src=dataUrl})}
+/* PHOTOS-B: a copy of each full-size photo kept inside the app on this phone (never in the camera roll or gallery), so a
+   photo is downloaded at most once and opens instantly, even offline. In the iPhone/Android app it sits in the app's
+   cache folder: not in iCloud/Google backups (the server keeps the master copy), and if the phone runs very low on
+   space it may clear it; the photo then simply downloads again. On the website: the browser's own storage.
+   Up to about 150 MB; the photos not opened for the longest go first (never one still waiting to upload). */
+const PHC=(()=>{
+  const CAP=150e6,K='bl.phc',DIR='CACHE',P=id=>'gfph/'+id;
+  const FSP=()=>{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Filesystem||null};
+  let ix=null,saveT=0;
+  const idx=()=>{if(!ix){try{ix=JSON.parse(lsGet(K)||'{}')||{}}catch(e){ix={}}}return ix};   // id: [bytes, last used, type, waiting to upload]
+  const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>lsSet(K,JSON.stringify(idx())),300)};
+  const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('gf-photos',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=()=>rej(o.error);
+    o.onsuccess=()=>{const d=o.result,t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{d.close();res(r&&r.result)};t.onerror=t.onabort=()=>{d.close();rej(t.error)}}});
+  const drop=async id=>{const f=FSP();try{if(f)await f.deleteFile({path:P(id),directory:DIR});else await idb('readwrite',st=>st.delete(id))}catch(x){}};
+  const trim=()=>{const I=idx();let tot=0;const L=Object.keys(I).map(k=>{tot+=I[k][0];return [k,I[k][1],I[k][3]]});if(tot<=CAP)return;
+    L.sort((a,b)=>a[1]-b[1]);for(const [k,,pin] of L){if(tot<=CAP*.9)break;if(pin)continue;tot-=I[k][0];delete I[k];drop(k)}save()};
+  return{
+    has:id=>!!idx()[id],
+    ids:()=>Object.keys(idx()),
+    get:async id=>{const e=idx()[id];if(!e)return null;let v=null;const f=FSP();
+      try{if(f){const r=await f.readFile({path:P(id),directory:DIR});v=typeof r.data==='string'&&r.data?'data:'+(e[2]||'image/jpeg')+';base64,'+r.data:null}
+        else v=await idb('readonly',st=>st.get(id))||null}catch(x){v=null}
+      if(!v){if(!e[3]){delete ix[id];save()}return null}
+      e[1]=Date.now();save();return v},
+    put:async(id,url,pin)=>{if(typeof url!=='string'||url.indexOf('data:')!==0)return;const i=url.indexOf(','),type=url.slice(5,url.indexOf(';')),f=FSP();
+      try{if(f)await f.writeFile({path:P(id),data:url.slice(i+1),directory:DIR,recursive:true});else await idb('readwrite',st=>st.put(url,id))}catch(x){console.warn('photo copy',x);return}
+      const o=idx()[id];idx()[id]=[Math.round((url.length-i-1)*.75),Date.now(),type,pin||(o&&o[3])?1:0];trim();save()},
+    pin:(id,on)=>{const e=idx()[id];if(e){e[3]=on?1:0;save()}},
+    del:id=>{if(!idx()[id])return;delete ix[id];save();drop(id)},
+    clear:async()=>{ix={};lsSet(K,'{}');const f=FSP();try{if(f)await f.rmdir({path:'gfph',directory:DIR,recursive:true});else await idb('readwrite',st=>st.clear())}catch(x){}}
+  }})();
 ['bp-in','bp-cam'].forEach(inp=>document.getElementById(inp).addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const big=await shrink(f,900,0.85),img=await squareThumb(big,320);   // centre square, about 25 KB
@@ -4466,7 +4503,7 @@ function squareThumb(dataUrl,size){return new Promise(res=>{const im=new Image()
 ['ph-in','cam-in'].forEach(inp=>document.getElementById(inp).addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   const bump=pregOn();if(inp==='cam-in'){if(bump)go('bump');else{S.pfilter='family';go('moments')}}
-  try{const full=await shrink(f,1280,0.78),thumb=await squareThumb(full,300);S.photo={mode:'new',full,thumb,type:bump?'bump':S.pfilter==='medical'?'medical':'family',caption:bump?'Week '+pregInfo().wk:''};photoSheet()}
+  try{const full=await shrink(f,1280,0.74),thumb=await squareThumb(full,300);S.photo={mode:'new',full,thumb,type:bump?'bump':S.pfilter==='medical'?'medical':'family',caption:bump?'Week '+pregInfo().wk:''};photoSheet()}
   catch(err){toast('Couldn’t read that picture. Try another one.',null,true)}
 }));
 /* ---------- Overview › Day: tap a card for its history (a panel that slides up) ----------
@@ -4787,7 +4824,7 @@ const ACT={
     catch(e){console.warn(e);S.pBusy=null;render();return toast('Couldn’t make a new link. Check your internet and try again.',null,true)}
     try{Object.keys(localStorage).filter(k=>k.indexOf(old)>=0).forEach(k=>localStorage.removeItem(k));localStorage.setItem('bl.fam',code);localStorage.removeItem('bl.invHide');
       if(window.__mem)localStorage.setItem('bl.memok',code+':'+window.__mem.uid);sessionStorage.setItem('bl.bye','moved')}catch(e){}
-    try{await window.__fam.dropCache()}catch(e){}
+    try{await window.__fam.dropCache(true)}catch(e){}   // same photos in the new family: keep this phone's copies
     location.replace(location.pathname)},
   famFresh(){wipePhone().then(()=>location.replace(location.pathname))},
   famSw(){S.famSw=!S.famSw;render();if(S.famSw)setTimeout(()=>{const e=document.getElementById('fam-in');if(e)e.focus()},50)},
@@ -7058,6 +7095,19 @@ async function startFirebase(){
   catch(e){fs=F.getFirestore(app)}
   const base='families/'+FAMILY;
   const col=F.collection(fs,base+'/events');
+  // Firebase file storage for full-size photos, loaded the first time it's needed (PHOTOS-A)
+  let STO=null;
+  const stor=async()=>{if(!STO){const m=await import(FB+'firebase-storage.js');STO={m,s:m.getStorage(app)}}return STO};
+  const sref=(b,id)=>STO.m.ref(STO.s,b+'/photos/'+id);
+  const asData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b.type?b:new Blob([b],{type:'image/jpeg'}))});
+  const stUp=async(b,id,full)=>{await stor();await STO.m.uploadString(sref(b,id),full,'data_url',{cacheControl:'private, max-age=31536000'})};
+  // the picture itself (so this phone can keep a copy); if the download is refused by the browser, at least a link to show it
+  const stGet=async(b,id)=>{await stor();const r=sref(b,id);try{return await asData(await STO.m.getBlob(r))}
+    catch(e){if(e&&e.code==='storage/object-not-found')throw e;return await STO.m.getDownloadURL(r)}};
+  const stDel=async(b,id)=>{try{await stor();await STO.m.deleteObject(sref(b,id))}catch(e){}};
+  // photos taken while offline: their full picture waits on this phone and uploads once back online
+  const QK='bl.phq.'+FAMILY,qget=()=>{try{return JSON.parse(lsGet(QK)||'[]')||[]}catch(e){return[]}};
+  const phq={list:qget,add:id=>{const a=qget();if(a.indexOf(id)<0){a.push(id);lsSet(QK,JSON.stringify(a))}},drop:id=>lsSet(QK,JSON.stringify(qget().filter(x=>x!==id)))};
   const myUid=await famGate(F,fs,base,app,FB);
   if(myUid){
     // the family's phones: who's in, and anyone asking to join (a gold card on Home)
@@ -7115,10 +7165,24 @@ async function startFirebase(){
     mergeMeta:(n,v)=>bg(F.setDoc(F.doc(fs,base+'/meta/'+n),v,{merge:true})),   // only the fields given; another phone's edits stay
     gset:(id,v)=>bg(F.setDoc(F.doc(fs,base+'/growth/'+id),v)),
     gdel:(id)=>bg(F.deleteDoc(F.doc(fs,base+'/growth/'+id))),
-    // photos: a small thumbnail list for the gallery, and the full picture in its own document
-    photoAdd:(id,meta,full)=>Promise.all([F.setDoc(F.doc(fs,base+'/photofull/'+id),{img:full}),F.setDoc(F.doc(fs,base+'/photos/'+id),meta)]),
-    photoDel:(id)=>bg(Promise.all([F.deleteDoc(F.doc(fs,base+'/photos/'+id)),F.deleteDoc(F.doc(fs,base+'/photofull/'+id))])),
-    photoFull:async(id)=>{const d=await F.getDoc(F.doc(fs,base+'/photofull/'+id));return d.exists()?d.data().img:null}
+    // photos (PHOTOS-A, v329): a small preview list in the database for the gallery; the full picture as a file in
+    // Firebase file storage (families/<code>/photos/<id>, about 7x cheaper and not in the nightly database backup), plus
+    // a copy on this phone (PHC). Older photos still in the database (photofull) move over by themselves (phMove below).
+    // If file storage can't be reached (and the phone is online), the full picture goes in the database as before.
+    photoAdd:async(id,meta,full)=>{
+      await PHC.put(id,full,1);
+      if(navigator.onLine!==false){
+        try{await stUp(base,id,full);PHC.pin(id,0);return await F.setDoc(F.doc(fs,base+'/photos/'+id),Object.assign({},meta,{st:1}))}
+        catch(e){if(e&&e.code&&String(e.code).indexOf('storage/')!==0)throw e;console.warn('photo file',e)}
+        if(navigator.onLine!==false){PHC.pin(id,0);return Promise.all([F.setDoc(F.doc(fs,base+'/photofull/'+id),{img:full}),F.setDoc(F.doc(fs,base+'/photos/'+id),meta)])}}
+      phq.add(id);return F.setDoc(F.doc(fs,base+'/photos/'+id),meta)},   // offline: the preview now, the full picture once back online
+    photoDel:(id)=>{PHC.del(id);phq.drop(id);stDel(base,id);return bg(Promise.all([F.deleteDoc(F.doc(fs,base+'/photos/'+id)),F.deleteDoc(F.doc(fs,base+'/photofull/'+id))]))},
+    // this phone's copy first; otherwise download it once (file storage, or the database for older photos) and keep a copy
+    photoFull:async(id)=>{const c=await PHC.get(id);if(c)return c;
+      const ph=store.photos.find(x=>x.id===id),fromDb=async()=>{const d=await F.getDoc(F.doc(fs,base+'/photofull/'+id));return d.exists()?d.data().img:null};
+      const fromFile=async()=>{try{return await stGet(base,id)}catch(e){return null}};
+      const img=ph&&ph.st?(await fromFile()||await fromDb()):(await fromDb()||await fromFile());
+      if(img)PHC.put(id,img);return img}
   };
   /* PRIVACY: export everything, delete everything, or move to a new family link (Settings → Privacy & your data).
      A family that was deleted or moved keeps one tiny note, meta/closed ({why, at}, nothing personal), so its other
@@ -7129,21 +7193,34 @@ async function startFirebase(){
      for(const o of ops){const k=o.data?JSON.stringify(o.data).length:60;if(n&&(n>=400||sz+k>7e6)){await b.commit();done+=n;if(step)step(done,ops.length);b=F.writeBatch(fs);n=0;sz=0}
        if(o.data)b.set(o.ref,o.data);else b.delete(o.ref);n++;sz+=k}
      if(n){await b.commit();done+=n;if(step)step(done,ops.length)}};
-   const wipe=async(why,step,b0)=>{b0=b0||base;
+   const wipe=async(why,step,b0,keepCopies)=>{b0=b0||base;
      await F.setDoc(F.doc(fs,b0+'/meta/closed'),{why,at:Date.now()});
      const L=(await all(b0)).filter(x=>!(x.c==='meta'&&x.id==='closed'));
      await run(L.map(x=>({ref:x.ref})),step);
+     const pids=L.filter(x=>x.c==='photos').map(x=>x.id);   // and the photo files
+     for(let i=0;i<pids.length;i+=8)await Promise.all(pids.slice(i,i+8).map(id=>stDel(b0,id)));
+     if(!keepCopies)await PHC.clear();   // a move keeps this phone's copies (same photos in the new family)
      if(why==='deleted'&&window.__vg&&window.__vg.mineDel)try{await window.__vg.mineDel()}catch(e){console.warn('village',e)}};
    window.__fam={
-     dump:async()=>{const o={};for(const c of KEEP){o[c]={};(await F.getDocsFromServer(F.collection(fs,base+'/'+c))).docs.forEach(d=>{if(!(c==='meta'&&(d.id==='security'||d.id==='closed')))o[c][d.id]=d.data()})}return o},
+     dump:async()=>{const o={};for(const c of KEEP){o[c]={};(await F.getDocsFromServer(F.collection(fs,base+'/'+c))).docs.forEach(d=>{if(!(c==='meta'&&(d.id==='security'||d.id==='closed')))o[c][d.id]=d.data()})}
+       o.photofiles={};   // the full-size pictures kept as files
+       for(const id of Object.keys(o.photos)){if(o.photofull[id])continue;const v=await store.api.photoFull(id).catch(()=>null);if(v)o.photofiles[id]=v}
+       return o},
      wipe,
      moveTo:async(code,step)=>{const nb='families/'+code,L=await all(base),now=Date.now();
+       // the photo files go along to the new family (from this phone's copy where it has one); one that can't be copied
+       // keeps its preview
+       const pf=L.filter(x=>x.c==='photos'&&!L.some(y=>y.c==='photofull'&&y.id===x.id));let k=0;
+       for(const x of pf){try{const v=await store.api.photoFull(x.id);if(typeof v!=='string'||v.indexOf('data:')!==0)throw new Error('no copy');await stUp(nb,x.id,v);x.data=Object.assign({},x.data,{st:1})}
+         catch(e){console.warn('photo move',x.id,e);x.data=Object.assign({},x.data);delete x.data.st}
+         k++;if(step)step(k,pf.length+L.length*2)}
+       step=step&&((s0,o)=>(d,t)=>s0(o+d,o+t))(step,pf.length);
        const ops=L.filter(x=>KEEP.indexOf(x.c)>=0&&!(x.c==='meta'&&['security','closed','now'].indexOf(x.id)>=0)).map(x=>({ref:F.doc(fs,nb+'/'+x.c+'/'+x.id),data:x.data}));
        ops.push({ref:F.doc(fs,nb+'/meta/security'),data:{owner:myUid||'',at:now}});
        if(myUid){const me=L.find(x=>x.c==='members'&&x.id===myUid);ops.push({ref:F.doc(fs,nb+'/members/'+myUid),data:Object.assign({},me?me.data:{},{name:S.me||'',platform:platformName(),status:'ok',at:now,last:now})})}
        const half=(d,t)=>step&&step(d,t*2);await run(ops,half);
-       await wipe('moved',(d,t)=>step&&step(ops.length+d,ops.length+t))},
-     dropCache:async()=>{try{await F.terminate(fs);await F.clearIndexedDbPersistence(fs)}catch(e){}}
+       await wipe('moved',(d,t)=>step&&step(ops.length+d,ops.length+t),null,true)},
+     dropCache:async keepPhotos=>{if(!keepPhotos)try{await PHC.clear()}catch(e){}try{await F.terminate(fs);await F.clearIndexedDbPersistence(fs)}catch(e){}}
    };
    // this family was deleted or moved on another phone: clear this phone and say so
    F.onSnapshot(F.doc(fs,base+'/meta/closed'),s=>{if(s.exists()&&!S.pBusy)famClosed(s.data(),()=>wipe((s.data()||{}).why||'deleted'))},()=>{});
@@ -7203,10 +7280,36 @@ async function startFirebase(){
   meta('foods',d=>{store.foods=d||{}});
   meta('moments',d=>{store.moments=(d&&d.items)||[]});
   meta('mfolders',d=>{store.mfolders=d||{}});
-  const phSync=liveCol(F,F.collection(fs,base+'/photos'),500,list=>{store.photos=list.map(x=>Object.assign({},x,{pending:!!(x._pw||(S.uploading&&S.uploading[x.id]))}));changed()},null,e=>console.error(e),'ph');
+  let phPrune=null;   // set below: drops this phone's copies of photos deleted on another phone
+  const phSync=liveCol(F,F.collection(fs,base+'/photos'),500,list=>{store.photos=list.map(x=>Object.assign({},x,{pending:!!(x._pw||(S.uploading&&S.uploading[x.id]))}));changed();if(phPrune)phPrune()},null,e=>console.error(e),'ph');
   const pAdd=store.api.photoAdd,pDel=store.api.photoDel;
   store.api.photoAdd=(id,meta,full)=>{phSync.put(id,Object.assign({_pw:1},meta));return pAdd(id,meta,full)};
   store.api.photoDel=(id)=>{phSync.drop(id);return pDel(id)};
+  // PHOTOS-A: upload the full pictures of photos taken while offline
+  let qBusy=false;
+  const phUp=async()=>{if(qBusy||navigator.onLine===false||!phq.list().length)return;qBusy=true;try{
+    for(const id of phq.list()){const full=await PHC.get(id);
+      if(full){try{await stUp(base,id,full);await F.updateDoc(F.doc(fs,base+'/photos/'+id),{st:1})}
+        catch(e){if(navigator.onLine===false)break;if(e&&e.code==='not-found'){stDel(base,id)}   // deleted meanwhile
+          else{try{await F.setDoc(F.doc(fs,base+'/photofull/'+id),{img:full})}catch(x){break}}}
+        PHC.pin(id,0)}
+      phq.drop(id)}}catch(e){console.warn('photo upload',e)}finally{qBusy=false}};
+  // PHOTOS-A: move older full pictures from the database to file storage, one at a time, quietly in the background
+  // (nothing changes on screen). Stops at the first problem and tries again next time the app opens.
+  let mvBusy=false;const MK='bl.phmv.'+FAMILY;
+  const phMove=async()=>{if(mvBusy||navigator.onLine===false||document.hidden)return;mvBusy=true;let none={};try{none=JSON.parse(lsGet(MK)||'{}')||{}}catch(e){}
+    try{for(const ph of store.photos.slice()){
+      if(ph.st||ph._pw||ph.pending||none[ph.id]||phq.list().indexOf(ph.id)>=0)continue;if(navigator.onLine===false||document.hidden)break;
+      const d=await F.getDocFromServer(F.doc(fs,base+'/photofull/'+ph.id));if(!d.exists()){none[ph.id]=1;continue}
+      const img=d.data().img;await stUp(base,ph.id,img);
+      try{await F.updateDoc(F.doc(fs,base+'/photos/'+ph.id),{st:1})}catch(e){await stDel(base,ph.id);continue}   // deleted meanwhile
+      await F.deleteDoc(d.ref);PHC.put(ph.id,img)}}
+    catch(e){console.warn('photo move',e)}finally{mvBusy=false;lsSet(MK,JSON.stringify(none))}};
+  // a photo deleted on another phone: drop this phone's copy too (only when the whole list is here)
+  let pruneT=0;phPrune=()=>{clearTimeout(pruneT);pruneT=setTimeout(()=>{const L=store.photos;if(!L.length||L.length>=500)return;
+    const have=new Set(L.map(x=>x.id)),wait=phq.list();PHC.ids().forEach(id=>{if(!have.has(id)&&wait.indexOf(id)<0)PHC.del(id)})},8000)};
+  setTimeout(phUp,6000);setTimeout(phMove,30000);setTimeout(phPrune,20000);
+  addEventListener('online',()=>setTimeout(()=>{phUp();phMove()},3000));
   meta('profile',d=>{store.profile=d||{};try{const j=JSON.stringify(store.profile);if(j.length<20000)lsSet('bl.profile.'+FAMILY,j)}catch(e){}});
   meta('babyphoto',d=>{store.babyPhoto=(d&&d.img)||null;if(FAMILY)lsSet('bl.bphoto.'+FAMILY,store.babyPhoto||'')});
   // baby + pregnancy: also note when the server (not just this phone's copy) has answered, so a new family's first question never flashes up by mistake
@@ -7220,7 +7323,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='328';
+const VERSION='329';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
