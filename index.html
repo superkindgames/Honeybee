@@ -1786,7 +1786,7 @@ const ICON={med:ICON_MED,hyg:ICON_HYG,
   growth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3"/><path d="M6 6h3M6 10h2M6 14h3M6 18h2"/><path d="M16 20V8"/><path d="M12.5 11.5L16 8l3.5 3.5"/></svg>',
   goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/><path d="M16 6h2v2"/></svg>',
   milestone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/><path d="M3 21h7"/></svg>',
-  moment:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.3-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.7 12 20 12 20z"/><path d="M19 3v3M17.5 4.5h3"/></svg>',
+  moment:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><path d="M12 17.2s-3.7-2.1-3.7-4.7a1.9 1.9 0 0 1 3.7-.8 1.9 1.9 0 0 1 3.7.8c0 2.6-3.7 4.7-3.7 4.7z"/></svg>',
   camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
   log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>'
@@ -2163,7 +2163,7 @@ const PRIVACY_HTML=
 '<li>Which phones are in your family: the name you gave, the phone type, and a random ID.</li>'+
 '<li>A delivery address for notifications, if you switch partner notifications on.</li>'+
 '<li>Feedback you send us, with a screenshot if you add one.</li>'+
-'<li>Anonymous counts, such as “Moments opened 12 times”, unless you switch them off in Settings. Never names, photos or what you log.</li>'+
+'<li>Anonymous counts, such as “Photos opened 12 times”, unless you switch them off in Settings. Never names, photos or what you log.</li>'+
 '<li>Village posts and replies, if you write any.</li></ul>'+
 '<h2>Where it lives</h2><p>In Google Firebase (part of Google Cloud): the log in its database, and full-size photos as private files in its file storage. Plus a copy on each of your family’s phones so the app works without internet. Photos kept on a phone stay inside the app, never in the phone’s own photo library. '+
 'Partner notifications and lock-screen updates go through Apple’s (or Google’s) notification service and carry only the short note, such as “Formula · 90 ml”. The app’s lettering comes from Google Fonts, which, like any website, sees your phone’s internet address.</p>'+
@@ -2404,7 +2404,7 @@ function profView(){
     h+='<div class="pr-docs">'+D.map(x=>'<div class="pr-docw"><button class="pr-doc" data-a="docView" data-v="'+esc(x.id)+'"><img src="'+x.thumb+'" alt=""><span>'+esc(x.caption||'Document')+'</span></button><button class="pr-docx" data-a="docDel" data-v="'+esc(x.id)+'" aria-label="Delete '+esc(x.caption||'document')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.5v5.5M13.8 10.5v5.5"/></svg></button></div>').join('')+'</div>';
     h+=S.docOpen?'<div class="pr-card"><h3>Add a document</h3><input class="txt" id="pf-doc" type="text" maxlength="40" placeholder="What is it? e.g. Birth certificate" autocomplete="off" value="'+esc(S.docLabel||'')+'"><div class="actions"><button class="btn" data-a="docAdd" data-v="cam">'+ei(ICON.camera)+'Take photo</button><button class="btn save" data-a="docAdd" data-v="lib">Choose photo</button></div><button class="link pr-cancel" data-a="docOpen" data-v="0">Cancel</button></div>'
       :'<button class="pr-addbtn" data-a="docOpen">+ Add a document</button>';
-    h+='<p class="pr-lock">'+ei('lock')+'Only phones in your family can see these. They never show in Moments or the Event log.</p>';
+    h+='<p class="pr-lock">'+ei('lock')+'Only phones in your family can see these. They never show in Photos or the Event log.</p>';
   }
   return h+'</div>';
 }
@@ -2661,7 +2661,7 @@ function meBadge(){if(!S.me)return '';const w=String(S.me).trim().split(/\s+/).f
   return '<span class="mebadge" role="button" tabindex="0" data-a="who" aria-label="Logging as '+esc(S.me)+'. Change name">'+esc(ini)+'</span>'}
 function header(){
   const b=store.baby,ad=b?ageDays(b.born):null;
-  let h='<header class="top">'+(pregOn()?pregBrand():ttcOn()?ttcBrand():b&&b.name?'<button class="brand brandbtn" data-a="go" data-v="profile" aria-label="'+esc(b.name)+'’s profile">'+'<span class="avw"><img class="gold-ava'+(store.babyPhoto?' real':'')+'" src="'+(store.babyPhoto||'goldie-awake.webp')+'" alt="">'+meBadge()+'</span>'+'<span class="bn">'+esc(b.name)+(ad!=null&&ad>=0?'<small>'+ageShown(ad)+' old</small>':'')+'</span></button>':'<div class="brand">Goldfox</div>')+'<div class="topr">'+(S.view!=='who'&&S.view!=='sos'&&S.me?'<button class="hvg'+(S.view==='village'||S.view==='vpost'?' on':'')+'" data-a="go" data-v="village" aria-label="Village">'+PIC.talk+'</button><button class="cam" data-a="camShot" aria-label="Take a photo for Moments"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lz-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F9"/><stop offset=".5" stop-color="#A9AFBA"/><stop offset="1" stop-color="#5E6470"/></linearGradient><radialGradient id="lz-glass" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#4B5C7E"/><stop offset=".45" stop-color="#1A2233"/><stop offset="1" stop-color="#05070B"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="#16181D"/><circle cx="24" cy="24" r="19.5" fill="url(#lz-ring)"/><circle cx="24" cy="24" r="16.5" fill="#0B0D12"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="#3A3F49" stroke-width="1.2"/><circle cx="24" cy="24" r="11.5" fill="url(#lz-glass)"/><circle cx="24" cy="24" r="5" fill="#020305"/><ellipse cx="19.5" cy="18.5" rx="4.2" ry="2.6" transform="rotate(-35 19.5 18.5)" fill="#fff" opacity=".85"/><circle cx="29" cy="29.5" r="1.4" fill="#fff" opacity=".45"/></svg></button><button class="cog'+(S.view==='settings'?' on':'')+(cogDot()?' ndot':'')+'" data-a="go" data-v="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 7.03 4.14l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg></button>':'')+(S.view!=='who'&&S.view!=='sos'?'<button class="sos" data-a="go" data-v="sos" aria-label="Emergency"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.2 3h5.6a.8.8 0 0 1 .8.8v5.4h5.4a.8.8 0 0 1 .8.8v5.6a.8.8 0 0 1-.8.8h-5.4v5.4a.8.8 0 0 1-.8.8H9.2a.8.8 0 0 1-.8-.8v-5.4H3a.8.8 0 0 1-.8-.8V10a.8.8 0 0 1 .8-.8h5.4V3.8a.8.8 0 0 1 .8-.8z"/></svg></button>':'')+'</div></header>';
+  let h='<header class="top">'+(pregOn()?pregBrand():ttcOn()?ttcBrand():b&&b.name?'<button class="brand brandbtn" data-a="go" data-v="profile" aria-label="'+esc(b.name)+'’s profile">'+'<span class="avw"><img class="gold-ava'+(store.babyPhoto?' real':'')+'" src="'+(store.babyPhoto||'goldie-awake.webp')+'" alt="">'+meBadge()+'</span>'+'<span class="bn">'+esc(b.name)+(ad!=null&&ad>=0?'<small>'+ageShown(ad)+' old</small>':'')+'</span></button>':'<div class="brand">Goldfox</div>')+'<div class="topr">'+(S.view!=='who'&&S.view!=='sos'&&S.me?'<button class="hvg'+(S.view==='village'||S.view==='vpost'?' on':'')+'" data-a="go" data-v="village" aria-label="Village">'+PIC.talk+'</button><button class="cam" data-a="camShot" aria-label="Take a photo for Photos"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lz-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F9"/><stop offset=".5" stop-color="#A9AFBA"/><stop offset="1" stop-color="#5E6470"/></linearGradient><radialGradient id="lz-glass" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#4B5C7E"/><stop offset=".45" stop-color="#1A2233"/><stop offset="1" stop-color="#05070B"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="#16181D"/><circle cx="24" cy="24" r="19.5" fill="url(#lz-ring)"/><circle cx="24" cy="24" r="16.5" fill="#0B0D12"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="#3A3F49" stroke-width="1.2"/><circle cx="24" cy="24" r="11.5" fill="url(#lz-glass)"/><circle cx="24" cy="24" r="5" fill="#020305"/><ellipse cx="19.5" cy="18.5" rx="4.2" ry="2.6" transform="rotate(-35 19.5 18.5)" fill="#fff" opacity=".85"/><circle cx="29" cy="29.5" r="1.4" fill="#fff" opacity=".45"/></svg></button><button class="cog'+(S.view==='settings'?' on':'')+(cogDot()?' ndot':'')+'" data-a="go" data-v="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 7.03 4.14l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg></button>':'')+(S.view!=='who'&&S.view!=='sos'?'<button class="sos" data-a="go" data-v="sos" aria-label="Emergency"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.2 3h5.6a.8.8 0 0 1 .8.8v5.4h5.4a.8.8 0 0 1 .8.8v5.6a.8.8 0 0 1-.8.8h-5.4v5.4a.8.8 0 0 1-.8.8H9.2a.8.8 0 0 1-.8-.8v-5.4H3a.8.8 0 0 1-.8-.8V10a.8.8 0 0 1 .8-.8h5.4V3.8a.8.8 0 0 1 .8-.8z"/></svg></button>':'')+'</div></header>';
   const warn=t=>'<div class="netwarn" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 22.4 20.8H1.6z" fill="#F7C531" stroke="#B88A00" stroke-width="1.4" stroke-linejoin="round"/><rect x="11" y="9" width="2" height="6.4" rx="1" fill="#2A1C00"/><circle cx="12" cy="17.9" r="1.2" fill="#2A1C00"/></svg><span>'+t+'</span></div>';
   const syncing=t=>'<div class="netwarn sync" role="status"><i class="spin" aria-hidden="true"></i><span>'+t+'</span></div>';
   if(SBX)h+=sbxBar();
@@ -2704,7 +2704,7 @@ const VIEWS={
     if(S.owner&&!SBX)h+=card('Goldfox Insights','<button class="setlink ibopen" data-a="go" data-v="inbox"><span>'+(S.ibNew?'<i class="ndot"></i>':'')+'Inbox'+(S.ibNew?' · '+S.ibNew+' new':'')+' and usage</span><span>›</span></button><small class="pg-fine">Only your family’s phones on the owners list see this.</small>');
     {const M=myFb(),nA=myFbNew();h+=card('Help make Goldfox better','<button class="fbbig" data-a="fbOpen">'+PIC.talk+'Send feedback</button>'+
       (M.length?'<button class="setlink" data-a="go" data-v="myreports"><span>'+(nA?'<i class="ndot"></i>':'')+'My reports'+(nA?' · '+pl(nA,'new answer'):' · '+M.length)+'</span><span>›</span></button>':'')+
-      row('Share anonymous usage','Counts like “Moments opened 12 times”. Never names, photos or what you log.',onoff('usage'))+'<button class="pg-pill fbwhat" data-a="fbWhat">What’s shared ›</button>')}
+      row('Share anonymous usage','Counts like “Photos opened 12 times”. Never names, photos or what you log.',onoff('usage'))+'<button class="pg-pill fbwhat" data-a="fbWhat">What’s shared ›</button>')}
     // 2. notifications: partner pings + reminders
     h+=grp('Notifications');
     h+=card('Partner notifications',!PUSH_OK?'<small style="color:var(--muted);font-weight:700">A soft ping when your partner logs something. Works in the Goldfox iPhone app.</small>':!FAMILY?'<small style="color:var(--muted);font-weight:700">Needs the shared family log (Family & phones).</small>':
@@ -2983,7 +2983,7 @@ const VIEWS={
     const A=achData(),unseen=achUnseen(A),actxt=unseen.length?'<b style="color:var(--c)">New: '+esc(unseen[unseen.length-1].name)+'!</b>':(A.next[0]?'Next: '+esc(A.next[0].name)+(A.got.length?' · '+A.got.length+' unlocked':''):A.got.length+' unlocked');
     const tile=(v,cls,ic,name,sub)=>'<button class="tile '+cls+'" data-a="go" data-v="'+(v==='goals'?dwView():v)+'" data-k="'+v+'"><span class="ic">'+ic+'</span><span class="tt"><b>'+name+'</b><small'+(v==='goals'?' class="two"':'')+'>'+sub+'</small></span><span class="chev">›</span></button>';
     const SP=sleepPlan(),sptxt=SP?(SP.next?'Next nap around '+clock(SP.next.t)+' · ':'')+'bedtime '+clock(SP.bed):'Log a sleep to start';
-    const T={sleepplan:['c-nap',ICON.nap,'Sleep plan',sptxt],goals:['h-dg',ICON.goals,'Overview',dgtxt],growth:['h-gr',ICON.growth,'Growth',gtxt],moments:['h-mo',ICON.moment,'Moments',motxt],milestones:['h-ms',ICON.milestone,'Journey',mstxt],achievements:['h-ac',ICON.trophy,'Achievements',actxt]};
+    const T={sleepplan:['c-nap',ICON.nap,'Sleep plan',sptxt],goals:['h-dg',ICON.goals,'Overview',dgtxt],growth:['h-gr',ICON.growth,'Growth',gtxt],moments:['h-mo',ICON.moment,'Photos',motxt],milestones:['h-ms',ICON.milestone,'Journey',mstxt],achievements:['h-ac',ICON.trophy,'Achievements',actxt]};
     h+='<div class="hub" data-sort="hub">'+hubOrder().filter(k=>tileOn('hub',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink" data-a="etOpen" data-v="hub">✎ Edit tiles</button>';
     return h;
   },
@@ -4324,7 +4324,7 @@ function memView(kind){
   const f=S.pfilter==='medical'?'medical':'family',fo=S.folder&&mFolder(S.folder);if(S.folder&&!fo)S.folder=null;
   const sel=S.msel;
   let h=header()+(sel?'<div class="cathead h-mo selbar" role="status"><span><b>'+sel.size+' selected</b><small>Tap or drag for more</small></span><button class="selgo" data-a="mselGo"'+(sel.size?'':' disabled')+'>Add to folder</button><button class="nx" data-a="mselX" aria-label="Stop selecting">✕</button></div>'
-    :'<div class="cathead h-mo"><button class="back" data-a="'+(fo?'folderClose':'go')+'" data-v="baby" aria-label="Back">'+BACK+'</button><span class="ic">'+ICON.moment+'</span><h1>'+(fo?esc(fo.name):'Moments')+'</h1></div>');
+    :'<div class="cathead h-mo"><button class="back" data-a="'+(fo?'folderClose':'go')+'" data-v="baby" aria-label="Back">'+BACK+'</button><span class="ic">'+ICON.moment+'</span><h1>'+(fo?esc(fo.name):'Photos')+'</h1></div>');
   h+='<div class="h-mo" style="display:flex;flex-direction:column;gap:12px">';
   const tile=x=>{const on=sel&&sel.has(x.id);return '<button data-a="pview" data-v="'+esc(x.id)+'" class="'+(on?'on':'')+'" aria-label="'+esc(x.caption||'Photo')+'"><img src="'+x.thumb+'" alt="" loading="lazy" draggable="false">'+(x.pending?'<span class="tag up">Uploading…</span>':'')+(sel?'<span class="ck" aria-hidden="true">'+(on?'✓':'')+'</span>':'')+'</button>'};
   const add='<button class="padd" data-a="padd">'+ICON.camera+'Add photo</button>',grid=L=>'<div class="pgrid'+(sel?' msel':'')+'" data-msel>'+add+L.map(tile).join('')+'</div>';
@@ -4333,7 +4333,7 @@ function memView(kind){
       '<p class="fine" style="margin:0">'+pl(L.length,'photo')+' · removing the folder keeps the photos</p>'+grid(L);
     return h+'</div>'}
   const F=mFolders(f),L=momList();
-  h+='<div class="lbl">Photos</div><div class="seg">'+opt('Family',f==='family','pfilter','family')+opt('Medical',f==='medical','pfilter','medical')+'</div>';
+  h+='<div class="seg">'+opt('Family',f==='family','pfilter','family')+opt('Medical',f==='medical','pfilter','medical')+'</div>';
   if(F.length)h+='<div class="lbl">Folders</div><div class="fgrid">'+F.map(x=>{const P=mFolderPhotos(x.id),c=P.slice(0,4);
     return '<button class="fcard" data-a="folderOpen" data-v="'+esc(x.id)+'"><span class="col">'+c.map(y=>'<img src="'+y.thumb+'" alt="" loading="lazy">').join('')+'</span><span class="nm"><span><b>'+esc(x.name)+'</b><small>'+pl(P.length,'photo')+'</small></span><i aria-hidden="true">›</i></span></button>'}).join('')+'</div>'+(L.length||1?'<div class="lbl">Other photos</div>':'');
   h+=grid(L)+
@@ -4650,7 +4650,7 @@ function askRemovePhoto(pid){
   S.askPhoto=pid;const ph=store.photos.find(x=>x.id===pid);
   sheetEl.innerHTML='<div class="sheet-bg" data-a="phNo"></div><div class="sheet anim h-mo" role="alertdialog" aria-label="Delete photo">'+
     (ph?'<div class="pview"><img src="'+ph.thumb+'" alt="" style="max-height:30vh"></div>':'')+
-    (ph&&phKind(ph)==='doc'?'<h2>Delete this document?</h2><p class="by">“'+esc(ph.caption||'Document')+'” will be removed from both phones.</p>':'<h2>Delete this photo?</h2><p class="by">It will be removed from Moments and the event log on both phones.</p>')+
+    (ph&&phKind(ph)==='doc'?'<h2>Delete this document?</h2><p class="by">“'+esc(ph.caption||'Document')+'” will be removed from both phones.</p>':'<h2>Delete this photo?</h2><p class="by">It will be removed from Photos and the event log on both phones.</p>')+
     '<div class="actions"><button class="btn" data-a="phNo">No, keep it</button><button class="btn del armed" data-a="phYes">Yes, delete</button></div></div>';
   sheetEl.hidden=false;
 }
@@ -5905,7 +5905,7 @@ function tileOn(k,c){const m=tileVisMap(k);if(typeof m[c]==='boolean')return m[c
   if(k==='hub'&&c==='sleepplan')return false;
   if(k==='preg'&&c==='contr')return pregOn()&&pregInfo().wk>=34;
   return true}
-const TILE_NAMES={hub:{sleepplan:'Sleep plan',goals:'Overview',growth:'Growth',moments:'Moments',milestones:'Journey',achievements:'Achievements'},
+const TILE_NAMES={hub:{sleepplan:'Sleep plan',goals:'Overview',growth:'Growth',moments:'Photos',milestones:'Journey',achievements:'Achievements'},
   preg:{contr:'Contractions',mama:'Mama Care',kicks:'Kicks',appts:'Check-ups',bump:'Bump diary',names:'Names',bag:'Hospital bag'},
   mama:{overview:'Summary',health:'Health',period:'Period',village:'Village'}};
 function pregOrder(){let o=null;try{o=JSON.parse(lsGet('bl.pOrder')||'null')}catch(e){}
@@ -6560,7 +6560,7 @@ function pregSetCard(card,row,link){
         '<div class="setrow"><b>Due date</b></div><div class="tstep pg-step"><button data-a="pDue" data-v="-1" aria-label="One day earlier">−</button><b>'+pDate(p.due)+'</b><button data-a="pDue" data-v="1" aria-label="One day later">+</button></div>'}
     b+=row('Pregnancy planner',p.on?'Off shows the baby side on all your family’s phones.':'Turn it back on to see the week-by-week planner.','<div class="seg" style="grid-template-columns:1fr 1fr">'+opt('On',!!p.on,'pOn','on')+opt('Off',!p.on,'pOn','off')+'</div>');
     if(!SBX)b+=link('sbxEnter','Peek at the baby side','Try it ›','baby')+'<small class="pg-fine">A practice copy with a sample baby, on this phone only. Nothing is saved to your family.</small>';
-    b+='<button class="bh" data-a="pBorn">'+(S.bornAsk?'Tap again: our baby is here!':'Baby’s here!')+'</button><small class="pg-fine">Switches to the baby side and asks for the birthday. Bump photos stay in Moments.</small>';
+    b+='<button class="bh" data-a="pBorn">'+(S.bornAsk?'Tap again: our baby is here!':'Baby’s here!')+'</button><small class="pg-fine">Switches to the baby side and asks for the birthday. Bump photos stay in Photos.</small>';
     return card('Pregnancy',b);
   }
   if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
@@ -7323,7 +7323,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='331';
+const VERSION='332';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
