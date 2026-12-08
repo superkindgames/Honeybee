@@ -57,7 +57,7 @@ enum GFShare {
     static func put(quick: [String: Any]?, hub: [String: Any]?, baby: String?) {
         var o = load(); let lastAt = o["hubAt"]; o["hubAt"] = nil
         if let q = quick { var k = q; k["hub"] = nil; o["q"] = k }
-        if var h = hub { h["cfg"] = nil; h["flash"] = nil; h["flashKind"] = nil; h["pick"] = nil; h["chosen"] = nil; o["hub"] = h }
+        if var h = hub { h["cfg"] = nil; h["flash"] = nil; h["flashKind"] = nil; h["pick"] = nil; h["pickAt"] = nil; h["chosen"] = nil; o["hub"] = h }
         if let b = baby { o["baby"] = b }
         let sig = (try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? ""
         let same: Bool = gfLocked { if sig == lastSig { return true }; lastSig = sig; return false }
@@ -247,10 +247,12 @@ enum HoneyQuick {
         var hub = c["hub"] as? [String: Any] ?? [:]
         let me = (c["me"] as? String) ?? ""
         let part = kind.split(separator: ":").map(String.init)
+        // choices left open (the screen went dark) close by themselves: the card already shows the main grid again
+        if hub["pick"] != nil, ms - ((hub["pickAt"] as? NSNumber)?.int64Value ?? 0) > Int64(pickOpen * 1000), hub["chosen"] == nil { hub["pick"] = nil; hub["pickAt"] = nil }
         // "pick:feed" opens a card's choices, "pick:none" closes them (nothing is logged)
         if part.first == "pick" {
             let p = part.count > 1 ? part[1] : "none"
-            if p == "none" { hub["pick"] = nil } else { hub["pick"] = p }
+            if p == "none" { hub["pick"] = nil; hub["pickAt"] = nil } else { hub["pick"] = p; hub["pickAt"] = NSNumber(value: ms) }
             hub["flash"] = nil
             c["hub"] = hub; save(c); await refresh(hub)
             return
@@ -467,11 +469,17 @@ enum HoneyQuick {
                                            feedType: h["feedType"] as? String, chosen: h["chosen"] as? String)
     }
 
+    /// how long a card's choices (Feed amounts, Pee / Poop / Both…) stay open before the main grid comes back
+    static let pickOpen: TimeInterval = 10
     static func refresh(_ h: [String: Any]) async {
         GFShare.put(quick: nil, hub: h, baby: nil)   // widgets follow the lock-screen card
+        // choices open: the card is marked "old" after a few seconds and then shows the main grid by itself,
+        // so after the screen goes dark the next look shows all the buttons again (no waiting menu)
+        let open = h["pick"] != nil && h["chosen"] == nil
+        let pickAt = (h["pickAt"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) } ?? Date()
         for a in Activity<HoneyActivityAttributes>.activities where a.attributes.kind.hasPrefix("hub") {
             let st = HoneyActivityAttributes.ContentState(title: "", startedAt: Date(), side: nil, hub: hubState(h))
-            await a.update(ActivityContent(state: st, staleDate: nil))
+            await a.update(ActivityContent(state: st, staleDate: open ? pickAt.addingTimeInterval(pickOpen) : nil))
         }
     }
 }

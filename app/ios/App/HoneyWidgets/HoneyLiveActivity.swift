@@ -416,7 +416,9 @@ private struct BreastfeedPanel: View {
 private struct HubView: View {
     let ctx: ActivityViewContext<HoneyActivityAttributes>
     var body: some View {
-        let h = ctx.state.hub ?? HoneyActivityAttributes.Hub(feedLbl: "Feed", diaperLbl: "Diaper", pumpLbl: "Pump")
+        var h = ctx.state.hub ?? HoneyActivityAttributes.Hub(feedLbl: "Feed", diaperLbl: "Diaper", pumpLbl: "Pump")
+        // choices left open close by themselves after a few seconds (the card is marked stale): all buttons again
+        if ctx.isStale && h.chosen == nil { h.pick = nil }
         let note: (String) -> String? = { k in h.flashKind == k ? h.flash : nil }
         let sleeping = h.sleepAt != nil
         let fm = Array((h.feedMl ?? [30, 60, 90]).prefix(6)), fl = h.feedLbls ?? fm.map { "\($0) ml" }
