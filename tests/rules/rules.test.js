@@ -1,7 +1,7 @@
 // Database rules check (runs on Google's Firestore emulator, never the real database):
 // who may send, read, answer feedback and read usage. Run: see tests/rules/README.md
 const {initializeTestEnvironment,assertSucceeds,assertFails}=require('@firebase/rules-unit-testing');
-const {doc,getDoc,setDoc,updateDoc,collection,getDocs,query,where,orderBy,limit,getCountFromServer,increment}=require('firebase/firestore');
+const {doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,updateDoc,collection,getDocs,query,where,orderBy,limit,getCountFromServer,increment}=require('firebase/firestore');
 const fs=require('fs'),path=require('path');
 const FILE=process.env.RULES||path.join(__dirname,'..','..','firestore.rules');
 let fails=0;const ok=async(p,m,want)=>{try{await (want?assertSucceeds(p):assertFails(p));console.log('PASS '+m)}catch(e){fails++;console.log('FAIL '+m+' — '+(e.message||e).slice(0,140))}};
@@ -52,6 +52,21 @@ let fails=0;const ok=async(p,m,want)=>{try{await (want?assertSucceeds(p):assertF
   await ok(setDoc(doc(anon,'usage/not-a-date'),{dau:1}),R+'usage only goes into date documents',false);
   await ok(getDoc(doc(A,'usage/2026-11-28')),R+'a normal phone can’t read usage',false);
   await ok(getDocs(query(collection(papa,'usage'))),R+'owner reads usage',true);
+  // FAM-C invite codes
+  const inv=(x)=>Object.assign({f:'FAMILYcode_0123456789',exp:Timestamp.fromMillis(Date.now()+24*36e5),by:'userA',at:serverTimestamp(),n:'Luna'},x);
+  await ok(setDoc(doc(A,'invites/AB2C3D'),inv()),R+'a signed-in phone makes an invite code',true);
+  await ok(setDoc(doc(anon,'invites/AB2C3E'),inv()),R+'no invite without signing in',false);
+  await ok(setDoc(doc(A,'invites/AB2C3F'),inv({by:'userB'})),R+'an invite can’t claim another phone made it',false);
+  await ok(setDoc(doc(A,'invites/AB2C3G'),inv({exp:Timestamp.fromMillis(Date.now()+30*36e5)})),R+'an invite can’t last longer than about a day',false);
+  await ok(setDoc(doc(A,'invites/ab2c3h'),inv()),R+'odd-looking codes are refused',false);
+  await ok(setDoc(doc(A,'invites/AB2C3J'),inv({extra:1})),R+'nothing else can be stored in an invite',false);
+  await ok(setDoc(doc(B,'invites/AB2C3D'),inv({by:'userB'})),R+'an existing code can’t be taken over',false);
+  await ok(getDoc(doc(B,'invites/AB2C3D')),R+'someone with the code reads it',true);
+  await ok(getDocs(query(collection(B,'invites'))),R+'nobody can list invite codes',false);
+  await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),'invites/OLD234'),inv({exp:Timestamp.fromMillis(Date.now()-6e4)}))});
+  await ok(getDoc(doc(B,'invites/OLD234')),R+'an ended code no longer works',false);
+  await ok(deleteDoc(doc(B,'invites/AB2C3D')),R+'Stop deletes a code',true);
+  await ok(getDoc(doc(B,'invites/AB2C3D')),R+'a stopped code no longer works',false);
   await env.cleanup();
   console.log(fails?'✗ '+fails+' rules checks failed':'✓ All rules checks passed');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

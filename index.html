@@ -421,6 +421,7 @@ body.typing .c-custom .addnow{position:static;box-shadow:none}
 .grid .opt{font-size:22px}
 .opt.big{min-height:92px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .opt.big small{font-size:13px;font-weight:700;opacity:.75}
+.c-feeding .grid .opt.big{min-height:180px;font-size:34px;border-radius:24px}.c-feeding .grid .opt.big small{font-size:15px}
 .opt.on{background:var(--sel);border-color:var(--sel);color:var(--sel-fg)}
 .opt:disabled{opacity:.4;cursor:default}
 .addnow{width:100%;min-height:78px;border-radius:22px;background:var(--c);color:var(--on);font-size:26px;font-weight:900;letter-spacing:.02em;margin-top:6px}
@@ -1603,6 +1604,103 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .pcf-lg .gf{background:color-mix(in srgb,#F5A524 32%,var(--card))}.pcf-lg .go{background:#F5A524}.pcf-lg .gl{background:#FF2E93;width:7px;height:7px}.pcf-lg .gt2{background:#7C5CFF;width:7px;height:7px}
 .pcf-lg.tlg{justify-content:flex-start;gap:2px 12px}
 .pcf-row .tl{background:color-mix(in srgb,#FF2E93 14%,var(--card))}.pcf-row .tt2{background:color-mix(in srgb,#7C5CFF 14%,var(--card))}
+/* SETTINGS-B: one look for every row (rounded-square icon, name, short summary, chevron) */
+.setnav{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 14px 10px 11px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.setnav:active{transform:scale(.985)}
+.setnav .sq{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 18%,var(--card));color:var(--gold-deep)}
+.setnav .sq svg{width:22px;height:22px}
+.setnav .tx{flex:1;min-width:0;line-height:1.2}.setnav .tx b{display:block;font-size:16.5px;font-weight:900}
+.setnav .tx small{display:block;margin-top:3px;color:var(--muted);font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setnav>i{font-style:normal;font-weight:900;color:var(--muted);font-size:20px;flex:none}
+/* Family row: a subtle golden shine that comes and goes, plus a soft breathing glow */
+.setnav.gl{overflow:hidden;border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.setnav.gl::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,205,90,.28),rgba(255,235,170,.38),rgba(255,205,90,.28),transparent);transform:translateX(-170%) skewX(-14deg);animation:glsweep 7s ease-in-out infinite;pointer-events:none}
+.setnav.gl::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 14px rgba(245,165,36,.35);opacity:.3;animation:glbreath 3.6s ease-in-out infinite;pointer-events:none}
+.setnav.hot{background:color-mix(in srgb,var(--gold) 16%,var(--card));border:2px solid var(--gold)}
+.setnav.hot::before{box-shadow:inset 0 0 18px rgba(245,165,36,.8)}
+.setnav.hot::after{animation-duration:3.2s}
+@keyframes glbreath{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes glsweep{0%,62%{transform:translateX(-170%) skewX(-14deg)}88%,100%{transform:translateX(360%) skewX(-14deg)}}
+/* Invite someone: big gold button with the signature glow and shine */
+.invbig{position:relative;overflow:hidden;width:100%;min-height:68px;border:0;border-radius:20px;background:linear-gradient(180deg,#FFC24A,#F5A524);color:#2A2340;font:inherit;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 18px rgba(245,165,36,.35);cursor:pointer}
+.invbig svg{width:25px;height:25px}
+.invbig::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(255,240,190,.9),0 0 22px rgba(255,190,60,.7);opacity:.2;animation:glbreath 3.6s ease-in-out infinite;pointer-events:none}
+.invbig::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-170%) skewX(-14deg);animation:glsweep 5s ease-in-out infinite;pointer-events:none}
+.invcode{display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:-4px;color:var(--muted);font-weight:800;font-size:14px}
+.invcode b{color:var(--fg);letter-spacing:.04em}
+.invcode button{border:0;background:none;font:inherit;font-weight:900;color:var(--gold-deep);padding:8px 8px;min-height:40px;cursor:pointer}
+.invcode button+button::before{content:"·";color:var(--muted);margin:0 8px 0 -4px;font-weight:800}
+.famsync{text-align:center}.famsync .lnk{border:0;background:none;font:inherit;font-weight:900;color:var(--gold-deep);padding:8px 2px;cursor:pointer}
+/* TIPS-A */
+.tipx{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 12px 10px 10px}
+.tipt{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.3}
+.tipex{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}
+.tipcap{font-size:10.5px;letter-spacing:.14em;font-weight:900;color:var(--gold-deep);text-transform:uppercase;min-height:14px}
+.tipdemo{width:132px;height:88px;border-radius:14px;background:color-mix(in srgb,var(--fg) 6%,var(--bg));position:relative;overflow:hidden;--tf:var(--feed);--tfs:var(--feed-soft)}
+.tipdemo *{transition:transform .6s cubic-bezier(.3,.7,.3,1),opacity .35s ease}
+.tipdemo.nt,.tipdemo.nt *{transition:none!important}
+.tx-r{position:absolute;left:6px;right:6px;height:26px;border-radius:9px;display:flex;align-items:center;gap:5px;padding:0 6px;font-size:9.5px;font-weight:900;color:var(--fg);white-space:nowrap;z-index:2}
+.tx-r i,.tx-tile i{width:15px;height:15px;border-radius:50%;flex:none}.tx-tile i{width:12px;height:12px}
+.tx-r b{margin-left:auto;font-size:8.5px;color:var(--muted);flex:none}
+.tx-f{background:var(--feed-soft)}.tx-f i{background:var(--feed)}.tx-d{background:var(--diaper-soft)}.tx-d i{background:var(--diaper)}.tx-n{background:var(--nap-soft)}.tx-n i{background:var(--nap)}.tx-p{background:var(--pump-soft)}.tx-p i{background:var(--pump)}
+.tx-acts{position:absolute;right:6px;height:26px;display:flex;border-radius:9px;overflow:hidden;z-index:1}
+.tx-acts span{width:28px;display:grid;place-items:center;font-size:7px;font-weight:900;color:#fff}
+.tx-fg{position:absolute;left:0;top:0;width:22px;height:22px;opacity:0;z-index:9;pointer-events:none}
+.tx-fg i{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .2s}
+.tx-fg.pr i{transform:scale(.72)}
+.tx-ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);opacity:0}
+.tx-tile{position:absolute;width:57px;height:34px;border-radius:10px;font-size:9px;font-weight:900;display:flex;align-items:center;gap:4px;padding:0 6px;color:var(--fg)}
+.tx-edit{position:absolute;top:28px;left:48px;width:36px;height:30px;border-radius:9px;background:var(--gold);color:#2A2340;font-size:9px;font-weight:900;display:grid;place-items:center}
+.tx-amt{position:absolute;top:28px;width:36px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:900;background:var(--feed-soft);color:var(--fg);border:1.5px solid color-mix(in srgb,var(--feed) 40%,transparent);z-index:2}
+.tx-th{position:absolute;top:10px;width:26px;height:26px;border-radius:7px}
+.tx-ck{position:absolute;top:6px;width:13px;height:13px;border-radius:50%;background:var(--gold);color:#fff;font-size:8px;font-weight:900;display:grid;place-items:center;opacity:0;transform:scale(.3);z-index:3}
+.tx-add{position:absolute;left:8px;right:8px;bottom:9px;height:24px;display:flex;gap:4px;opacity:0;transform:translateY(8px)}
+.tx-add span{flex:1;border-radius:8px;background:var(--gold);color:#2A2340;font-size:8.5px;font-weight:900;display:grid;place-items:center}
+.tx-add span+span{flex:none;width:40px;border:1.5px solid var(--line);background:var(--card);color:var(--fg)}
+.tx-lk{position:absolute;inset:5px;border-radius:12px;background:#1b1628;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:4px}
+.tx-lt{border-radius:7px;display:flex;flex-direction:column;padding:2px;gap:2px;border:1px solid rgba(255,255,255,.12);position:relative}
+.tx-lt em{font-style:normal;font-size:6.5px;font-weight:900;color:#fff;padding-left:2px;white-space:nowrap;height:9px}
+.tx-lt div{flex:1;display:flex;gap:2px}
+.tx-lt b{flex:1;border-radius:4px;background:rgba(255,255,255,.14);font-size:6px;color:#fff;display:grid;place-items:center;position:relative;overflow:hidden}
+.tx-lt b u{position:absolute;inset:0;background:#3BD07A;color:#132018;display:grid;place-items:center;text-decoration:none;opacity:0}
+.tx-sheet{position:absolute;left:0;right:0;bottom:0;height:50px;background:var(--card);border-radius:12px 12px 0 0;box-shadow:0 -4px 12px rgba(0,0,0,.18);transform:translateY(60px);display:flex;gap:4px;padding:10px 6px;z-index:4}
+.tx-btn{flex:1;border-radius:8px;display:grid;place-items:center;font-size:8px;font-weight:900;background:var(--feed);color:#fff}
+.tx-nb{white-space:nowrap;position:absolute;left:6px;right:6px;top:8px;height:26px;border-radius:9px;background:var(--feed);color:#fff;font-size:8.5px;font-weight:900;display:flex;align-items:center;gap:4px;padding:0 4px 0 7px;border:1.5px solid #FFC93C;box-shadow:0 0 8px rgba(255,190,40,.55);opacity:0;z-index:3}
+.tx-nb s{text-decoration:none;margin-left:auto;background:#fff;color:#1d2340;border-radius:6px;padding:2px 5px}
+.tx-pw{position:absolute;inset:0;background:var(--card);border-radius:14px;opacity:0;transform:translateY(14px);z-index:4}
+.tx-pwh{font-size:8.5px;font-weight:900;padding:6px 8px;display:flex;justify-content:space-between;color:var(--fg)}
+.tx-bar{position:absolute;bottom:8px;width:10px;border-radius:3px 3px 0 0;background:var(--feed);transform-origin:bottom;transform:scaleY(.05)}
+/* COACH-A: slim first-time hint with a small arrow up to what it's about */
+.coachtip{position:relative;display:flex;align-items:center;gap:9px;margin-top:10px;background:var(--fg);color:var(--bg);border-radius:14px;padding:8px 6px 8px 11px;font-size:14px;font-weight:800;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:chin .35s ease-out both}
+.coachtip::before{content:"";position:absolute;top:-6px;left:28px;width:12px;height:12px;background:var(--fg);transform:rotate(45deg);border-radius:2px}
+.coachtip svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.coachtip span{flex:1;min-width:0}
+.coachtip .x{width:38px;height:38px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:15px;opacity:.75;cursor:pointer}
+.coachtip.out{animation:chout .22s ease-in both}
+.coachtip.mid::before{left:calc(50% - 6px)}.tiles+.coachtip{margin:2px 0 0}.qlink+.coachtip{margin-top:0}
+.setnav+.coachtip{margin-top:-4px}
+@keyframes chin{from{opacity:0;transform:translateY(-4px)}}
+@keyframes chout{to{opacity:0;transform:translateY(-4px)}}
+/* the newest log entry glows while its hint is up (breathing glow + moving shine) */
+.swipe.coach::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,201,60,.85),inset 0 0 14px rgba(255,190,40,.5);opacity:.35;animation:glbreath 2.6s ease-in-out infinite;pointer-events:none}
+.swipe.coach::after{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(100deg,transparent 35%,rgba(255,236,170,.35) 50%,transparent 65%);transform:translateX(-100%);animation:sheen 3.2s ease-in-out infinite;pointer-events:none}
+/* Edit tiles: a gentle glimmer that waves through now and then */
+.qlink.glim{position:relative;overflow:hidden;border-radius:12px;color:var(--gold-deep);opacity:1}
+.qlink.glim::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,215,110,.55),transparent);transform:translateX(-120%) skewX(-14deg);animation:glimsh 6s ease-in-out infinite;pointer-events:none}
+@keyframes glimsh{0%,70%{transform:translateX(-120%) skewX(-14deg)}92%,100%{transform:translateX(330%) skewX(-14deg)}}
+.qlink.coachring{box-shadow:none}
+.qlink.coachring::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 12px rgba(245,165,36,.6);opacity:.4;animation:glbreath 2.4s ease-in-out infinite;pointer-events:none}
+/* INVITE-TIP: dim Home, ring the Settings cog */
+#invtip{position:fixed;inset:0;z-index:900}
+#invtip .it-block{position:absolute;inset:0}
+#invtip .it-ring{position:absolute;left:0;top:0;border:0;padding:0;border-radius:16px;background:transparent;box-shadow:0 0 0 200vmax rgba(8,10,18,.55);cursor:pointer}
+#invtip .it-ring::before{content:"";position:absolute;inset:0;border-radius:inherit;border:2.5px solid var(--gold);box-shadow:0 0 18px rgba(245,165,36,.75);opacity:.45;animation:glbreath 2.4s ease-in-out infinite}
+#invtip .it-box{position:absolute;left:16px;right:16px;max-width:420px;margin-left:auto;background:var(--card);color:var(--fg);border:1.5px solid var(--gold);border-radius:16px;padding:12px 8px 12px 14px;box-shadow:0 10px 26px rgba(0,0,0,.35);display:flex;gap:10px;align-items:flex-start;font-weight:800;font-size:15.5px;line-height:1.3;animation:chin .35s ease-out both}
+#invtip .it-box .t{flex:1}
+#invtip .it-box .t button{display:inline-block;margin-top:10px;border:0;background:var(--gold);color:#2A2340;font:inherit;font-weight:900;font-size:15px;padding:10px 16px;border-radius:12px;cursor:pointer}
+#invtip .it-box .x{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:900;cursor:pointer}
+#invtip .it-box::before{content:"";position:absolute;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--gold);border-top:1.5px solid var(--gold);transform:rotate(45deg);top:-8.5px;right:var(--ar,24px)}
+@media (prefers-reduced-motion:reduce){.setnav.gl::after,.setnav.gl::before,.invbig::after,.invbig::before,.swipe.coach::after,.qlink.glim::after,.qlink.coachring::before,#invtip .it-ring::before{animation:none}.tipdemo *{transition:none!important}}
 </style>
 
 </head>
@@ -1721,6 +1819,190 @@ const FIREBASE_CONFIG={
 const WEB_HOME='https://superkindgames.github.io/Honeybee/';
 const famLink=()=>(/^https?:/.test(location.protocol)?location.origin+location.pathname:WEB_HOME)+'?f='+encodeURIComponent(FAMILY||'');
 const famCodeFrom=t=>{t=String(t||'').trim();const m=t.match(/[?&]f=([A-Za-z0-9_-]{8,64})/);if(m)return m[1];return /^[A-Za-z0-9_-]{16,64}$/.test(t)?t:null};   // bare codes are long and random
+/* ---------- SETTINGS-B: Settings is a short list of rows; each opens its own small screen (S.setSec) ---------- */
+const SET_TITLE={fam:'Family &amp; New Members',stage:'Stage',prefs:'Preferences',notif:'Notifications',home:'Home &amp; lock screen',themes:'Themes',units:'Units',priv:'Privacy &amp; Data',tips:'Tips &amp; Tricks',help:'Feedback',about:'Version',test:'Test tools'};
+const SET_PARENT={notif:'prefs',home:'prefs',themes:'prefs',units:'prefs'};
+const SET_IC=(()=>{const P=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';return{
+  family:P('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.8"/>'),
+  prefs:P('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+  shield:P('<path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/><path d="M9 12l2 2 4-4"/>'),
+  tips:P('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>'),
+  talk:P('<path d="M4 5h16v11H9l-4 4v-4H4z"/><path d="M8.5 10.5h7"/>'),
+  info:P('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/>'),
+  bell:P('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
+  phone:P('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10 6h4M9.5 11h5M9.5 14.5h5"/>'),
+  theme:P('<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),
+  ruler:P('<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4M11 7v3M15 7v4M19 7v3"/>'),
+  heart:P('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+  bump:P('<circle cx="11" cy="4.5" r="2"/><path d="M10 8h2.5c3.6 0 6 2.6 6 5.8 0 2.6-1.9 4.4-4.5 4.4H12v3"/><path d="M10 8l-1 13"/>'),
+  flask:P('<path d="M9.5 3h5M10.5 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5.5-10V3"/><path d="M7.5 15h9"/>'),
+  share:P('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.7-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.3"/><path d="M18 14v6M15 17h6"/>')}})();
+function famSec(link){
+  let f='';
+  if(FIREBASE_CONFIG&&FAMILY){
+    if(window.__mem){const v=invMine();
+      f+='<button class="invbig" data-a="invNew">'+SET_IC.share+'Invite someone</button>';
+      if(v)f+='<div class="invcode"><span>Code <b>'+esc(v.c)+'</b> · '+invLeft(v)+'</span><button data-a="invCopy">Copy</button><button data-a="invStop">Stop</button></div>';
+      else f+='<p class="fine" style="margin:-4px 0 0;text-align:center">Sends a join link that works for 24 hours.</p>';
+    }else f+='<section class="setcard">'+link('famShare','Share family link','Send ›')+'</section>';
+  }
+  f+=membersBox();
+  f+='<section class="setcard">'+link('who','Your name on this phone',esc(S.me||'')+' ›')+link('babyDetails','Baby’s name and birthday')+'</section>';
+  if(FIREBASE_CONFIG){
+    const syncTxt=!FAMILY?'Not connected yet':store.mode==='local'?'Not connected · check internet':'Synced with your family';
+    if(!FAMILY&&!S.famSw)f+='<section class="setcard">'+link('famNew','Start a new family')+'</section>';
+    if(FAMILY)f+='<p class="fine famsync">'+syncTxt+' · <button class="lnk" data-a="famSw">'+(S.famSw?'Hide':'Join a different family ›')+'</button></p>';
+    if(!FAMILY||S.famSw)f+='<section class="setcard"><input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Invite code or link"><button class="btn save" data-a="famJoin">Connect</button></section>';
+  }else f+='<p class="fine famsync">Saved on this phone only</p>';
+  return f;
+}
+/* ---------- FAM-C invite: a short code (FOX-XXXXXX) that works for 24 hours, for several people, until Stop.
+   invites/<code> holds the family link and the baby's first name; it stops working after 24 hours (rules) and the
+   database deletes it soon after (a time-to-live on "exp"). Joining still needs Allow from someone in the family. ---------- */
+const INV_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I: easy to read out and type
+const invNorm=t=>{t=String(t||'').toUpperCase();const m=t.match(/(?:[?&]J=|\bFOX[-\s]?)([A-Z0-9]{6})\b/);if(m)return m[1];const b=t.replace(/[^A-Z0-9]/g,'');return b.length===6&&/^[A-Z2-9]+$/.test(b)?b:b.length===9&&b.indexOf('FOX')===0?b.slice(3):null};
+const invShow=c=>'FOX-'+c;
+function invMine(){let v=null;try{v=JSON.parse(lsGet('bl.inv')||'null')}catch(e){}if(!v||v.f!==FAMILY||!(v.exp>Date.now()))return null;return{c:invShow(v.c),code:v.c,exp:v.exp}}
+function invLeft(v){const h=Math.max(1,Math.ceil((v.exp-Date.now())/36e5));return h>=24?'works 24 h':h+' h left'}
+const invLink=c=>WEB_HOME+'?j='+invShow(c);
+let INV_FB=null;   // Firebase pieces for invites, ready before a family exists (a new phone joining with a code)
+async function invFb(){
+  if(INV_FB)return INV_FB;
+  const V='10.12.2';
+  const FB='https://www.gstatic.com/firebasejs/'+V+'/';   // the app swaps this for its own copy, like startFirebase
+  const A=await import(FB+'firebase-app.js'),F=await import(FB+'firebase-firestore.js'),AU=await import(FB+'firebase-auth.js');
+  const app=A.getApps().length?A.getApp():A.initializeApp(FIREBASE_CONFIG);
+  let fs;try{fs=F.getFirestore(app)}catch(e){fs=F.initializeFirestore(app,{})}
+  let auth;try{auth=AU.initializeAuth(app,{persistence:[AU.indexedDBLocalPersistence,AU.browserLocalPersistence]})}catch(e){auth=AU.getAuth(app)}
+  if(!auth.currentUser){await new Promise(r=>{const u=AU.onAuthStateChanged(auth,()=>{u();r()})});if(!auth.currentUser)await AU.signInAnonymously(auth)}
+  INV_FB={F,fs,uid:auth.currentUser.uid};return INV_FB;
+}
+async function invCreate(){
+  const {F,fs,uid}=await invFb();
+  const old=invMine();if(old)F.deleteDoc(F.doc(fs,'invites/'+old.code)).catch(()=>{});
+  for(let i=0;i<4;i++){
+    const r=new Uint8Array(6);crypto.getRandomValues(r);const c=Array.from(r,x=>INV_ABC[x%32]).join('');
+    const exp=Date.now()+24*36e5,n=String((store.baby&&store.baby.name)||'').trim().split(/\s+/)[0].slice(0,30);
+    try{await F.setDoc(F.doc(fs,'invites/'+c),Object.assign({f:FAMILY,exp:F.Timestamp.fromMillis(exp),by:uid,at:F.serverTimestamp()},n?{n}:{}));
+      lsSet('bl.inv',JSON.stringify({c,exp,f:FAMILY}));return{c:invShow(c),code:c,exp}}
+    catch(e){if(i===3)throw e}   // taken already (very rare): try another code
+  }
+}
+async function invLookup(code){
+  const {F,fs}=await invFb();
+  let d;try{d=await F.getDoc(F.doc(fs,'invites/'+code))}
+  catch(e){if(e&&e.code==='permission-denied')return null;throw e}   // refused once it has ended or was stopped: it just "doesn't work"
+  if(!d.exists())return null;const x=d.data();
+  return x&&typeof x.f==='string'&&x.f.length>=16?x:null;
+}
+function invMsg(v){const n=String((store.baby&&store.baby.name)||'').trim().split(/\s+/)[0];
+  return 'Join '+(n?n+'’s':'our')+' family on Goldfox, the baby tracker we use. Tap to join (works for 24 hours): '+invLink(v.code)+'\nNo app yet? Get Goldfox, then enter code '+v.c+'.'}
+/* someone opened an invite link (?j=FOX-XXXXXX): show the join screen with their name */
+const INV_IN=(()=>{let j=null;try{j=new URLSearchParams(location.search).get('j')}catch(e){}const c=invNorm(j);if(c){try{history.replaceState(null,'',location.pathname)}catch(e){}}return c})();
+/* ---------- TIPS-A: Settings → Tips & Tricks. One short line per hidden gesture, each with a small looping example
+   that goes there and back (no seam). Examples only move while on screen, and never while the app is in the background. ---------- */
+const TIPS=[
+  ['Event log',[['swipe','Swipe a log left to Copy, Split or Delete it.'],['drag','Hold and drag a log to move it. Its time changes to fit.'],['resume','Stopped a breastfeed too soon? Open it and tap Resume.']]],
+  ['Home, Baby and Mama',[['tiles','Hold a tile and slide it to reorder.']]],
+  ['Logging',[['amt','Swipe an amount left to change it. Hold to move it.']]],
+  ['Photos',[['photos','Hold and drag across photos to pick several.']]],
+  ['Lock screen',[['lock','One tap logs. Tap the top line to fix it.']]],
+  ['Overview',[['past','Tap any Day card to see past days.']]]];
+const TIPS_FLAT=()=>TIPS.reduce((a,x)=>a.concat(x[1]),[]);
+function tipsSec(){let h='';
+  TIPS.forEach(([s,L])=>{h+='<div class="setgrp">'+s+'</div>';L.forEach(([k,t])=>{h+='<div class="tipx"><div class="tipex"><div class="tipdemo" data-demo="'+k+'" data-keep></div><span class="tipcap" data-keep></span></div><span class="tipt">'+t+'</span></div>'})});
+  return h}
+const TIP_D=(()=>{
+  const FG='<div class="tx-fg"><i></i><span class="tx-ring"></span></div>';
+  const LIFT={boxShadow:'0 6px 14px rgba(0,0,0,.3)',zIndex:5},L=o=>Object.assign({},LIFT,o);
+  let root=null,capEl=null;
+  const q=k=>root.querySelector('[data-k="'+k+'"]');
+  const st=(k,o)=>{const e=q(k);if(e)Object.assign(e.style,o)};
+  const txt=(k,t)=>{const e=q(k);if(e)e.textContent=t};
+  const cap=t=>{if(capEl)capEl.textContent=t};
+  const fin=(x,y,show)=>{const f=root.querySelector('.tx-fg');f.style.transform='translate('+(x-11)+'px,'+(y-11)+'px)';if(show!==undefined)f.style.opacity=show?1:0};
+  const press=on=>root.querySelector('.tx-fg').classList.toggle('pr',!!on);
+  const ring=()=>{const r=root.querySelector('.tx-ring');r.style.transition='none';r.style.opacity=1;r.style.transform='scale(.6)';void r.offsetWidth;r.style.transition='transform .5s ease,opacity .5s ease';r.style.transform='scale(1.3)';r.style.opacity=0};
+  const D={
+   swipe:{ms:5600,html:'<div class="tx-acts" style="top:22px"><span style="background:#5B8DEF">Copy</span><span style="background:#14B88A">Split</span><span style="background:#E5484D">Delete</span></div>'+
+    '<div class="tx-r tx-f" data-k="row" style="top:22px"><i></i>Formula 90 ml<b>10:30</b></div>'+FG,
+    run(a){a(400,()=>{fin(112,35,1);cap('Swipe')});a(700,()=>press(1));
+     a(800,()=>{fin(30,35);st('row',{transform:'translateX(-84px)'})});
+     a(1500,()=>{press(0);fin(30,35,0)});
+     a(3300,()=>{fin(30,35,1)});a(3600,()=>press(1));
+     a(3700,()=>{fin(112,35);st('row',{transform:'none'})});
+     a(4400,()=>{press(0);fin(112,35,0)})}},
+   drag:{ms:7200,html:'<div class="tx-r tx-f" data-k="a" style="top:6px"><i></i>Formula 90 ml<b data-k="t">10:30</b></div><div class="tx-r tx-d" data-k="b" style="top:33px"><i></i>Poop<b>11:15</b></div><div class="tx-r tx-n" style="top:60px"><i></i>Nap 40m<b>12:05</b></div>'+FG,
+    run(a){a(400,()=>{fin(60,19,1);cap('Hold')});a(700,()=>{press(1);ring()});
+     a(1200,()=>{st('a',L({transform:'scale(1.06)'}));cap('Drag')});
+     a(1600,()=>{st('a',L({transform:'translateY(27px) scale(1.06)'}));st('b',{transform:'translateY(-27px)'});fin(60,46)});
+     a(2200,()=>txt('t','11:40'));
+     a(2600,()=>{st('a',{transform:'translateY(27px)',boxShadow:'none'});press(0);fin(60,46,0)});
+     a(4000,()=>{fin(60,46,1);cap('Hold')});a(4300,()=>{press(1);ring()});
+     a(4700,()=>{st('a',L({transform:'translateY(27px) scale(1.06)'}));cap('Drag')});
+     a(5100,()=>{st('a',L({transform:'scale(1.06)'}));st('b',{transform:'none'});fin(60,19)});
+     a(5700,()=>txt('t','10:30'));
+     a(6100,()=>{st('a',{transform:'none',boxShadow:'none'});press(0);fin(60,19,0)})}},
+   resume:{ms:7000,html:'<div class="tx-r tx-f" data-k="row" style="top:8px"><i></i>Breastfeed 2m<b>19:26</b></div><div class="tx-nb" data-k="nb"><span>Left side · 0:00</span><s>Done</s></div>'+
+    '<div class="tx-sheet" data-k="sh"><div class="tx-btn" data-k="bl">Resume Left</div><div class="tx-btn">Resume Right</div></div>'+FG,
+    run(a){a(400,()=>{fin(60,21,1);cap('Tap')});a(700,()=>press(1));a(900,()=>{press(0);st('sh',{transform:'none'})});
+     a(1500,()=>{fin(33,68);cap('Tap Resume')});a(2000,()=>{press(1);st('bl',{transform:'scale(.94)'})});
+     a(2250,()=>{press(0);st('bl',{transform:'none'});fin(33,68,0);st('sh',{transform:'translateY(60px)'});st('row',{opacity:0});st('nb',{opacity:1})});
+     a(4200,()=>{fin(112,21,1);cap('Tap Done')});a(4600,()=>press(1));
+     a(4850,()=>{press(0);fin(112,21,0);st('nb',{opacity:0});st('row',{opacity:1})})}},
+   tiles:{ms:7200,html:'<div class="tx-tile tx-f" data-k="t0" style="left:6px;top:7px"><i></i>Feed</div><div class="tx-tile tx-d" data-k="t1" style="left:69px;top:7px"><i></i>Diaper</div>'+
+    '<div class="tx-tile tx-p" style="left:6px;top:46px"><i></i>Pump</div><div class="tx-tile tx-n" style="left:69px;top:46px"><i></i>Sleep</div>'+FG,
+    run(a){const go=(t0,from,to,x0,x1)=>{a(t0,()=>{fin(x0,24,1);cap('Hold')});a(t0+300,()=>{press(1);ring()});
+      a(t0+700,()=>{st('t0',L({transform:'translateX('+from+'px) scale(1.08)'}));cap('Slide')});
+      a(t0+1100,()=>{st('t0',L({transform:'translateX('+to+'px) scale(1.08)'}));st('t1',{transform:'translateX('+(-to)+'px)'});fin(x1,24)});
+      a(t0+1900,()=>{st('t0',{transform:'translateX('+to+'px)',boxShadow:'none'});press(0);fin(x1,24,0)})};
+     go(400,0,63,34,97);go(4000,63,0,97,34)}},
+   amt:{ms:8600,html:'<div class="tx-edit">Edit</div>'+
+    '<div class="tx-amt" style="left:8px">30</div><div class="tx-amt" data-k="a1" style="left:48px">60</div><div class="tx-amt" data-k="a2" style="left:88px">90</div>'+FG,
+    run(a){a(400,()=>{fin(76,43,1);cap('Swipe')});a(700,()=>press(1));a(800,()=>{fin(40,43);st('a1',{transform:'translateX(-40px)',zIndex:3})});a(1400,()=>{press(0);fin(40,43,0)});
+     a(2700,()=>fin(40,43,1));a(2900,()=>press(1));a(3000,()=>{fin(76,43);st('a1',{transform:'none'})});a(3600,()=>{press(0);fin(76,43,0)});
+     a(4400,()=>{fin(106,43,1);cap('Hold')});a(4700,()=>{press(1);ring()});
+     a(5100,()=>{st('a2',L({transform:'scale(1.1)'}));cap('Slide')});
+     a(5500,()=>{st('a2',L({transform:'translateX(-40px) scale(1.1)'}));st('a1',{transform:'translateX(40px)'});fin(66,43)});
+     a(6400,()=>{st('a2',L({transform:'scale(1.1)'}));st('a1',{transform:'none'});fin(106,43)});
+     a(7300,()=>{st('a2',{transform:'none',boxShadow:'none'});press(0);fin(106,43,0)})}},
+   photos:{ms:6600,html:[8,38,68,98].map((x,i)=>'<div class="tx-th" style="left:'+x+'px;background:'+['#C9A27E','#8FB8C9','#D9B6C4','#A9C79B'][i]+'"></div><div class="tx-ck" data-k="k'+i+'" style="left:'+(x+16)+'px">✓</div>').join('')+
+    '<div class="tx-add" data-k="add"><span>Add 3 to a folder</span><span>Cancel</span></div>'+FG,
+    run(a){a(400,()=>{fin(21,23,1);cap('Hold')});a(700,()=>{press(1);ring()});a(1100,()=>{st('k0',{opacity:1,transform:'none'});cap('Drag across')});
+     a(1400,()=>fin(51,23));a(1700,()=>st('k1',{opacity:1,transform:'none'}));a(2000,()=>fin(81,23));a(2300,()=>st('k2',{opacity:1,transform:'none'}));
+     a(2600,()=>{press(0);fin(81,23,0);st('add',{opacity:1,transform:'none'})});
+     a(4300,()=>{fin(104,67,1);cap('Cancel')});a(4700,()=>press(1));
+     a(4900,()=>{press(0);fin(104,67,0);['k0','k1','k2'].forEach(k=>st(k,{opacity:0,transform:'scale(.3)'}));st('add',{opacity:0,transform:'translateY(8px)'})})}},
+   lock:{ms:4600,n:3,html:'<div class="tx-lk"><div class="tx-lt" data-k="L0" style="background:#185464"><em data-k="h0">Pump 2h</em><div><b>90</b><b>120<u data-k="g0">✓</u></b><b>150</b></div></div>'+
+    '<div class="tx-lt" data-k="L1" style="background:#64502F"><em data-k="h1">Diaper 32m</em><div><b>Pee</b><b>Poop<u data-k="g1">✓</u></b><b>Both</b></div></div>'+
+    '<div class="tx-lt" data-k="L2" style="background:#64364A"><em data-k="h2">Feed 1h</em><div><b>Formula<u data-k="g2">✓</u></b><b>Pumped</b><b>Breast</b></div></div>'+
+    '<div class="tx-lt" style="background:#453E78"><em>Awake 48m</em><div><b>Start sleep</b></div></div></div>'+FG,
+    run(a,v){const pos=[[37,31],[94,31],[22,63]][v],orig=['Pump 2h','Diaper 32m','Feed 1h'][v];a(400,()=>{fin(pos[0],pos[1],1);cap('Tap')});a(800,()=>press(1));
+     a(1050,()=>{press(0);fin(pos[0],pos[1],0);st('g'+v,{opacity:1})});
+     a(1600,()=>{st('g'+v,{opacity:0});txt('h'+v,'✓ 10:42 · edit ›');st('h'+v,{color:'#FFD86B'});st('L'+v,{borderColor:'#FFC93C',boxShadow:'0 0 7px rgba(255,201,60,.6)'});cap('Logged')});
+     a(3600,()=>{txt('h'+v,orig);st('h'+v,{color:'#fff'});st('L'+v,{borderColor:'rgba(255,255,255,.12)',boxShadow:'none'})})}},
+   past:{ms:5600,html:'<div class="tx-r tx-f" style="top:8px"><i></i>Feeds today<b>6 ›</b></div><div class="tx-pw" data-k="sh">'+
+    '<div class="tx-pwh">Feeds · 7 days<span>✕</span></div>'+[30,42,36,50,40,54,24].map((h,i)=>'<div class="tx-bar" data-k="b'+i+'" style="left:'+(12+i*16)+'px;height:'+h+'px"></div>').join('')+'</div>'+FG,
+    run(a){a(400,()=>{fin(70,21,1);cap('Tap')});a(800,()=>press(1));a(1050,()=>{press(0);fin(70,21,0);st('sh',{opacity:1,transform:'none'})});
+     for(let i=0;i<7;i++)a(1250+i*90,()=>st('b'+i,{transform:'none'}));a(1500,()=>cap('Past days'));
+     a(3700,()=>{fin(120,11,1);cap('Close')});a(4100,()=>press(1));
+     a(4300,()=>{press(0);fin(120,11,0);st('sh',{opacity:0,transform:'translateY(14px)'});for(let i=0;i<7;i++)st('b'+i,{transform:'scaleY(.05)'})})}}
+  };
+  const players=new Set();
+  const io=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>es.forEach(e=>{const p=e.target._p;if(!p)return;if(e.isIntersecting&&!document.hidden)p.start();else p.stop()}),{threshold:.4}):null;
+  function mount(el){const d=D[el.dataset.demo];if(!d||el._p)return;el.innerHTML=d.html;const c=el.parentNode.querySelector('.tipcap');
+    el.querySelectorAll('*').forEach(x=>{x.dataset.s=x.getAttribute('style')||'';if(x.dataset.k&&!x.children.length)x.dataset.t=x.textContent});
+    const p={v:0,timers:[],on:false,el};
+    p.reset=()=>{el.classList.add('nt');el.querySelectorAll('*').forEach(x=>{x.setAttribute('style',x.dataset.s);if(x.dataset.t!==undefined)x.textContent=x.dataset.t;x.classList.remove('pr')});if(c)c.textContent='';void el.offsetWidth;el.classList.remove('nt')};
+    p.cycle=()=>{p.timers.forEach(clearTimeout);p.timers=[];const v=p.v;p.v=(p.v+1)%(d.n||1);
+      const at=(ms,fn)=>p.timers.push(setTimeout(()=>{root=el;capEl=c;fn()},ms));d.run(at,v);p.timers.push(setTimeout(p.cycle,d.ms))};
+    p.start=()=>{if(!p.on){p.on=true;p.reset();p.cycle()}};p.stop=()=>{p.on=false;p.timers.forEach(clearTimeout);p.timers=[]};
+    el._p=p;players.add(p);if(io)io.observe(el);else p.start()}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)players.forEach(p=>p.stop());else players.forEach(p=>{if(p.el.isConnected&&!io)p.start()})});
+  return{sync(){   // after each render: start the examples on screen, drop the ones that left
+    players.forEach(p=>{if(!p.el.isConnected||!p.el.classList.contains('tipdemo')||S.view!=='settings'||S.setSec!=='tips'){p.stop();players.delete(p);if(io)io.unobserve(p.el);p.el._p=null}});
+    if(S.view==='settings'&&S.setSec==='tips')app.querySelectorAll('.tipdemo').forEach(mount)}};
+})();
 // family block: used in Settings and on the "Who's logging?" screen
 function familyInner(withName){
   const link=(a,label,val)=>'<button class="setlink" data-a="'+a+'">'+label+'<span>'+(val||'›')+'</span></button>';
@@ -1728,7 +2010,7 @@ function familyInner(withName){
   let f='';
   if(FIREBASE_CONFIG){
     f+='<div class="setstat"><span>Sync</span><b>'+syncTxt+'</b></div>';
-    if(FAMILY)f+=link('famShare','Share family link','Add a phone ›')+link('famSw',S.famSw?'Hide switch family':'Switch family',S.famSw?'×':'›');
+    if(FAMILY)f+=(window.__mem?link('invNew','Invite someone','Send ›'):link('famShare','Share family link','Send ›'))+link('famSw',S.famSw?'Hide switch family':'Switch family',S.famSw?'×':'›');
     if(!FAMILY&&!S.famSw)f+=link('famNew','Start a new family');
     if(!FAMILY||S.famSw)f+='<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste family link or code"><button class="btn save" data-a="famJoin">Connect</button>';
   }
@@ -1739,9 +2021,9 @@ function familyInner(withName){
    Start makes a new private family (a long random code, the same kind as a family link), so "Share family link" works
    straight away for the partner. "My partner already uses Goldfox" opens the paste box instead. Anything already logged
    on this phone comes along into the new family (see carry in startFirebase). ---------- */
-const JOIN_HOW='On their phone: Settings → <b>Share family link</b>. Paste it here.';
-const joinBox=()=>'<div class="hjbox"><small>'+JOIN_HOW+'</small><input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste family link"><button class="btn save" data-a="famJoin">Join</button></div>';
-const joinToggle=()=>'<button class="hjoin" data-a="helloJoin" aria-expanded="'+!!S.hjoin+'">'+(S.hjoin?'Join my partner<span class="hjx" aria-hidden="true">✕</span>':'My partner already uses Goldfox ›')+'</button>';
+const JOIN_HOW='On their phone: Settings → Family &amp; New Members → <b>Invite someone</b>. Enter the code or link here.';
+const joinBox=()=>'<div class="hjbox"><small>'+JOIN_HOW+'</small><input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Invite code or link"><button class="btn save" data-a="famJoin">Join</button></div>';
+const joinToggle=()=>'<button class="hjoin" data-a="helloJoin" aria-expanded="'+!!S.hjoin+'">'+(S.hjoin?'Join with an invite<span class="hjx" aria-hidden="true">✕</span>':'I have an invite code ›')+'</button>';
 function helloView(){
   return header()+'<div class="hello"><img class="jg" src="goldie-awake.webp" alt="Goldie"><h1>Welcome to Goldfox</h1><p>Log feeds, sleep and diapers together, on both phones.</p>'+
     '<div class="form"><div class="lbl">Your name</div><input class="txt" id="hello-name" type="text" maxlength="24" placeholder="Your first name" autocomplete="given-name">'+
@@ -1755,7 +2037,7 @@ const ICON_DUO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function inviteCard(){
   if(SBX||!FAMILY||!window.__mem||lsGet('bl.invHide')==='1')return '';
   if(store.members.filter(m=>m.status==='ok').length!==1)return '';   // only while this phone is alone in the family
-  return '<div class="invite"><span class="ic" aria-hidden="true">'+ICON_DUO+'</span><span class="tt"><b>Log together</b><small>Send your partner the family link</small></span><button class="go" data-a="famShare">Share ›</button><button class="x" data-a="invHide" aria-label="Hide">✕</button></div>';
+  return '<div class="invite"><span class="ic" aria-hidden="true">'+ICON_DUO+'</span><span class="tt"><b>Log together</b><small>Send your partner an invite</small></span><button class="go" data-a="invNew">Invite ›</button><button class="x" data-a="invHide" aria-label="Hide">✕</button></div>';
 }
 function newFamCode(){const a=new Uint8Array(16);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}   // 22 random characters
 function helloName(){const el=document.getElementById('hello-name');if(!el)return S.me||'';const n=el.value.trim().slice(0,24);if(!n){toast('Add your name first.',null,true);el.focus()}return n}
@@ -1765,8 +2047,8 @@ function goFamily(code,name,carry){
   try{localStorage.setItem('bl.fam',code);sessionStorage.setItem('bl.quick','1')}catch(e){}
   toast(carry?'Starting your family…':'Connecting…');setTimeout(()=>location.reload(),400);
 }
-function connectBox(sw){return '<div class="setcard" style="gap:10px"><h2>'+(sw?'Switch to another family':'Connect to your family')+'</h2><small style="color:var(--muted);font-weight:700;line-height:1.4">On a phone that already shows your family’s log, open Settings → <b>Share family link</b>, then paste it here. Everything you’ve logged appears right away.</small>'+
-  '<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste family link or code"><button class="btn save" data-a="famJoin">Connect</button></div>'}
+function connectBox(sw){return '<div class="setcard" style="gap:10px"><h2>'+(sw?'Switch to another family':'Connect to your family')+'</h2><small style="color:var(--muted);font-weight:700;line-height:1.4">On a phone that already shows your family’s log, open Settings → Family &amp; New Members → <b>Invite someone</b>, then enter the code or link here.</small>'+
+  '<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Invite code or link"><button class="btn save" data-a="famJoin">Connect</button></div>'}
 /* The family code keeps your log separate. It comes from the link (?f=...) and is remembered on this phone. */
 const FAMILY=(function(){
   let f=null;try{f=new URLSearchParams(location.search).get('f')}catch(e){}
@@ -1994,6 +2276,7 @@ const S={
 };
 const nameView=()=>FIREBASE_CONFIG&&!FAMILY&&!SBX?'hello':'who';   // a brand-new phone (no family yet) gets the welcome screen
 if(!S.me) S.view=nameView();
+if(INV_IN&&FIREBASE_CONFIG&&!SBX){S.invIn=INV_IN;S.view='invjoin'}   // FAM-C: opened an invite link
 
 /* ---------- data store: shared (Firebase) or this-phone-only fallback ---------- */
 const store={mode:'connecting',members:[],events:[],people:[],labels:[],amounts:[],pumpAmounts:[],amountsOrder:null,pumpOrder:null,baby:null,growth:[],sos:{},moments:[],photos:[],stale:false,error:null,api:null};
@@ -2160,13 +2443,14 @@ async function saveBackupFile(){
 /* ---------- PRIVACY: the policy, exporting, deleting, and a new family link ----------
    The policy text below is also the public page site/privacy.html (made from this block by tools/privacy-page.js).
    Change both together whenever what Goldfox stores, or where, changes. */
-const PRIVACY_DATE='7 December 2026';
+const PRIVACY_DATE='9 December 2026';
 const PRIVACY_HTML=
 '<p class="pdate">Last updated '+PRIVACY_DATE+'</p>'+
 '<h2>The short version</h2><p>Goldfox keeps your family’s log so your phones can share it. We never sell it, never show ads, and never add tracking code. You can save a copy or delete everything at any time.</p>'+
 '<h2>What Goldfox keeps</h2><ul><li>What you log: feeds, sleep, diapers, pumping, growth, medicine, notes, milestones, and pregnancy, period and health entries, and if you’re trying for a baby, your cycle, ovulation tests, intimacy and signs, with any notes you add.</li>'+
 '<li>Your baby’s name, birthday and photo, and the photos you add.</li><li>The names you type, so you can see who logged what.</li>'+
 '<li>Which phones are in your family: the name you gave, the phone type, and a random ID.</li>'+
+'<li>Invite codes you make: the code, your family link and your baby’s first name, so the person you invite sees whose family it is. A code works for 24 hours and is then deleted.</li>'+
 '<li>A delivery address for notifications, if you switch partner notifications on.</li>'+
 '<li>Feedback you send us, with a screenshot if you add one.</li>'+
 '<li>Anonymous counts, such as “Photos opened 12 times”, unless you switch them off in Settings. Never names, photos or what you log.</li>'+
@@ -2174,7 +2458,7 @@ const PRIVACY_HTML=
 '<h2>Where it lives</h2><p>In Google Firebase (part of Google Cloud): the log in its database, and full-size photos as private files in its file storage. Plus a copy on each of your family’s phones so the app works without internet. Photos kept on a phone stay inside the app, never in the phone’s own photo library. '+
 'Partner notifications and lock-screen updates go through Apple’s (or Google’s) notification service and carry only the short note, such as “Formula · 90 ml”. The app’s lettering comes from Google Fonts, which, like any website, sees your phone’s internet address.</p>'+
 '<h2>Who can see it</h2><ul><li><b>Your family’s phones.</b> Someone already in the family taps Allow before a new phone gets in, and you can remove a phone any time.</li>'+
-'<li><b>Your family link is the key.</b> Keep it private. If it gets out, make a new one: Settings, Privacy and your data, New family link.</li>'+
+'<li><b>Your family link and invite codes are the key.</b> Send invites only to people you know. Stop an invite any time (Settings, Family and New Members). If your link gets out, make a new one: Settings, Privacy and Data, New family link.</li>'+
 '<li><b>The Village</b> is open to everyone who uses Goldfox. Posts show only the nickname you choose, never your family or your baby’s name, unless you write them yourself.</li>'+
 '<li><b>The Goldfox team</b> reads feedback you send and the anonymous counts. We only open a family’s log if you ask us to help with a problem.</li></ul>'+
 '<h2>What we never do</h2><ul><li>No ads, and no advertising or tracking code in the app.</li><li>We never sell, rent or trade your data, and never give it to data brokers, employers or insurers.</li>'+
@@ -2182,11 +2466,11 @@ const PRIVACY_HTML=
 '<h2>Your location</h2><p>Only when you tap the location button on the Emergency screen. Your position is rounded to about 1 km and sent to BigDataCloud to find your country, so the right emergency number shows. Your exact position stays on your phone.</p>'+
 '<h2>Your choices</h2><ul><li><b>Export:</b> save the log as a spreadsheet, or everything (with photos) as a file.</li><li><b>Delete our family’s data:</b> removes everything, for every phone in the family.</li>'+
 '<li><b>New family link:</b> moves everything, photos included, to a new private link; the old one stops working.</li><li><b>Hide from family:</b> keeps your Health and Period entries on your phone only. They are not shared or backed up.</li><li>Remove a phone, delete your own Village posts, and switch notifications or anonymous counts off.</li></ul>'+
-'<p>All of these are in Settings, under Privacy and your data.</p>'+
+'<p>All of these are in Settings, under Privacy and Data.</p>'+
 '<h2>When you delete</h2><p>Everything is removed from our database and file storage straight away. Your family’s other phones clear their copy the next time they open Goldfox. Files you saved yourself stay with you. Google’s own backup copies of its systems clear on their own within about six months.</p>'+
 '<h2>Children</h2><p>Goldfox is for parents and parents-to-be. What it holds about your baby is what you choose to log.</p>'+
 '<h2>Changes</h2><p>If this policy changes, we update this page and its date. Bigger changes also show in the app.</p>'+
-'<h2>Questions</h2><p>In the app: Settings, Help make Goldfox better, Send feedback.</p>';
+'<h2>Questions</h2><p>In the app: Settings, Feedback, Send feedback.</p>';
 /* PRIVACY-END */
 function privacyView(){
   return header()+'<div class="cathead"><button class="back" data-a="go" data-v="'+(S.privFrom||'settings')+'" aria-label="Back">'+BACK+'</button><h1>Privacy</h1></div><article class="policy">'+PRIVACY_HTML+'</article>';
@@ -2667,7 +2951,7 @@ function meBadge(){if(!S.me)return '';const w=String(S.me).trim().split(/\s+/).f
   return '<span class="mebadge" role="button" tabindex="0" data-a="who" aria-label="Logging as '+esc(S.me)+'. Change name">'+esc(ini)+'</span>'}
 function header(){
   const b=store.baby,ad=b?ageDays(b.born):null;
-  let h='<header class="top">'+(pregOn()?pregBrand():ttcOn()?ttcBrand():b&&b.name?'<button class="brand brandbtn" data-a="go" data-v="profile" aria-label="'+esc(b.name)+'’s profile">'+'<span class="avw"><img class="gold-ava'+(store.babyPhoto?' real':'')+'" src="'+(store.babyPhoto||'goldie-awake.webp')+'" alt="">'+meBadge()+'</span>'+'<span class="bn">'+esc(b.name)+(ad!=null&&ad>=0?'<small>'+ageShown(ad)+' old</small>':'')+'</span></button>':'<div class="brand">Goldfox</div>')+'<div class="topr">'+(S.view!=='who'&&S.view!=='sos'&&S.me?'<button class="hvg'+(S.view==='village'||S.view==='vpost'?' on':'')+'" data-a="go" data-v="village" aria-label="Village">'+PIC.talk+'</button><button class="cam" data-a="camShot" aria-label="Take a photo for Photos"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lz-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F9"/><stop offset=".5" stop-color="#A9AFBA"/><stop offset="1" stop-color="#5E6470"/></linearGradient><radialGradient id="lz-glass" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#4B5C7E"/><stop offset=".45" stop-color="#1A2233"/><stop offset="1" stop-color="#05070B"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="#16181D"/><circle cx="24" cy="24" r="19.5" fill="url(#lz-ring)"/><circle cx="24" cy="24" r="16.5" fill="#0B0D12"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="#3A3F49" stroke-width="1.2"/><circle cx="24" cy="24" r="11.5" fill="url(#lz-glass)"/><circle cx="24" cy="24" r="5" fill="#020305"/><ellipse cx="19.5" cy="18.5" rx="4.2" ry="2.6" transform="rotate(-35 19.5 18.5)" fill="#fff" opacity=".85"/><circle cx="29" cy="29.5" r="1.4" fill="#fff" opacity=".45"/></svg></button><button class="cog'+(S.view==='settings'?' on':'')+(cogDot()?' ndot':'')+'" data-a="go" data-v="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 7.03 4.14l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg></button>':'')+(S.view!=='who'&&S.view!=='sos'?'<button class="sos" data-a="go" data-v="sos" aria-label="Emergency"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.2 3h5.6a.8.8 0 0 1 .8.8v5.4h5.4a.8.8 0 0 1 .8.8v5.6a.8.8 0 0 1-.8.8h-5.4v5.4a.8.8 0 0 1-.8.8H9.2a.8.8 0 0 1-.8-.8v-5.4H3a.8.8 0 0 1-.8-.8V10a.8.8 0 0 1 .8-.8h5.4V3.8a.8.8 0 0 1 .8-.8z"/></svg></button>':'')+'</div></header>';
+  let h='<header class="top">'+(pregOn()?pregBrand():ttcOn()?ttcBrand():b&&b.name?'<button class="brand brandbtn" data-a="go" data-v="profile" aria-label="'+esc(b.name)+'’s profile">'+'<span class="avw"><img class="gold-ava'+(store.babyPhoto?' real':'')+'" src="'+(store.babyPhoto||'goldie-awake.webp')+'" alt="">'+meBadge()+'</span>'+'<span class="bn">'+esc(b.name)+(ad!=null&&ad>=0?'<small>'+ageShown(ad)+' old</small>':'')+'</span></button>':'<div class="brand">Goldfox</div>')+'<div class="topr">'+(S.view!=='who'&&S.view!=='sos'&&S.me?'<button class="hvg'+(S.view==='village'||S.view==='vpost'?' on':'')+'" data-a="go" data-v="village" aria-label="Village">'+PIC.talk+'</button><button class="cam" data-a="camShot" aria-label="Take a photo for Photos"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lz-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F9"/><stop offset=".5" stop-color="#A9AFBA"/><stop offset="1" stop-color="#5E6470"/></linearGradient><radialGradient id="lz-glass" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#4B5C7E"/><stop offset=".45" stop-color="#1A2233"/><stop offset="1" stop-color="#05070B"/></radialGradient></defs><circle cx="24" cy="24" r="23" fill="#16181D"/><circle cx="24" cy="24" r="19.5" fill="url(#lz-ring)"/><circle cx="24" cy="24" r="16.5" fill="#0B0D12"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="#3A3F49" stroke-width="1.2"/><circle cx="24" cy="24" r="11.5" fill="url(#lz-glass)"/><circle cx="24" cy="24" r="5" fill="#020305"/><ellipse cx="19.5" cy="18.5" rx="4.2" ry="2.6" transform="rotate(-35 19.5 18.5)" fill="#fff" opacity=".85"/><circle cx="29" cy="29.5" r="1.4" fill="#fff" opacity=".45"/></svg></button><button class="cog'+(S.view==='settings'?' on':'')+(cogDot()?' ndot':'')+'" data-a="setOpen" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 7.03 4.14l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg></button>':'')+(S.view!=='who'&&S.view!=='sos'?'<button class="sos" data-a="go" data-v="sos" aria-label="Emergency"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.2 3h5.6a.8.8 0 0 1 .8.8v5.4h5.4a.8.8 0 0 1 .8.8v5.6a.8.8 0 0 1-.8.8h-5.4v5.4a.8.8 0 0 1-.8.8H9.2a.8.8 0 0 1-.8-.8v-5.4H3a.8.8 0 0 1-.8-.8V10a.8.8 0 0 1 .8-.8h5.4V3.8a.8.8 0 0 1 .8-.8z"/></svg></button>':'')+'</div></header>';
   const warn=t=>'<div class="netwarn" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 22.4 20.8H1.6z" fill="#F7C531" stroke="#B88A00" stroke-width="1.4" stroke-linejoin="round"/><rect x="11" y="9" width="2" height="6.4" rx="1" fill="#2A1C00"/><circle cx="12" cy="17.9" r="1.2" fill="#2A1C00"/></svg><span>'+t+'</span></div>';
   const syncing=t=>'<div class="netwarn sync" role="status"><i class="spin" aria-hidden="true"></i><span>'+t+'</span></div>';
   if(SBX)h+=sbxBar();
@@ -2692,63 +2976,93 @@ const VIEWS={
     const dk=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
     const seg=(k,o,dis)=>'<div class="seg" style="grid-template-columns:repeat('+o.length+',1fr)">'+o.map(([v,l])=>opt(l,SET[k]===v,'setv',k+':'+v,'',dis)).join('')+'</div>';
     const row=(t,d,c)=>'<div class="setrow"><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+c+'</div>';
-    const card=(t,body)=>'<section class="setcard"><h2>'+t+'</h2>'+body+'</section>';
+    const card=(t,body)=>'<section class="setcard">'+(t?'<h2>'+t+'</h2>':'')+body+'</section>';
     const onoff=k=>seg(k,[['on','On'],['off','Off']]);
     const b=store.baby||{},ad=ageDays(b.born),ex=ad!=null&&ad>=0?ad:30;
-    const was=SET.age,ageEx=v=>{SET.age=v;const t=ageShown(ex);SET.age=was;return t};
     const flyName={leaf:'leaves (fireflies at night)',bee:'bees',glow:'soft glowing dots'}[T.fly]||'bees';
     const link=(a,label,val,v)=>'<button class="setlink" data-a="'+a+'"'+(v?' data-v="'+v+'"':'')+'>'+label+'<span>'+(val||'›')+'</span></button>';
-    const syncTxt=!FIREBASE_CONFIG?'Saved on this phone only':!FAMILY?'Not connected yet':store.mode==='local'?'Not connected · check internet':'Connected ✓';
-    let h=header()+'<div class="cathead"><button class="back" data-a="setBack" aria-label="Back">'+BACK+'</button><span class="ic" style="background:var(--sel);color:var(--sel-fg)">'+COG_SVG+'</span><h1>Settings</h1></div><div class="sets">';
-    const grp=t=>'<div class="setgrp">'+t+'</div>';
-    const fold=(id,t,sum,body)=>{const o=S.setOpen===id;return '<section class="setcard fold'+(o?' open':'')+'"><button class="foldhd" data-a="setFold" data-v="'+id+'" aria-expanded="'+o+'"><b>'+t+'</b><span>'+sum+'</span><i aria-hidden="true">'+(o?'▾':'›')+'</i></button>'+(o?'<div class="foldbd">'+body+'</div>':'')+'</section>'};
     const hid=hiddenTiles(),shown=ORDER.length-hid.length;
-    // 1. family
-    h+=SBX?card('Practice copy',sbxCard()):card(window.__mem?'Family & phones':'Family',membersBox()+familyInner(true));
-    {const tc=ttcSetCard(card,row,link);h+=tc||pregSetCard(card,row,link)}
-    if(S.owner&&!SBX)h+=card('Try “Trying for a baby”',link('sbxEnter','Open a practice copy','Try it ›','ttc')+'<small class="pg-fine">Only on the owner’s phones. On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
-    if(S.owner&&!SBX)h+=card('Goldfox Insights','<button class="setlink ibopen" data-a="go" data-v="inbox"><span>'+(S.ibNew?'<i class="ndot"></i>':'')+'Inbox'+(S.ibNew?' · '+S.ibNew+' new':'')+' and usage</span><span>›</span></button><small class="pg-fine">Only your family’s phones on the owners list see this.</small>');
-    {const M=myFb(),nA=myFbNew();h+=card('Help make Goldfox better','<button class="fbbig" data-a="fbOpen">'+PIC.talk+'Send feedback</button>'+
-      (M.length?'<button class="setlink" data-a="go" data-v="myreports"><span>'+(nA?'<i class="ndot"></i>':'')+'My reports'+(nA?' · '+pl(nA,'new answer'):' · '+M.length)+'</span><span>›</span></button>':'')+
-      row('Share anonymous usage','Counts like “Photos opened 12 times”. Never names, photos or what you log.',onoff('usage'))+'<button class="pg-pill fbwhat" data-a="fbWhat">What’s shared ›</button>')}
-    // 2. notifications: partner pings + reminders
-    h+=grp('Notifications');
-    h+=card('Partner notifications',!PUSH_OK?'<small style="color:var(--muted);font-weight:700">A soft ping when your partner logs something. Works in the Goldfox iPhone app.</small>':!FAMILY?'<small style="color:var(--muted);font-weight:700">Needs the shared family log (Family & phones).</small>':
-      row('Ping me when my partner logs','A very soft bell on this phone when someone else in the family logs. Silent 00:00–08:00.',
-        '<div class="seg" style="grid-template-columns:1fr 1fr">'+opt('On',lsGet('bl.push')==='on','pushSet','on')+opt('Off',lsGet('bl.push')!=='on','pushSet','off')+'</div>')+
-      ((()=>{const x=(store.m_period||{})._hu;return x&&x.v&&x.v!=='off'&&x.dev!==DEV_ID})()?row('Period heads-ups','Short, kind notes before and during '+esc(((store.m_period||{})._hu.by)||'her')+'’s period.',
-        '<div class="seg" style="grid-template-columns:1fr 1fr">'+opt('On',lsGet('bl.pnote')!=='off','pnoteSet','on')+opt('Off',lsGet('bl.pnote')==='off','pnoteSet','off')+'</div>'):'')+
-      (S.pushNote?'<small style="color:var(--muted);font-weight:700">'+S.pushNote+'</small>':''));
-    if(HN){const R0=rems();
-      const rh=remPanel();
-      h+=card('Reminders',(R0.length?'':'<small style="color:var(--muted);font-weight:700">Rings and shows on your lock screen, e.g. “Medicine” at 08:00, 16:00 and 00:00.</small>')+rh);
+    const tcard=ttcSetCard(card,row,link),stage=tcard||pregSetCard(card,row,link),stName=tcard?'Trying for a baby':'Pregnancy';
+    let sec=S.setSec||'';
+    if(sec&&!SET_TITLE[sec]||(sec==='stage'&&!stage)||(sec==='test'&&!(S.owner&&!SBX))||(sec==='fam'&&SBX))sec=S.setSec='';
+    const title=sec==='stage'?stName:sec?SET_TITLE[sec]:'Settings';
+    let h=header()+'<div class="cathead"><button class="back" data-a="setBack" aria-label="Back">'+BACK+'</button>'+(sec?'':'<span class="ic" style="background:var(--sel);color:var(--sel-fg)">'+COG_SVG+'</span>')+'<h1>'+title+'</h1></div><div class="sets">';
+    const nav=(id,ic,t,sum,cls,dot)=>'<button class="setnav'+(cls?' '+cls:'')+'" data-a="setSec" data-v="'+id+'"><span class="sq" aria-hidden="true">'+SET_IC[ic]+'</span><span class="tx"><b>'+(dot?'<i class="ndot"></i>':'')+t+'</b><small>'+sum+'</small></span><i aria-hidden="true">›</i></button>';
+    const modeName=({auto:'Phone',light:'Light',dark:'Dark'}[SET.mode]||'Phone'),textName=({m:'Normal',l:'Large',xl:'Larger'}[SET.text]||'Normal');
+    if(!sec){
+      if(SBX)h+=card('Practice copy',sbxCard());
+      else{
+        h+=joinReqs();
+        const me=window.__mem&&window.__mem.uid,names=store.members.filter(m=>m.status==='ok').sort((a,b)=>(b.id===me)-(a.id===me)).map(m=>m.name||'').filter(Boolean);
+        const hot=famHot();h+=nav('fam','family','Family &amp; New Members',names.length>1?esc(names.join(', ')):'Invite someone','gl setfam'+(hot?' hot':''));
+        if(hot)h+=coachTip('inv2','fam','Tap Family &amp; New Members to invite someone.');
+      }
+      if(stage)h+=nav('stage',tcard?'heart':'bump',stName,tcard?'Cycle length, positive test':(store.preg&&store.preg.on&&store.preg.due?pwLabel(pregInfo())+' · due '+pDate(store.preg.due):'Planner, due date'));
+      h+=nav('prefs','prefs','Preferences','Notifications, Home, Themes, Units');
+      h+=nav('priv','shield','Privacy &amp; Data','Export, backup, delete');
+      h+=nav('tips','tips','Tips &amp; Tricks',pl(TIPS_FLAT().length,'hidden gesture'));
+      {const M=myFb(),nA=myFbNew();h+=nav('help','talk','Feedback',nA?pl(nA,'new answer'):'Send feedback'+(M.length?' · '+pl(M.length,'report'):''),'',nA)}
+      h+=nav('about','info','Version','v'+VERSION);
+      if(S.owner&&!SBX)h+=nav('test','flask','Test tools','Only your family’s phones · Insights'+(S.ibNew?' · '+S.ibNew+' new':''),'',S.ibNew>0);
+      return h+'</div>';
     }
-    // 3. home & lock screen
-    h+=grp('Home & lock screen')+'<section class="setcard">'+link('go','What you track',shown+' shown'+(hid.length?' · '+hid.length+' hidden':'')+' ›','edithome')+'</section>';
-    h+=card('Lock screen & timers',(HN?row('Lock-screen quick add','Feed, Diaper, Pump and Sleep buttons on your lock screen.',onoff('quick'))+row('Lock-screen timer','Sleep and breastfeeding timers on the lock screen, with Woke up / Switch / Done buttons.'+(window.__live?' Status: '+esc(window.__live):' Status: no timer running'),onoff('live'))+(window.__liveOff?'<button class="setlink" data-a="liveFix">Turn on Live Activities in iPhone Settings<span>›</span></button>':''):'<div class="setstat"><span>Lock-screen timer</span><b>'+(window.Capacitor?'native bridge missing':'app only')+'</b></div>')+row('Keep screen on during timers','Uses a bit more battery.',onoff('awake')));
-    // 4. look (one row until opened)
-    h+=grp('Look')+fold('look','Theme, light or dark, text size',esc(T.name)+' · '+({auto:'Phone',light:'Light',dark:'Dark'}[SET.mode]||'Phone')+' · '+({m:'Normal',l:'Large',xl:'Larger'}[SET.text]||'Normal'),'<div class="themes">'+Object.keys(THEMES).map(k=>{const t=THEMES[k],on=SET.theme===k,pv=t.pv[dk||t.dark?'D':'L'];
-        return '<button class="thm'+(on?' on':'')+'" data-a="setv" data-v="theme:'+k+'" aria-pressed="'+on+'"><i class="sw" style="background:linear-gradient(135deg,'+pv[0]+' 50%,'+pv[1]+' 50%)"></i>'+t.name+'</button>'}).join('')+'</div>'+
-      row('Light or dark',forced?'Midnight is always dark.':'',seg('mode',[['auto','Phone'],['light','Light'],['dark','Dark']],forced))+
-      row('Text size','',seg('text',[['m','Normal'],['l','Large'],['xl','Larger']])));
-    // 5. more: rarely changed, one row each
-    h+=grp('More')+fold('units','Units',(SET.unit==='oz'?'fl oz':'ml')+' · '+({auto:'phone clock','12':'12 h','24':'24 h'}[SET.clock]||'phone clock')+' · '+SET.age,
-      row('Milk','',seg('unit',[['ml','ml'],['oz','fl oz']]))+
-      row('Clock','',seg('clock',[['auto','Phone'],['12','12-hour'],['24','24-hour']]))+
-      row('Baby’s age','Now: '+ageShown(ex)+' old',seg('age',[['days','Days'],['weeks','Weeks'],['months','Months']])));
-    h+=fold('fun','Fun',[SET.fly!=='off'&&'flying','Goldie'&&SET.goldie!=='off'&&'Goldie',SET.intro!=='off'&&'intro',SET.achpop!=='off'&&'pop-ups'].filter(Boolean).join(', ')||'All off',
-      row('Flying '+flyName,'',seg('fly',[['lots','Lots'],['some','Sometimes'],['off','Off']]))+
-      row('Goldie hops by','',seg('goldie',[['often','Often'],['some','Sometimes'],['off','Off']]))+
-      row('Opening animation','',onoff('intro'))+
-      row('Achievement pop-ups','',onoff('achpop'))+
-      row('Vibration','Android only.',onoff('buzz')));
-    h+=grp('Privacy & your data')+'<section class="setcard">'+link('privOpen','Privacy policy')+link('privCsv','The log as a spreadsheet','Export ›')+link('privAll','Everything, with photos','Export ›')+
-      (SBX?'':(FAMILY&&window.__fam?link('go','New family link','›','pnew'):'')+'<button class="setlink danger" data-a="go" data-v="pdel">Delete our family’s data<span>›</span></button>')+
-      '<small class="pg-fine">No ads, no tracking, never sold.</small></section>';
-    h+=fold('data','Backup & reset','',link('backupFile','Save a backup file')+link('resetOrder','Reset Home tile order','↺','home')+link('resetOrder','Reset Baby tile order','↺','hub')+(store.preg&&!(store.baby&&store.baby.born)?link('resetOrder','Reset pregnancy tile order','↺','preg'):''));
-    h+=fold('about','About','v'+VERSION,'<div class="setstat"><span>Version</span><b>'+VERSION+'</b></div>'+(window.__mem&&window.__mem.uid?'<button class="setlink" data-a="copyId"><span>This phone’s ID<small class="pg-fine">For the owners list in Firebase</small></span><span>Copy</span></button>':'')+link('updNow','Check for updates')+link('perfRec','Smoothness check'));
-    h+='<p class="fine" style="text-align:center">Saved on this phone only. Your partner picks their own.</p></div>';
-    return h;
+    if(sec==='fam')h+=famSec(link);
+    else if(sec==='stage')h+=stage;
+    else if(sec==='prefs'){
+      const R0=HN?rems():[];
+      h+=nav('notif','bell','Notifications',(PUSH_OK&&FAMILY?'Partner pings '+(lsGet('bl.push')==='on'?'on':'off'):'Partner pings')+(HN?' · '+(R0.length?pl(R0.length,'reminder'):'no reminders'):''));
+      h+=nav('home','phone','Home &amp; lock screen',shown+' tiles shown'+(HN?' · lock screen '+(SET.quick==='off'?'off':'on'):''));
+      h+=nav('themes','theme','Themes',esc(T.name)+' · '+modeName+' · '+textName);
+      h+=nav('units','ruler','Units',(SET.unit==='oz'?'fl oz':'ml')+' · '+({auto:'phone clock','12':'12 h','24':'24 h'}[SET.clock]||'phone clock')+' · '+SET.age);
+    }
+    else if(sec==='notif'){
+      h+=card('Partner notifications',!PUSH_OK?'<small class="pg-fine">A soft ping when your partner logs something. Works in the Goldfox iPhone app.</small>':!FAMILY?'<small class="pg-fine">Needs the shared family log (Family &amp; New Members).</small>':
+        row('Ping me when my partner logs','A very soft bell on this phone when someone else in the family logs. Silent 00:00–08:00.',
+          '<div class="seg" style="grid-template-columns:1fr 1fr">'+opt('On',lsGet('bl.push')==='on','pushSet','on')+opt('Off',lsGet('bl.push')!=='on','pushSet','off')+'</div>')+
+        ((()=>{const x=(store.m_period||{})._hu;return x&&x.v&&x.v!=='off'&&x.dev!==DEV_ID})()?row('Period heads-ups','Short, kind notes before and during '+esc(((store.m_period||{})._hu.by)||'her')+'’s period.',
+          '<div class="seg" style="grid-template-columns:1fr 1fr">'+opt('On',lsGet('bl.pnote')!=='off','pnoteSet','on')+opt('Off',lsGet('bl.pnote')==='off','pnoteSet','off')+'</div>'):'')+
+        (S.pushNote?'<small class="pg-fine">'+S.pushNote+'</small>':''));
+      if(HN){const R0=rems();h+=card('Reminders',(R0.length?'':'<small class="pg-fine">Rings and shows on your lock screen at the times you pick.</small>')+remPanel())}
+    }
+    else if(sec==='home'){
+      h+='<section class="setcard">'+link('go','What you track',shown+' shown'+(hid.length?' · '+hid.length+' hidden':'')+' ›','edithome')+'</section>';
+      h+=card('Lock screen &amp; timers',(HN?row('Lock-screen quick add','Feed, Diaper, Pump and Sleep buttons on your lock screen.',onoff('quick'))+row('Lock-screen timer','Sleep and breastfeeding timers on the lock screen, with Woke up / Switch / Done buttons.'+(S.owner?(window.__live?' Status: '+esc(window.__live):' Status: no timer running'):''),onoff('live'))+(window.__liveOff?'<button class="setlink" data-a="liveFix">Turn on Live Activities in iPhone Settings<span>›</span></button>':''):'<div class="setstat"><span>Lock-screen timer</span><b>iPhone app only</b></div>')+row('Keep screen on during timers','Uses a bit more battery.',onoff('awake')));
+    }
+    else if(sec==='themes'){
+      h+=card('Theme','<div class="themes">'+Object.keys(THEMES).map(k=>{const t=THEMES[k],on=SET.theme===k,pv=t.pv[dk||t.dark?'D':'L'];
+        return '<button class="thm'+(on?' on':'')+'" data-a="setv" data-v="theme:'+k+'" aria-pressed="'+on+'"><i class="sw" style="background:linear-gradient(135deg,'+pv[0]+' 50%,'+pv[1]+' 50%)"></i>'+t.name+'</button>'}).join('')+'</div>');
+      h+=card('',row('Light or dark',forced?'Midnight is always dark.':'',seg('mode',[['auto','Phone'],['light','Light'],['dark','Dark']],forced))+row('Text size','',seg('text',[['m','Normal'],['l','Large'],['xl','Larger']])));
+      h+=card('Fun',row('Flying '+flyName,'',seg('fly',[['lots','Lots'],['some','Sometimes'],['off','Off']]))+
+        row('Goldie hops by','',seg('goldie',[['often','Often'],['some','Sometimes'],['off','Off']]))+
+        row('Opening animation','',onoff('intro'))+
+        row('Achievement pop-ups','',onoff('achpop'))+
+        row('Vibration','Android only.',onoff('buzz')));
+    }
+    else if(sec==='units'){
+      h+=card('',row('Milk','',seg('unit',[['ml','ml'],['oz','fl oz']]))+
+        row('Clock','',seg('clock',[['auto','Phone'],['12','12-hour'],['24','24-hour']]))+
+        row('Baby’s age','Now: '+ageShown(ex)+' old',seg('age',[['days','Days'],['weeks','Weeks'],['months','Months']])));
+      h+='<p class="fine" style="text-align:center">Saved on this phone only. Your partner picks their own.</p>';
+    }
+    else if(sec==='priv'){
+      h+='<section class="setcard">'+link('privOpen','Privacy policy')+link('privCsv','The log as a spreadsheet','Export ›')+link('privAll','Everything, with photos','Export ›')+link('backupFile','Save a backup file')+
+        (SBX?'':(FAMILY&&window.__fam?link('go','New family link','›','pnew'):'')+'<button class="setlink danger" data-a="go" data-v="pdel">Delete our family’s data<span>›</span></button>')+
+        '<small class="pg-fine">No ads, no tracking, never sold.</small></section>';
+    }
+    else if(sec==='tips')h+=tipsSec();
+    else if(sec==='help'){const M=myFb(),nA=myFbNew();
+      h+=card('','<button class="fbbig" data-a="fbOpen">'+PIC.talk+'Send feedback</button>'+
+        (M.length?'<button class="setlink" data-a="go" data-v="myreports"><span>'+(nA?'<i class="ndot"></i>':'')+'My reports'+(nA?' · '+pl(nA,'new answer'):' · '+M.length)+'</span><span>›</span></button>':'')+
+        row('Share anonymous usage','Counts like “Photos opened 12 times”. Never names, photos or what you log.',onoff('usage'))+'<button class="pg-pill fbwhat" data-a="fbWhat">What’s shared ›</button>')}
+    else if(sec==='about')h+=card('','<div class="setstat"><span>Version</span><b>'+VERSION+'</b></div>'+link('updNow','Check for updates'));
+    else if(sec==='test'){
+      h+='<p class="fine" style="margin:0">Only on your family’s phones (the owners list). Other families never see this.</p>';
+      h+=card('Goldfox Insights','<button class="setlink ibopen" data-a="go" data-v="inbox"><span>'+(S.ibNew?'<i class="ndot"></i>':'')+'Inbox'+(S.ibNew?' · '+S.ibNew+' new':'')+' and usage</span><span>›</span></button>');
+      h+=card('Practice copies',link('sbxEnter','Trying for a baby','Try it ›','ttc')+link('sbxEnter','Pregnancy planner','Try it ›','preg')+link('sbxEnter','Baby side, with a sample baby','Try it ›','baby')+'<small class="pg-fine">On this phone only, with pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
+      h+=card('Checks',link('perfRec','Smoothness check')+(window.__mem&&window.__mem.uid?'<button class="setlink" data-a="copyId"><span>This phone’s ID<small class="pg-fine">For the owners list in Firebase</small></span><span>Copy</span></button>':'')+
+        '<button class="setlink" data-a="tipsReset">Show first-time hints again<span>↺</span></button>');
+    }
+    return h+'</div>';
   },
   edithome(){
     const hid=hiddenTiles(),n=c=>c==='mama'?Object.keys(hData()).length:store.events.filter(e=>e.cat===c||(c==='custom'&&(e.cat==='hyg'||e.cat==='med'))).length;
@@ -2782,7 +3096,7 @@ const VIEWS={
     if(needOb())return obView();
     const t0=dayStartMs(Date.now()),t1=dayStartMs(t0+36*36e5),today=store.events.filter(e=>e.at>=t0&&e.at<t1).length;   // same as dayLabel()==='Today', without making a Date per event
     return header()+(FIREBASE_CONFIG&&!FAMILY&&!SBX?startCard():'')+joinReqs()+inviteCard()+
-      '<div class="tiles">'+homeOrder().filter(c=>hiddenTiles().indexOf(c)<0).map((c,ti,TA)=>{const l=lastLine(c);return '<button class="tile c-'+c+(l&&l.live?' going':'')+'" data-a="'+(c==='nap'?'sleepTap':'go')+'" data-v="'+c+'" data-cat="'+c+'"><span class="ic">'+ICON[c]+'</span><span class="tt"><b>'+TILE[c]+'</b>'+(l?'<small'+(l.live?' class="live'+(l.big?' napnow':'')+'"':'')+'>'+esc(l.t)+'</small>':'')+'</span><span class="chev">›</span>'+(ti===TA.length-1?'<span class="tpen" role="button" data-a="go" data-v="edithome" aria-label="Edit Home tiles">✎</span>':'')+(l&&l.live?'<i class=\"sheen\" aria-hidden=\"true\"></i>':'')+'</button>'}).join('')+'</div>'+'<button class="qlink" data-a="go" data-v="edithome">✎ Edit tiles</button>';
+      '<div class="tiles">'+homeOrder().filter(c=>hiddenTiles().indexOf(c)<0).map((c,ti,TA)=>{const l=lastLine(c);return '<button class="tile c-'+c+(l&&l.live?' going':'')+'" data-a="'+(c==='nap'?'sleepTap':'go')+'" data-v="'+c+'" data-cat="'+c+'"><span class="ic">'+ICON[c]+'</span><span class="tt"><b>'+TILE[c]+'</b>'+(l?'<small'+(l.live?' class="live'+(l.big?' napnow':'')+'"':'')+'>'+esc(l.t)+'</small>':'')+'</span><span class="chev">›</span>'+(ti===TA.length-1?'<span class="tpen" role="button" data-a="go" data-v="edithome" aria-label="Edit Home tiles">✎</span>':'')+(l&&l.live?'<i class=\"sheen\" aria-hidden=\"true\"></i>':'')+'</button>'}).join('')+'</div>'+homeCoachPre()+'<button class="'+editCls()+'" data-a="go" data-v="edithome">✎ Edit tiles</button>'+homeCoachPost();
   },
   feeding(){return S.feedType==='breastfeed'?nurseScreen():amountScreen('feeding','Type',FEED,S.feedType,'feedType')},
   meal(){return mealScreen()},
@@ -2996,7 +3310,7 @@ const VIEWS={
     const tile=(v,cls,ic,name,sub)=>'<button class="tile '+cls+'" data-a="go" data-v="'+(v==='goals'?dwView():v)+'" data-k="'+v+'"><span class="ic">'+ic+'</span><span class="tt"><b>'+name+'</b><small'+(v==='goals'?' class="two"':'')+'>'+sub+'</small></span><span class="chev">›</span></button>';
     const SP=sleepPlan(),sptxt=SP?(SP.next?'Next nap around '+clock(SP.next.t)+' · ':'')+'bedtime '+clock(SP.bed):'Log a sleep to start';
     const T={sleepplan:['c-nap',ICON.nap,'Sleep plan',sptxt],goals:['h-dg',ICON.goals,'Overview',dgtxt],growth:['h-gr',ICON.growth,'Growth',gtxt],moments:['h-mo',ICON.moment,'Photos',motxt],milestones:['h-ms',ICON.milestone,'Journey',mstxt],achievements:['h-ac',ICON.trophy,'Achievements',actxt]};
-    h+='<div class="hub" data-sort="hub">'+hubOrder().filter(k=>tileOn('hub',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink" data-a="etOpen" data-v="hub">✎ Edit tiles</button>';
+    h+='<div class="hub" data-sort="hub">'+hubOrder().filter(k=>tileOn('hub',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink glim" data-a="etOpen" data-v="hub">✎ Edit tiles</button>';
     return h;
   },
   moments(){return memView('mo')},
@@ -3071,6 +3385,7 @@ const VIEWS={
     store.events.concat(growthRows().filter(g=>g.at>=oldest),achLogRows().filter(a=>a.at>=oldest),mamaRows().filter(m=>m.at>=oldest)).sort((a,b)=>b.at-a.at).forEach(e=>{const k=new Date(e.at).toDateString();if(!cur||cur.k!==k){cur={k,at:e.at,items:[]};days.push(cur)}cur.items.push(e)});
     let tipShown=false;
     const nDays=S.logN||LOG_FIRST;   // only the latest few days are built when the log opens; earlier days are added as you scroll
+    const chK=logCoachK(),chE=chK&&days.length?days[0].items.find(e=>['growth','ach','mhealth','mperiod','photo'].indexOf(e.cat)<0&&!(e.cat==='nap'&&!e.end)):null,chId=chE?chE.id:null;   // COACH-A: the newest entry
     days.slice(0,nDays).forEach(d=>{
       const f=d.items.filter(e=>e.cat==='feeding'),ml=f.reduce((s,e)=>s+(+e.ml||0),0);
       const dp=d.items.filter(e=>e.cat==='diaper').length;
@@ -3097,7 +3412,7 @@ const VIEWS={
         d.items.map(e=>e.cat==='growth'?growthRow(e):e.cat==='ach'?achRow(e):e.cat==='mhealth'||e.cat==='mperiod'?mamaRow(e):'<div data-k="'+esc(e.id)+'" style="'+pawAt(e.id)+'">'+(()=>{
           const t=e.cat==='nap'&&e.end?clock(e.at)+'<br>– '+clock(e.end):clock(e.at);
           const sleeping=e.cat==='nap'&&!e.end;
-          return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canSplit(e)?' three':canCopy(e)?'':' one')+(S.swipeOpen===e.id?' open':'')+'" data-id="'+esc(e.id)+'" data-w="'+(canSplit(e)?252:canCopy(e)?168:84)+'"><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+(canSplit(e)?'<button class="act-split" data-a="swSplit" data-v="'+esc(e.id)+'">Split</button>':'')+'<button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · '+ei('bolt')+'Quick add':'')+'</small>'+medChip(e)+'</span><time>'+t+'</time>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'');
+          return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canSplit(e)?' three':canCopy(e)?'':' one')+(S.swipeOpen===e.id?' open':'')+(e.id===chId?' coach':'')+'" data-id="'+esc(e.id)+'" data-w="'+(canSplit(e)?252:canCopy(e)?168:84)+'"><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+(canSplit(e)?'<button class="act-split" data-a="swSplit" data-v="'+esc(e.id)+'">Split</button>':'')+'<button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · '+ei('bolt')+'Quick add':'')+'</small>'+medChip(e)+'</span><time>'+t+'</time>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'')+(e.id===chId?logCoach(chK,[canCopy(e)&&'Copy',canSplit(e)&&'Split','Delete'].filter(Boolean)):'');
         })()+'</div>').join('')+'</div></section>';
     });
     if(days.length>nDays)h+='<button class="btn logmore" data-a="logMore">Show earlier days ›</button>';
@@ -3826,14 +4141,14 @@ async function famClosed(d,cleanup){
 }
 function joinView(){
   const st=S.join,img='<img class="jg" src="goldie-awake.webp" alt="Goldie">';
-  if(st==='closed:moved')return '<div class="joinv">'+img+'<h1>Your family has a new link</h1><p>Someone in your family made a new private link. Ask them for it (Settings, Share family link), then paste it here.</p>'+
-    '<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the new family link"><button class="btn save" data-a="famJoin">Connect</button><button class="btn" data-a="famFresh">Start a new family instead</button></div>';
+  if(st==='closed:moved')return '<div class="joinv">'+img+'<h1>Your family has a new link</h1><p>Someone in your family made a new private link. Ask them for a new invite (Settings, Family &amp; New Members), then enter it here.</p>'+
+    '<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Invite code or link"><button class="btn save" data-a="famJoin">Connect</button><button class="btn" data-a="famFresh">Start a new family instead</button></div>';
   if(st==='closed:deleted')return '<div class="joinv">'+img+'<h1>Your family’s data was deleted</h1><p>Someone in your family deleted everything, so this phone’s copy is gone too.</p><button class="btn save" data-a="famFresh">Start again</button></div>';
   if(st==='wait')return '<div class="joinv">'+img+'<h1>Asking your family…</h1><p>Someone already in the family needs to tap <b>Allow</b> on their phone.</p>'+
     (S.me?'<p>They’ll see <b>'+esc(S.me)+'</b> asking to join.</p>':'<input class="txt" id="join-name" type="text" maxlength="30" placeholder="Your name (so they know it’s you)" value="'+esc(S.joinName||'')+'"><button class="btn save" data-a="joinName">Request access</button>')+
     '<div class="jdots" aria-hidden="true"><i></i><i></i><i></i></div><button class="btn" data-a="joinCancel">Cancel</button></div>';
   return '<div class="joinv">'+img+'<h1>'+(st==='removed'?'This phone was removed from the family':'Not let in this time')+'</h1><p>'+(st==='removed'?'Someone in the family removed this phone. You can ask to join again.':'Someone in the family declined. Check with them, then ask again.')+'</p>'+
-    '<button class="btn save" data-a="joinAgain">Ask to join again</button><button class="btn" data-a="joinCancel">Use a different family link</button></div>';
+    '<button class="btn save" data-a="joinAgain">Ask to join again</button><button class="btn" data-a="joinCancel">Use a different invite</button></div>';
 }
 /* someone asking to join: a gold card on Home and in Settings */
 function joinReqs(){
@@ -3846,7 +4161,7 @@ function membersBox(){
   if(!window.__mem)return '';
   const me=window.__mem.uid,ok=store.members.filter(m=>m.status==='ok').sort((a,b)=>(b.id===me)-(a.id===me)||(b.last||0)-(a.last||0));
   const cols=['#7C5CFF','#FF4F7B','#06B6D4','#22C55E','#FFAA1F','#EC4899'];
-  return joinReqs()+'<div class="lbl" style="margin:2px 0 -2px">Phones in this family</div><div class="mems">'+ok.map((m,i)=>'<div class="mem"><span class="jav" style="background:'+cols[i%cols.length]+'">'+esc((m.name||'?').slice(0,1).toUpperCase())+'</span>'+
+  return joinReqs()+'<div class="lbl" style="margin:2px 0 -2px">In this family</div><div class="mems">'+ok.map((m,i)=>'<div class="mem"><span class="jav" style="background:'+cols[i%cols.length]+'">'+esc((m.name||'?').slice(0,1).toUpperCase())+'</span>'+
     '<span class="mt"><b>'+esc(m.name||'Unnamed phone')+(m.id===me?'<em>This phone</em>':'')+'</b><small>'+esc(m.platform||'')+' · '+(m.id===me?'active now':'active '+ago(m.last||m.at||Date.now()))+'</small></span>'+
     (m.id===me?'':'<button class="memrm'+(S.memRm===m.id?' armed':'')+'" data-a="memRemove" data-v="'+esc(m.id)+'">'+(S.memRm===m.id?'Tap again':'Remove')+'</button>')+'</div>').join('')+'</div>'+
     '<small style="color:var(--muted);font-weight:700">New phones need approval from someone already in the family.</small>';
@@ -3857,7 +4172,7 @@ function render(){
   {const bars=S.join?'':nurseBar()+sleepBar()+liveOffBar(),v=S.join?joinView():(VIEWS[S.view]||VIEWS.home)(),sb=SBX?v.indexOf('<div class="sbx-ban"'):-1,i=sb>=0?v.indexOf('</div>',sb)-3:v.indexOf('</header>');   // practice banner stays right under the header   // bars sit under the header so they never cover it
   patchHTML(app,i>=0?v.slice(0,i+9)+bars+v.slice(i+9):bars+v);}
   if(S.view==='home')fitTiles();
-  fitHeads();
+  fitHeads();TIP_D.sync();invTipSync();
   if(S.view==='log'){clearTimeout(render.lt);render.lt=setTimeout(loveCheck,450)}
   if(!nudgeDone&&S.view==='home')INTRO_DONE.then(()=>setTimeout(nudgeCheck,700));
   if(!render.ach){render.ach=1;INTRO_DONE.then(()=>setTimeout(achPop,2600))}
@@ -4683,7 +4998,7 @@ function askRemoveDay(v,kind){
   sheetEl.hidden=false;
 }
 function toEditor(){const g=document.querySelector('.gform');if(g)g.scrollIntoView({block:'center'});else scroller.scrollTo(0,0)}
-function go(v){track('v-'+v);if(v!=='pcal')S.pcFrom=null;if(S.view==='mhealth'&&v!=='mhealth'){S.hDay=null;S.hMood=null;S.hSym=null}if(v==='village'&&S.view!=='village'&&S.view!=='vpost'&&!S.vgFromJ){S.vgYours=false;S.vgCatF=null}S.vgFromJ=0;if(v!=='village'&&v!=='vpost'){S.vgPeek=null;if(S.vgSheet)vgClose()}if(v==='log'&&S.view!=='log')S.logN=0;if(S.view==='settings'&&v!=='settings')S.setRet=['home','baby','log','pweek','plog'].indexOf(v)<0?{v,y:scroller.scrollTop}:null;const setY=v==='settings'&&S.setRet&&S.setRet.v===S.view?S.setRet.y:null;if(v==='settings')S.setRet=null;if(v==='myreports'){fbRefresh(true);setTimeout(()=>{const L=myFb();L.forEach(x=>{if(x.answerAt)x.seen=x.answerAt});lsSet('bl.myfb',JSON.stringify(L));render()},2500)}if(v==='inbox'&&S.view!=='inbox'){S.inbox=null;S.usage=null}S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
+function go(v){track('v-'+v);if(v==='edithome'||v==='edittiles')coachDid('edit');if(v!=='pcal')S.pcFrom=null;if(S.view==='mhealth'&&v!=='mhealth'){S.hDay=null;S.hMood=null;S.hSym=null}if(v==='village'&&S.view!=='village'&&S.view!=='vpost'&&!S.vgFromJ){S.vgYours=false;S.vgCatF=null}S.vgFromJ=0;if(v!=='village'&&v!=='vpost'){S.vgPeek=null;if(S.vgSheet)vgClose()}if(v==='log'&&S.view!=='log')S.logN=0;if(S.view==='settings'&&v!=='settings')S.setRet=['home','baby','log','pweek','plog'].indexOf(v)<0?{v,y:scroller.scrollTop}:null;const setY=v==='settings'&&S.setRet&&S.setRet.v===S.view?S.setRet.y:null;if(v==='settings')S.setRet=null;if(v==='myreports'){fbRefresh(true);setTimeout(()=>{const L=myFb();L.forEach(x=>{if(x.answerAt)x.seen=x.answerAt});lsSet('bl.myfb',JSON.stringify(L));render()},2500)}if(v==='inbox'&&S.view!=='inbox'){S.inbox=null;S.usage=null}S.amtEdit=null;if((v==='pweek'||(v==='baby'&&pregOn()))&&S.view!=='pweek'){S.pwk=null;S.wkSrc=false;S.wkScroll=1}if(v==='appts'&&S.view!==v){S.apDel=null}if(v==='names'&&S.view!==v){S.nmOpen=null;S.nmDelAsk=false}if(v!=='settings'){S.bornAsk=false;S.sbxAsk=false}if(v==='rhythm'&&S.view!=='rhythm'&&S.view!=='report'&&S.rhDays!==7&&S.rhDays!==28)S.rhDays=lsGet('bl.dw')==='28'?28:7;if(v==='profile'&&S.view!=='profile'){S.profBack=S.view==='emergency'?(S.profBack||'baby'):S.view;S.ptab=S.ptab||'about';S.pedit=null;S.pPick=false}if(v==='emergency'&&S.view!=='emergency')S.emBack=S.view;if(v==='report'&&S.view!=='report')S.repBack=S.view;if(v==='edithome'&&S.view!=='edithome')S.ehBack=S.view==='settings'?'settings':'home';if(v==='settings'&&S.view!=='settings')S.setBack=S.view;if(v!==S.view)S.inUnit=null;S.dsize=null;S.temp='';if(v==='achievements'&&S.view!==v){try{const A=achData();S.achNew=achUnseen(A).map(x=>x.id);lsSet('bl.achSeen3',JSON.stringify(A.got.map(x=>x.id)))}catch(e){S.achNew=[]}}if(v==='sos')refreshLocQuietly();if(v==='moments'&&S.view!==v){S.pfilter='family';S.folder=null;S.msel=null}   // Moments always opens on Family photos
   if((v==='moments'||v==='milestones')&&S.view!==v){S.mEdit=null;S.mDel=false;S.stage=null;S.wk=null;S.wkSrc=false;S.wkScroll=1}if(v==='growth'&&S.view!=='growth'){S.gBack=S.view==='who'?'home':S.view;S.gDate=null;S.gPick=null;S.gDel=null}S.view=v;S.sel=null;S.multi=[];S.selTpl=null;S.newAmt='';S.adding=false;S.newLabel='';S.editList=false;scroller.scrollTo(0,0);render();if(setY!=null)scroller.scrollTo(0,setY)}
 function focusNew(){const el=document.getElementById('new-label');if(!el)return;el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}
   setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350)}   // keep it clear of the keyboard
@@ -4835,7 +5150,7 @@ const ACT={
     if(v!=='DELETE'){toast('Type DELETE first.',null,true);if(el)el.focus();return}
     if(S.pBusy)return;
     if(FAMILY&&window.__fam){if(navigator.onLine===false||store.mode!=='shared')return toast('Needs internet, so every phone’s copy goes.',null,true);
-      S.pBusy='Deleting…';render();
+      S.pBusy='Deleting…';render();await invKill();
       try{await window.__fam.wipe('deleted',(d,t)=>{S.pBusy='Deleting… '+Math.min(99,Math.round(d/Math.max(t,1)*100))+'%';render()})}
       catch(e){console.warn(e);S.pBusy=null;render();return toast('Couldn’t delete everything. Check your internet and try again.',null,true)}}
     else if(FAMILY)return toast('Not connected yet. Open Goldfox with internet and try again.',null,true);
@@ -4844,7 +5159,7 @@ const ACT={
   async famRotate(){
     if(S.pBusy||!FAMILY||!window.__fam)return;
     if(navigator.onLine===false||store.mode!=='shared')return toast('Needs internet.',null,true);
-    const code=newFamCode(),old=FAMILY;S.pBusy='Moving…';render();
+    const code=newFamCode(),old=FAMILY;S.pBusy='Moving…';render();await invKill();   // the old invite points to the old link
     try{await window.__fam.moveTo(code,(d,t)=>{S.pBusy='Moving… '+Math.min(99,Math.round(d/Math.max(t,1)*100))+'%';render()})}
     catch(e){console.warn(e);S.pBusy=null;render();return toast('Couldn’t make a new link. Check your internet and try again.',null,true)}
     try{Object.keys(localStorage).filter(k=>k.indexOf(old)>=0).forEach(k=>localStorage.removeItem(k));localStorage.setItem('bl.fam',code);localStorage.removeItem('bl.invHide');
@@ -4854,8 +5169,11 @@ const ACT={
   famFresh(){wipePhone().then(()=>location.replace(location.pathname))},
   famSw(){S.famSw=!S.famSw;render();if(S.famSw)setTimeout(()=>{const e=document.getElementById('fam-in');if(e)e.focus()},50)},
   famJoin(){const name=helloName();if(!name&&document.getElementById('hello-name'))return;
-    const v=(document.getElementById('fam-in')||{}).value,c=famCodeFrom(v);
-    if(!c)return toast('That doesn’t look like a family link. Copy it again from the other phone.',null,true);
+    const v=(document.getElementById('fam-in')||{}).value,c=famCodeFrom(v),ic=!c&&invNorm(v);
+    if(ic){if(navigator.onLine===false)return toast('Needs internet to check the code.',null,true);toast('Checking the code…');
+      invLookup(ic).then(x=>{if(!x)return toast('That code has ended or isn’t right. Ask for a new invite.',null,true);if(x.f===FAMILY)return toast('This phone is already in that family.');goFamily(x.f,name,false)})
+        .catch(()=>toast('Couldn’t check the code. Check your internet.',null,true));return}
+    if(!c)return toast('That doesn’t look like an invite code or link. Check it and try again.',null,true);
     goFamily(c,name,false)},
   famNew(){if(!S.me&&!document.getElementById('hello-name'))return go(nameView());const name=helloName();if(!name)return;
     let d=null;try{d=JSON.parse(lsGet('bl.local')||'null')}catch(e){}
@@ -4866,7 +5184,7 @@ const ACT={
   logMore(){S.logN=(S.logN||LOG_FIRST)+7;render();setTimeout(logNear,60)},
   invHide(){lsSet('bl.invHide','1');render()},
   setv(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);SET[k]=x;saveSet();applyLook();render();if(k==='theme')toast(((THEMES[x]||{}).name||'')+' theme on')},
-  setBack(){go(S.setBack&&S.setBack!=='settings'?S.setBack:'home')},
+  setBack(){if(S.setSec){S.setSec=SET_PARENT[S.setSec]||'';S.famSw=false;render();try{scroller.scrollTop=0}catch(e){}return}go(S.setBack&&S.setBack!=='settings'?S.setBack:'home')},
   resetOrder(v){const k=v==='home'?'bl.order':v==='preg'?'bl.pOrder':v==='mama'?'bl.mOrder':'bl.hubOrder';if(SBX)lsSet(k,'');else try{localStorage.removeItem(k)}catch(e){}toast((v==='home'?'Home':v==='preg'?'Pregnancy':v==='mama'?'Mama':'Baby')+' tiles are back in their original order');render()},
   babyDetails(){go('profile')},
   async updNow(){toast('Checking…');const before=location.href;await checkUpdate();setTimeout(()=>{if(location.href===before)toast('You have the newest version ('+VERSION+')')},800)},
@@ -5300,7 +5618,7 @@ function pressStart(tile,y,x){const so=tile.parentNode.dataset.sort;if((so==='lo
   lp.tiles=tiles;lp.rects=tiles.map(t=>t.getBoundingClientRect());lp.from=tiles.indexOf(tile);lp.to=lp.from;lp.shift=tiles.map(()=>0);lp.sc0=scroller.scrollTop;
   lp.step=tiles.length>1?lp.rects[1].top-lp.rects[0].top:0;
   lp.gap=tiles.length>1?Math.max(0,lp.rects[1].top-lp.rects[0].bottom):8;
-  lp.dragging=true;rpKill();gestOn();tile.style.willChange='transform';tile.classList.add('lifting');
+  lp.dragging=true;coachDid({home:'tiles',preg:'tiles',hub:'tiles',mama:'tiles',log:'drag',plog:'drag'}[lp.kind],900);rpKill();gestOn();tile.style.willChange='transform';tile.classList.add('lifting');
   try{buzz(12)}catch(e){}
   lp.raf=requestAnimationFrame(lpEdge);
 },380)}
@@ -5352,11 +5670,11 @@ function pressEnd(){
     S.pending=false;render();
   },ms);
 }
-document.addEventListener('touchstart',e=>{lastTouch=Date.now();const t=!e.target.closest('.tctl')&&e.target.closest(SORTABLE);if(t&&e.touches.length===1)pressStart(t,e.touches[0].clientY,e.touches[0].clientX)},{passive:true});
+document.addEventListener('touchstart',e=>{lastTouch=Date.now();const t=!e.target.closest('.tctl,.coachtip')&&e.target.closest(SORTABLE);if(t&&e.touches.length===1)pressStart(t,e.touches[0].clientY,e.touches[0].clientX)},{passive:true});
 document.addEventListener('touchmove',e=>{if(!lp)return;if(lp.dragging)e.preventDefault();pressMove(e.touches[0].clientY,e.touches[0].clientX)},{passive:false});
 document.addEventListener('touchend',pressEnd);document.addEventListener('touchcancel',pressEnd);
 scroller.addEventListener('scroll',()=>{if(lp&&!lp.dragging){clearTimeout(lp.timer);lp=null}logNear()},{passive:true});
-document.addEventListener('mousedown',e=>{if(Date.now()-lastTouch<800||e.button!==0)return;const t=!e.target.closest('.tctl')&&e.target.closest(SORTABLE);if(t)pressStart(t,e.clientY,e.clientX)});
+document.addEventListener('mousedown',e=>{if(Date.now()-lastTouch<800||e.button!==0)return;const t=!e.target.closest('.tctl,.coachtip')&&e.target.closest(SORTABLE);if(t)pressStart(t,e.clientY,e.clientX)});
 document.addEventListener('mousemove',e=>{if(lp&&Date.now()-lastTouch>800)pressMove(e.clientY,e.clientX)});
 document.addEventListener('mouseup',()=>{if(Date.now()-lastTouch>800)pressEnd()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest(SORTABLE))e.preventDefault()});
@@ -5496,7 +5814,7 @@ function endSwipe(e){
   const open=v<-.3?true:v>.3?false:at<-w*.4;
   const dist=Math.abs((open?-w:0)-at),ms=Math.round(Math.max(160,Math.min(320,dist/Math.max(Math.abs(v),.7)*1.8)));
   s.row.style.transition='transform '+ms+'ms cubic-bezier(.2,.8,.2,1)';s.row.style.transform='';
-  s.el.classList.toggle('open',open);S.swipeOpen=open?s.el.dataset.id:null;
+  s.el.classList.toggle('open',open);S.swipeOpen=open?s.el.dataset.id:null;if(open&&s.el.closest('.dlist'))coachDid('swipe',450);
   setTimeout(()=>{if(sw&&sw.row===s.row)return;s.row.style.transition='';s.row.style.willChange=''},ms+30);
   if(S.pending){S.pending=false;setTimeout(render,ms+30)}
   swallowClick=true;setTimeout(()=>{swallowClick=false},80);
@@ -5861,7 +6179,7 @@ const fsDone=msg2=>{S.fsheet=null;S.msel=null;folderSheet();render();if(msg2)toa
    SBX ('preg' or 'baby') is read once when the app opens. In a practice copy the app never connects to the family
    database at all (nothing can be sent), keeps its pretend data and its per-phone memory under its own keys
    (bl.sbx.<kind>.…), leaves the lock screen, widgets, reminders and backups alone, and can't change the family. */
-const SBX_BLOCK=['famDelete','famRotate','famFresh','famNew','famShare','memAllow','memDecline','memRemove','joinName','joinCancel','joinAgain','famSw','famJoin','pushSet','liveFix','updNow'];
+const SBX_BLOCK=['invNew','invStop','invCopy','invAsk','famDelete','famRotate','famFresh','famNew','famShare','memAllow','memDecline','memRemove','joinName','joinCancel','joinAgain','famSw','famJoin','pushSet','liveFix','updNow'];
 function sbxSeed(){
   if(lsGet('bl.local'))return;
   const me=S.me||'Me',now=Date.now(),H=36e5,D=864e5,ev={},meta={people:{names:[me]}};let growth={};
@@ -5945,13 +6263,13 @@ function bagGroups(P){const x=store.p_bagx||{};
 function pregBag(P){const d=store.p_bag||{};let n=0,done=0;bagGroups(P).forEach(G=>G.it.forEach(o=>{n++;if(d[o.k])done++}));return {n,done}}
 // a brand-new family (nothing logged, no baby, nothing planned) gets one question first; only once the server has answered
 function needOb(){return !!(S.me&&!S.join&&store.api&&store.synced&&store.pregIn&&store.babyIn&&store.ttcIn&&!store.preg&&!(store.ttc&&store.ttc.on)&&!(store.baby&&(store.baby.born||store.baby.name))&&!store.events.length&&!lsGet('bl.ob'))}
-const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama','village','vpost','mhealth','mov','mmood','mbody','privacy','pdel','pnew','myreports','inbox']);
+const PREG_ONLY=['pweek','plog','kicks','appts','bump','bumptl','bag','names','contr'],PREG_OK=PREG_ONLY.concat(['home','settings','who','hello','invjoin','sos','edittiles','mama','village','vpost','mhealth','mov','mmood','mbody','privacy','pdel','pnew','myreports','inbox']);
 function pregRoute(){
   if(pregOn()){const m={baby:'pweek',log:'plog'}[S.view];if(m)S.view=m;else if(PREG_OK.indexOf(S.view)<0)S.view='home'}
   else if(ttcOn()){const m={log:'tlog',baby:'home'}[S.view];if(m)S.view=m;else if(TTC_OK.indexOf(S.view)<0)S.view='home'}
   else if(PREG_ONLY.indexOf(S.view)>=0||TTC_ONLY.indexOf(S.view)>=0)S.view='home';
 }
-const TTC_ONLY=['tlog','tready','tpos'],TTC_OK=TTC_ONLY.concat(['home','settings','who','hello','sos','edittiles','mama','village','vpost','mhealth','mov','mmood','mbody','pcal','privacy','pdel','pnew','myreports','inbox']);
+const TTC_ONLY=['tlog','tready','tpos'],TTC_OK=TTC_ONLY.concat(['home','settings','who','hello','invjoin','sos','edittiles','mama','village','vpost','mhealth','mov','mmood','mbody','pcal','privacy','pdel','pnew','myreports','inbox']);
 function pregBrand(){const I=pregInfo();return '<button class="brand brandbtn" data-a="go" data-v="pweek" aria-label="This week of the pregnancy"><span class="avw"><img class="gold-ava" src="goldie-awake.webp" alt="">'+meBadge()+'</span><span class="bn">'+esc((store.baby&&store.baby.name)||'Bump')+'<small>'+pwLabel(I)+'</small></span></button>'}
 const pHead=(t,em,c)=>'<div class="cathead c-'+c+'"><button class="back" data-a="go" data-v="home" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+em+'</span><h1>'+t+'</h1></div>';
 const pLoad=()=>'<div class="note">'+(S.pregFail?'Couldn’t load the pregnancy guide. Check your internet connection and open it again.':'Loading…')+'</div>';
@@ -5984,7 +6302,7 @@ function pregHome(){
     bump:()=>tile('feeding','bump',ICON.camera,'Bump diary',wkPh?'Week '+I.wk+' photo added ✓':'Add week '+I.wk+'’s photo'),
     bag:()=>tile('diaper','bag',PIC.bag,'Hospital bag',bag.done?bag.done+' of '+bag.n+' packed':I.wk<32?'Start packing from week 32':'Time to start packing'),
     names:()=>tile('custom','names',PIC.heart,'Names',N.length?pl(N.length,'idea')+(both?' · '+both+' you both love':''):'Add your first idea')};
-  return h+'<div class="tiles" data-sort="preg">'+pregOrder().filter(k=>tileOn('preg',k)).map(k=>T[k]()).join('')+'</div><button class="qlink" data-a="etOpen" data-v="preg">✎ Edit tiles</button>';
+  return h+'<div class="tiles" data-sort="preg">'+pregOrder().filter(k=>tileOn('preg',k)).map(k=>T[k]()).join('')+'</div>'+homeCoachPre()+'<button class="'+editCls()+'" data-a="etOpen" data-v="preg">✎ Edit tiles</button>'+homeCoachPost();
 }
 function pweekView(){
   const I=pregInfo(),P=pregData();let h=header();if(!P)return h+pLoad();
@@ -6378,7 +6696,7 @@ function mamaView(){
     health:['m-health',H_ICON,'Health',t.mood?'Today: '+MOOD[t.mood-1]+(sym?' · '+esc(sym):''):preg?'How do you feel today?':'How are you today?','mhealth'],
     period:['m-period',P_DROP,'Period',pd,'pcal'],
     village:['m-vg',PIC.talk,'Village','Anonymous chat with parents','village']};
-  h+='<div class="hub" data-sort="mama">'+mamaTiles().filter(k=>tileOn('mama',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink" data-a="etOpen" data-v="mama">✎ Edit tiles</button>';
+  h+='<div class="hub" data-sort="mama">'+mamaTiles().filter(k=>tileOn('mama',k)).map(k=>tile(k,...T[k])).join('')+'</div><button class="qlink glim" data-a="etOpen" data-v="mama">✎ Edit tiles</button>';
   return h;
 }
 /* MOV-A: Mama Overview, like the baby's Overview. One calm graph: mood (a 3-day average, so one hard day doesn't spike it),
@@ -6551,16 +6869,15 @@ function plogItems(){
   return items.sort((a,b)=>b.at-a.at);
 }
 function plogView(){
-  const items=plogItems();let h=header();
+  const items=plogItems(),chK=logCoachK();let h=header(),chDone=false;
   if(!items.length)return h+'<div class="empty"><img class="empty-goldie" src="goldie-sleepy.webp" alt="">Nothing here yet. Kicks, check-ups, bump photos and name ideas show up here.</div>';
   let cur=null;
   items.forEach(x=>{const k=dayStartMs(x.at);if(k!==cur){if(cur!==null)h+='</div></section>';cur=k;h+='<section class="day"><div class="dayhead"><h2>'+dayLabel(x.at)+'</h2></div><div class="dlist" data-sort="plog" data-day="'+k+'">'}
-    const id='pl:'+x.k;
-    h+='<div data-k="'+esc(x.k)+'" style="'+pawAt(x.k)+'"><div class="swipe'+(x.one?' one':'')+(S.swipeOpen===id?' open':'')+'" data-id="'+esc(id)+'"'+(x.one?' data-w="84"':'')+'><div class="acts">'+
+    const id='pl:'+x.k,ch=!chDone&&chK&&!x.fixed&&(chDone=true);
+    h+='<div data-k="'+esc(x.k)+'" style="'+pawAt(x.k)+'"><div class="swipe'+(x.one?' one':'')+(S.swipeOpen===id?' open':'')+(ch?' coach':'')+'" data-id="'+esc(id)+'"'+(x.one?' data-w="84"':'')+'><div class="acts">'+
       (x.one?'':'<button class="act-edit" data-a="plEdit" data-v="'+esc(x.k)+'">Edit</button>')+'<button class="act-del" data-a="plDel" data-v="'+esc(x.k)+'">Delete</button></div>'+
-      '<button class="row full c-'+x.c+'" data-a="plEdit" data-v="'+esc(x.k)+'"'+(x.fixed?' data-nodrag="1"':'')+'><span class="ic" aria-hidden="true">'+x.em+'</span><span class="tt"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><time>'+clock(x.at)+'</time></button></div></div>'});
-  if(!lsGet('bl.plogTip'))h+='</div></section><p class="fine" style="margin:0">Swipe left to edit or delete. Hold and drag to move.</p>';else h+='</div></section>';
-  return h;
+      '<button class="row full c-'+x.c+'" data-a="plEdit" data-v="'+esc(x.k)+'"'+(x.fixed?' data-nodrag="1"':'')+'><span class="ic" aria-hidden="true">'+x.em+'</span><span class="tt"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><time>'+clock(x.at)+'</time></button></div>'+(ch?logCoach(chK,[!x.one&&'Edit','Delete'].filter(Boolean)):'')+'</div>'});
+  return h+'</div></section>';
 }
 /* moved in the pregnancy log: a time halfway between its new neighbours (a day's kicks move together) */
 async function plogMove(keys,to,day){
@@ -6584,12 +6901,10 @@ function pregSetCard(card,row,link){
       b+='<div class="setrow"><b>How far along</b><small>'+pwLabel(I)+' today</small></div><div class="tstep pg-step"><button data-a="pDue" data-v="7" aria-label="One week less">−</button><b>'+I.wk+' weeks</b><button data-a="pDue" data-v="-7" aria-label="One week more">+</button></div>'+
         '<div class="setrow"><b>Due date</b></div><div class="tstep pg-step"><button data-a="pDue" data-v="-1" aria-label="One day earlier">−</button><b>'+pDate(p.due)+'</b><button data-a="pDue" data-v="1" aria-label="One day later">+</button></div>'}
     b+=row('Pregnancy planner',p.on?'Off shows the baby side on all your family’s phones.':'Turn it back on to see the week-by-week planner.','<div class="seg" style="grid-template-columns:1fr 1fr">'+opt('On',!!p.on,'pOn','on')+opt('Off',!p.on,'pOn','off')+'</div>');
-    if(!SBX)b+=link('sbxEnter','Peek at the baby side','Try it ›','baby')+'<small class="pg-fine">A practice copy with a sample baby, on this phone only. Nothing is saved to your family.</small>';
     b+='<button class="bh" data-a="pBorn">'+(S.bornAsk?'Tap again: our baby is here!':'Baby’s here!')+'</button><small class="pg-fine">Switches to the baby side and asks for the birthday. Bump photos stay in Photos.</small>';
     return card('Pregnancy',b);
   }
-  if(!SBX)return card('Try the pregnancy planner',link('sbxEnter','Open a practice copy','Try it ›','preg')+'<small class="pg-fine">On this phone only, with its own pretend data. Your family’s log and the other phones aren’t touched. Leave any time.</small>');
-  return '';
+  return '';   // practice copies live in Settings → Test tools (owner phones only)
 }
 /* ---------- TTC-A: Trying for a baby, a first stage before pregnancy (shared by the family in meta/ttc and meta/tlog).
    Cycle day, the fertile window and likely ovulation come from the Period log (mperiod): ovulation about 14 days
@@ -6675,14 +6990,15 @@ function tlogItems(){const R=[];
   const V=store.m_vit||{};Object.keys(V).forEach(d=>{if(V[d]&&/^\d{4}-\d{2}-\d{2}$/.test(d))R.push({k:'tv:'+d,c:'t-vit',em:T_IC.pill,t:'Folic acid',s:'Vitamin',at:+V[d]>1e12?+V[d]:pdMs(d),one:true})});
   mamaRows().forEach(m=>R.push(Object.assign({mama:1},m)));
   return R.sort((a,b)=>b.at-a.at)}
-function tlogView(){const L=tlogItems();let h=header();
+function tlogView(){const L=tlogItems(),chK=coachOn('swipe')?'swipe':null;let h=header(),chDone=false;
   if(!L.length)return h+'<div class="empty"><img class="empty-goldie" src="goldie-sleepy.webp" alt="">Nothing here yet. Tests, intimacy, signs and vitamins you log show up here.</div>';
   let cur=null;
   L.forEach(x=>{const k=dayStartMs(x.at);if(k!==cur){if(cur!==null)h+='</div></section>';cur=k;h+='<section class="day"><div class="dayhead"><h2>'+dayLabel(x.at)+'</h2></div><div class="dlist">'}
     if(x.mama){h+=mamaRow(x);return}
-    h+='<div data-k="'+esc(x.k)+'"><div class="swipe'+(x.one?' one':'')+(S.swipeOpen===x.k?' open':'')+'" data-id="'+esc(x.k)+'"'+(x.one?' data-w="84"':'')+'><div class="acts">'+
+    const ch=!chDone&&chK&&(chDone=true);
+    h+='<div data-k="'+esc(x.k)+'"><div class="swipe'+(x.one?' one':'')+(S.swipeOpen===x.k?' open':'')+(ch?' coach':'')+'" data-id="'+esc(x.k)+'"'+(x.one?' data-w="84"':'')+'><div class="acts">'+
       (x.one?'':'<button class="act-edit" data-a="tlEdit" data-v="'+esc(x.k)+'">Edit</button>')+'<button class="act-del" data-a="tlDel" data-v="'+esc(x.k)+'">Delete</button></div>'+
-      '<button class="row full '+x.c+'" data-a="tlEdit" data-v="'+esc(x.k)+'"><span class="ic" aria-hidden="true">'+x.em+'</span><span class="tt"><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span><time>'+clock(x.at)+'</time></button></div></div>'});
+      '<button class="row full '+x.c+'" data-a="tlEdit" data-v="'+esc(x.k)+'"><span class="ic" aria-hidden="true">'+x.em+'</span><span class="tt"><b>'+esc(x.t)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span><time>'+clock(x.at)+'</time></button></div>'+(ch?logCoach(chK,[!x.one&&'Edit','Delete'].filter(Boolean)):'')+'</div>'});
   return h+'</div></section><p class="fine" style="margin:0">Tap a log to change or delete it.</p>'}
 const tHead=(c,ic,t)=>'<div class="cathead '+c+'"><button class="back" data-a="go" data-v="home" aria-label="Back">'+BACK+'</button><span class="ic" aria-hidden="true">'+ic+'</span><h1>'+t+'</h1></div>';
 function treadyView(){const c=(cls,ic,t,p,src)=>'<div class="tcard '+cls+'"><h4><i>'+ic+'</i>'+t+'</h4><p>'+p+'</p>'+(src?'<span class="src">'+src+'</span>':'')+'</div>';
@@ -7019,6 +7335,95 @@ document.addEventListener('keydown',e=>{
 setInterval(()=>{if(!document.hidden&&(S.view==='home'||S.view==='nap'||S.view==='log'||S.view==='goals'))changed()},30000);
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('bg',document.hidden);if(!document.hidden)changed()});
 
+/* ---------- COACH-A + INVITE-TIP: first-time hints, one at a time. ✕ hides a hint for good; doing the gesture retires it.
+   Phones that already used Goldfox before these hints existed never see them (marked done on their first start). ---------- */
+const COACH_K=['inv','inv2','tiles','edit','swipe','drag'];
+(()=>{if(lsGet('bl.coachInit'))return;if(S.me)COACH_K.forEach(k=>lsSet('bl.ch.'+k,'1'));lsSet('bl.coachInit','1')})();
+const coachOn=k=>!SBX&&!lsGet('bl.ch.'+k);
+function coachDid(k,later){if(!k||!coachOn(k))return;lsSet('bl.ch.'+k,'1');if(later)setTimeout(function f(){if(lp||sw)return setTimeout(f,400);render()},later)}   // never redraw mid-gesture
+const CH_IC={swipe:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8H6M10 4L6 8l4 4M9 16h11"/></svg>',hold:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>',
+  fam:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M18 11v6M15 14h6"/></svg>',
+  more:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>'};
+const coachTip=(k,ic,t)=>'<div class="coachtip" role="note">'+CH_IC[ic]+'<span>'+t+'</span><button class="x" data-a="coachX" data-v="'+k+'" aria-label="Hide this hint">✕</button></div>';
+/* the invite tip on Home comes first; the tile hints wait until it's done */
+const invTipWant=()=>coachOn('inv')&&!!FAMILY&&!!window.__mem&&S.view==='home'&&!!S.me&&!S.join&&!(typeof needOb==='function'&&!pregOn()&&needOb());
+const homeCoachOk=()=>!!S.me&&!(FAMILY&&window.__mem&&coachOn('inv'));
+const homeCoachPre=()=>homeCoachOk()&&coachOn('tiles')?coachTip('tiles','hold','Hold a tile and slide it to rearrange.'):'';
+const homeCoachPost=()=>homeCoachOk()&&!coachOn('tiles')&&coachOn('edit')?coachTip('edit','more','Edit tiles has more cards you can switch on.').replace('class="coachtip"','class="coachtip mid"'):'';
+const editCls=()=>'qlink glim'+(homeCoachOk()&&!coachOn('tiles')&&coachOn('edit')?' coachring':'');
+/* Event log: the newest entry glows, with one slim hint under it */
+const logCoachK=()=>coachOn('swipe')?'swipe':coachOn('drag')?'drag':null;
+const logCoach=(k,acts)=>k==='swipe'?coachTip('swipe','swipe','Swipe left for '+(acts.length>1?acts.slice(0,-1).join(', ')+' and '+acts[acts.length-1]:acts[0])+'.'):coachTip('drag','hold','Hold and drag to move it.');
+/* INVITE-TIP: dims Home, rings the Settings cog, one line and "Show me" */
+function invTipSync(){
+  let el=document.getElementById('invtip');
+  if(!invTipWant()){if(el)el.remove();return}
+  const cog=app.querySelector('header .cog');if(!cog){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='invtip';
+    el.innerHTML='<div class="it-block"></div><button class="it-ring" data-a="invTipGo" aria-label="Open Settings"></button>'+
+      '<div class="it-box" role="dialog" aria-label="Invite your family"><span class="t">Invite your partner, grandma or a nanny here.<br><button data-a="invTipGo">Show me</button></span><button class="x" data-a="coachX" data-v="inv" aria-label="Hide this hint">✕</button></div>';
+    document.body.appendChild(el)}
+  const r=cog.getBoundingClientRect(),ring=el.querySelector('.it-ring'),box=el.querySelector('.it-box');
+  ring.style.transform='translate('+(r.left-6)+'px,'+(r.top-6)+'px)';ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';
+  box.style.top=(r.bottom+16)+'px';box.style.setProperty('--ar',Math.max(14,innerWidth-r.right+r.width/2-8-16)+'px');
+}
+addEventListener('resize',()=>{if(document.getElementById('invtip'))invTipSync()});
+/* the Settings list: the Family row is highlighted in gold until it's opened once */
+const famHot=()=>coachOn('inv2')&&!!FAMILY&&!!window.__mem;
+/* someone opened an invite link: the join screen, with their name */
+function invJoinView(){
+  const img='<img class="jg" src="goldie-awake.webp" alt="Goldie">',x=S.invInfo,code=invShow(S.invIn);
+  if(x==null&&!S.invLook){S.invLook=1;invLookup(S.invIn).then(d=>{S.invInfo=d||'bad';render()}).catch(()=>{S.invInfo='err';render()})}
+  const leave='<button class="btn" data-a="invLeave">'+(FAMILY?'Back to my family':'Start my own family instead')+'</button>';
+  if(x==='bad')return '<div class="joinv">'+img+'<h1>This invite has ended</h1><p>Invites work for 24 hours. Ask your family for a new one, then type the code here.</p>'+
+    '<input class="txt" id="inv-code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FOX-…"><button class="btn save" data-a="invCode">Use this code</button>'+leave+'</div>';
+  if(x==='err')return '<div class="joinv">'+img+'<h1>Couldn’t check the invite</h1><p>Check your internet, then try again.</p><button class="btn save" data-a="invRetry">Try again</button>'+leave+'</div>';
+  const n=x&&x.n?esc(x.n)+'’s':'a';
+  return '<div class="joinv">'+img+'<h1>Join '+n+' family on Goldfox</h1><p>Log feeds, sleep and diapers together. Someone in the family taps <b>Allow</b>, then you’re in.</p>'+
+    (FAMILY?'<p class="fine">This phone is in another family now. Joining moves it to this one.</p>':'')+
+    '<input class="txt" id="inv-name" type="text" maxlength="24" placeholder="Your name (so they know it’s you)" autocomplete="given-name" value="'+esc(S.me||'')+'">'+
+    '<button class="btn save" data-a="invAsk"'+(x&&x.f?'':' disabled')+'>'+(x?'Ask to join':'Checking the invite…')+'</button>'+
+    '<p class="fine" style="text-align:center">Invite code '+esc(code)+' · works for 24 hours</p>'+leave+'</div>';
+}
+Object.assign(ACT,{
+  setSec(v){if(!SET_TITLE[v])return;S.setSec=v;if(v==='fam')coachDid('inv2');S.famSw=false;render();try{scroller.scrollTop=0}catch(e){}},
+  setOpen(){S.setSec='';go('settings')},
+  coachX(v){if(COACH_K.indexOf(v)<0)return;const t=app.querySelector('.coachtip [data-v="'+v+'"]'),tip=t&&t.closest('.coachtip');
+    const done=()=>{lsSet('bl.ch.'+v,'1');if(v==='inv'){invTipSync()}render()};
+    if(tip){tip.classList.add('out');setTimeout(done,220)}else done()},
+  invTipGo(){lsSet('bl.ch.inv','1');invTipSync();S.setSec='';go('settings')},
+  tipsReset(){COACH_K.forEach(k=>{try{localStorage.removeItem('bl.ch.'+k)}catch(e){}});toast('First-time hints will show again.');render()},
+  async invNew(){
+    if(!FAMILY||!window.__mem)return ACT.famShare();
+    if(navigator.onLine===false)return toast('Needs internet to make an invite.',null,true);
+    let v=invMine();
+    if(!v){if(S.invBusy)return;S.invBusy=1;
+      try{v=await invCreate()}catch(e){console.warn(e);S.invBusy=0;return toast('Couldn’t make an invite. Check your internet and try again.',null,true)}
+      S.invBusy=0;render()}
+    const text=invMsg(v);
+    try{if(navigator.share){await navigator.share({text});return}}
+    catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError')return toast('Invite ready. Tap Invite someone again to send it.')}
+    try{await navigator.clipboard.writeText(text);toast('Invite copied. Paste it into WhatsApp or Messages.')}catch(e){prompt('Copy this invite:',text)}},
+  async invCopy(){const v=invMine();if(!v)return render();const text=invMsg(v);
+    try{await navigator.clipboard.writeText(text);toast('Invite copied.')}catch(e){prompt('Copy this invite:',text)}},
+  async invStop(){const v=invMine();if(!v)return render();
+    if(S.invStopAsk!==v.code){S.invStopAsk=v.code;toast('Tap Stop again to end this invite.');setTimeout(()=>{if(S.invStopAsk===v.code)S.invStopAsk=null},4000);return}
+    S.invStopAsk=null;
+    try{const {F,fs}=await invFb();await F.deleteDoc(F.doc(fs,'invites/'+v.code))}catch(e){console.warn(e);return toast('Couldn’t stop it. Check your internet.',null,true)}
+    lsSet('bl.inv','');render();toast('Invite stopped. Anyone who already joined stays in.')},
+  invRetry(){S.invInfo=null;S.invLook=0;render()},
+  invLeave(){S.invIn=null;S.invInfo=null;S.view=S.me?'home':nameView();render()},
+  invCode(){const el=document.getElementById('inv-code'),c=invNorm(el&&el.value);if(!c)return toast('That doesn’t look like an invite code.',null,true);S.invIn=c;ACT.invRetry()},
+  invAsk(){const x=S.invInfo;if(!x||!x.f)return;const el=document.getElementById('inv-name'),n=(el&&el.value||'').trim().slice(0,24);
+    if(!n){toast('Add your name first.',null,true);if(el)el.focus();return}
+    if(x.f===FAMILY){S.invIn=null;S.view='home';render();return toast('This phone is already in that family.')}
+    if(FAMILY){try{Object.keys(localStorage).filter(k=>k==='bl.memok'||k==='bl.inv').forEach(k=>localStorage.removeItem(k))}catch(e){}}
+    goFamily(x.f,n,false)}
+});
+/* stops this phone's invite (Delete our data, New family link) */
+function invKill(){const v=invMine();lsSet('bl.inv','');if(v)return invFb().then(({F,fs})=>F.deleteDoc(F.doc(fs,'invites/'+v.code))).catch(()=>{});return Promise.resolve()}
+
+Object.assign(VIEWS,{invjoin:invJoinView});
 /* ---------- Family & phones: no accounts. Each phone gets a hidden ID automatically (anonymous sign-in).
    Only phones in the family's list can use it; a new phone asks to join and someone already in taps Allow.
    Phones that were already using this family before this existed are let in automatically. ---------- */
@@ -7348,7 +7753,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='338';
+const VERSION='339';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

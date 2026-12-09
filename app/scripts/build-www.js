@@ -15,7 +15,7 @@ const cfg=fs.existsSync(cfgFile)?fs.readFileSync(cfgFile,'utf8').trim():'null';
 swap(/const FIREBASE_CONFIG=\{[\s\S]*?\};/,'const FIREBASE_CONFIG='+cfg+';   // from app/firebase-config.json','Firebase config');
 
 // 1b. database code bundled inside the app (no download at startup; more reliable on phones)
-swap(/const FB='https:\/\/www\.gstatic\.com\/firebasejs\/'\+V\+'\/';/,"const FB='./fb/';",'Firebase SDK location');
+swap(/const FB='https:\/\/www\.gstatic\.com\/firebasejs\/'\+V\+'\/';/g,"const FB='./fb/';",'Firebase SDK location');   // every place (the family log and invite codes)
 
 // 2. no web "check for a newer version" reload inside the app (updates come from the App Store)
 swap(/async function checkUpdate\(\)\{/,'async function checkUpdate(){return;','checkUpdate');
