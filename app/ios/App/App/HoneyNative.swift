@@ -52,19 +52,21 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
         let quick = (call.getObject("quick") ?? [:]) as [String: Any]
         let hub = (call.getObject("hub") ?? [:]) as [String: Any]
         let baby = call.getString("baby") ?? ""
+        var shown: [String: Any]? = hub.isEmpty ? nil : hub
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
             if !quick.isEmpty {
-                var c = HoneyQuick.config()
-                for (k, v) in quick { c[k] = v }
-                if !hub.isEmpty { c["hub"] = hub }
-                HoneyQuick.save(c)
+                // LOCK-FIX: right after a tap on the lock screen or a widget, the app's copy may not know about it yet
+                let r = GFLogic.fromApp(saved: HoneyQuick.config(), quick: quick, hub: shown, open: HoneyNativePlugin.appOpen(),
+                                        now: Date().timeIntervalSince1970 * 1000)
+                HoneyQuick.save(r.saved)
+                shown = r.show
             }
             GFLive.watch()
             Task { await HoneyQuick.patchDevice([:]) }   // sends any card address that was waiting (does nothing otherwise)
         }
         #endif
-        GFShare.put(quick: quick.isEmpty ? nil : quick, hub: hub.isEmpty ? nil : hub, baby: baby)
+        GFShare.put(quick: quick.isEmpty ? nil : quick, hub: shown, baby: baby)
         call.resolve(["ok": true, "shared": GFShare.group != nil])
     }
 
@@ -85,13 +87,18 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
             let items = call.getArray("items", JSObject.self) ?? []
             var wanted: [String: JSObject] = [:]
             for item in items { if let k = item["kind"] as? String { wanted[k] = item } }
-            // quick-add settings (family, name, what one tap logs) for the lock-screen grid buttons
+            // quick-add settings (family, name, what one tap logs) for the lock-screen grid buttons.
+            // LOCK-FIX: a tap on the card wakes the app in the background, and its page then sends its own (older) card:
+            // for a short while after a tap, that copy no longer undoes what the tap showed (show == nil: leave the card alone)
+            var hubCard: HoneyActivityAttributes.Hub? = nil, keepCard = false, hubStale: Date? = nil
             if let hub = wanted["hub"], let q = hub["quick"] as? JSObject {
-                var c = q as [String: Any]
-                if let h = hub["hub"] as? JSObject { c["hub"] = h as [String: Any] }
-                HoneyQuick.save(c)
+                let r = GFLogic.fromApp(saved: HoneyQuick.config(), quick: q as [String: Any], hub: (hub["hub"] as? JSObject).map { $0 as [String: Any] },
+                                        open: HoneyNativePlugin.appOpen(), now: Date().timeIntervalSince1970 * 1000)
+                HoneyQuick.save(r.saved)
+                if let s = r.show { hubCard = HoneyQuick.hubState(s); hubStale = HoneyQuick.staleFor(s) } else { keepCard = true }
             }
             GFLive.watch()
+            let card = hubCard, keep = keepCard, cardStale = hubStale
             Task {
                 for activity in Activity<HoneyActivityAttributes>.activities {
                     // swiped away or timed out (iPhone ends them after ~8 h): clear it so a fresh one starts
@@ -100,7 +107,13 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
                         continue
                     }
                     if let w = wanted[activity.attributes.kind] {
-                        await activity.update(ActivityContent(state: HoneyNativePlugin.state(w), staleDate: nil))
+                        if activity.attributes.kind == "hub" && keep {
+                            // just tapped: the tap's own card stays
+                        } else {
+                            var st = HoneyNativePlugin.state(w)
+                            if activity.attributes.kind == "hub", let h = card { st.hub = h }
+                            await activity.update(ActivityContent(state: st, staleDate: activity.attributes.kind == "hub" ? cardStale : nil))
+                        }
                         wanted.removeValue(forKey: activity.attributes.kind)
                     } else {
                         await activity.end(nil, dismissalPolicy: .immediate)
@@ -122,7 +135,9 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 for kind in kinds {
                     guard let w = wanted[kind] else { continue }
                     let attrs = HoneyActivityAttributes(kind: kind, babyName: (w["baby"] as? String) ?? "")
-                    let content = ActivityContent(state: HoneyNativePlugin.state(w), staleDate: nil)
+                    var st = HoneyNativePlugin.state(w)
+                    if kind == "hub", let h = card { st.hub = h }
+                    let content = ActivityContent(state: st, staleDate: nil)
                     // LIVE-B: hub cards get a push address so the other phone's entries can update them;
                     // if this phone can't get one, start it the old way (it still works, just not from the other phone)
                     do {
@@ -146,6 +161,12 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         #endif
         call.resolve()
+    }
+
+    /// the app is on screen (not only woken in the background by a tap on the lock screen or a widget)
+    static func appOpen() -> Bool {
+        if Thread.isMainThread { return UIApplication.shared.applicationState != .background }
+        return DispatchQueue.main.sync { UIApplication.shared.applicationState != .background }
     }
 
     #if canImport(ActivityKit)

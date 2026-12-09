@@ -80,6 +80,14 @@ jobs:
           sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version
 
+      - name: Lock-screen tap tests (the rules behind lock-screen and widget buttons)
+        run: |
+          D="$RUNNER_TEMP/locktests"; mkdir -p "$D"
+          { echo 'import Foundation'; sed -n '/LOGIC-BEGIN/,/LOGIC-END/p' ios/App/App/HoneyActivity.swift; } > "$D/logic.swift"
+          cp ../tests/swift/main.swift "$D/main.swift"
+          xcrun swiftc -O -o "$D/run" "$D/logic.swift" "$D/main.swift"
+          "$D/run"
+
       - name: Is the Apple upload key set up?
         id: keys
         run: |

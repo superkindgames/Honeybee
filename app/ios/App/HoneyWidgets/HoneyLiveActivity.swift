@@ -91,7 +91,8 @@ private struct QuickButton<Label: View>: View {
     @ViewBuilder let label: () -> Label
     var body: some View {
         if #available(iOS 17.0, *) {
-            Button(intent: QuickAddIntent(kind: kind, cfg: cfg)) { label() }.buttonStyle(.plain)
+            // LOCK-FIX: iPhone's own "working on it" shimmer from the tap until the card has changed, so a tap always shows it took
+            Button(intent: QuickAddIntent(kind: kind, cfg: cfg)) { label().invalidatableContent() }.buttonStyle(.plain)
         } else {
             Link(destination: URL(string: "honeybee://add/\(kind)")!) { label() }
         }
@@ -419,7 +420,7 @@ private struct HubView: View {
         // choices left open close by themselves after a few seconds (the card is marked stale): all buttons again
         let h: HoneyActivityAttributes.Hub = {
             var x = ctx.state.hub ?? HoneyActivityAttributes.Hub(feedLbl: "Feed", diaperLbl: "Diaper", pumpLbl: "Pump")
-            if ctx.isStale && x.chosen == nil { x.pick = nil }
+            if ctx.isStale { x.pick = nil; x.chosen = nil }   // LOCK-FIX: a choice still "saving" can't stay stuck either
             return x
         }()
         let note: (String) -> String? = { k in h.flashKind == k ? h.flash : nil }
@@ -590,8 +591,10 @@ struct GFProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<GFEntry>) -> Void) {
         Task {
             var o = GFShare.load()
-            // top up with the family's latest times (never saved back: the app's copy stays the source)
-            if let now = await GFProvider.fetchNow(o["q"] as? [String: Any] ?? [:]) {
+            // top up with the family's latest times (never saved back: the app's copy stays the source).
+            // LOCK-FIX: not right after this phone changed them (a tap here, or the app just open): redraw at once
+            let fresh = Date().timeIntervalSince1970 * 1000 - ((o["hubAt"] as? NSNumber)?.doubleValue ?? 0) < 120_000
+            if !fresh, let now = await GFProvider.fetchNow(o["q"] as? [String: Any] ?? [:]) {
                 o["hub"] = GFShare.merged(o["hub"] as? [String: Any] ?? [:], now: now, hubAt: o["hubAt"])
             }
             let s = GFSnap.from(o), start = Date()
@@ -624,7 +627,7 @@ struct GFProvider: TimelineProvider {
 private func gfSince(_ d: Date?, _ now: Date) -> String {
     guard let d = d else { return "–" }
     let m = max(0, Int(now.timeIntervalSince(d) / 60)), h = m / 60
-    return h > 0 ? "\(h)h \(String(format: "%02d", m % 60))m" : "\(m)m"
+    return h > 0 ? "\(h)h \(String(format: "%02d", m % 60))m" : m == 0 ? "Now" : "\(m)m"   // "Now": the tap just logged it
 }
 /// "0:42" for a running sleep
 private func gfClock(_ d: Date, _ now: Date) -> String {
@@ -759,7 +762,7 @@ private struct GFTap<Label: View>: View {
     @ViewBuilder let label: () -> Label
     var body: some View {
         if #available(iOS 17.0, *) {
-            Button(intent: QuickAddIntent(kind: kind, cfg: "")) { label() }.buttonStyle(.plain)
+            Button(intent: QuickAddIntent(kind: kind, cfg: "")) { label().invalidatableContent() }.buttonStyle(.plain)
         } else {
             Link(destination: URL(string: "honeybee://add/\(kind)")!) { label() }
         }

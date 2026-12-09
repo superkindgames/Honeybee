@@ -67,23 +67,8 @@ enum GFShare {
         reload()
         onChange?(o)
     }
-    /// the family's latest times (from meta/now or a silent push) folded into the widgets' copy: only ever moves forward,
-    /// except a time the family program corrected (fx…, LIVE-FIX) after the app last gave its own: that one is taken as it is
     static func merged(_ hub: [String: Any], now: [String: Any], hubAt: Any? = nil) -> [String: Any] {
-        func n(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
-        func fixed(_ k: String) -> Bool { n(now[k]) > n(hubAt) }
-        var h = hub
-        for (k, f) in [("feedAt", "fxFeed"), ("diaperAt", "fxDiaper"), ("pumpAt", "fxPump")] {
-            let v = fixed(f) ? n(now[k]) : max(n(h[k]), n(now[k]))
-            if v > 0 { h[k] = NSNumber(value: v) } else if fixed(f) { h[k] = nil }
-        }
-        let fs = fixed("fxSleep")
-        let s = fs ? n(now["sleepStart"]) : max(n(h["sleepAt"]), n(now["sleepStart"])), w = fs ? n(now["wakeAt"]) : max(n(h["wakeAt"]), n(now["wakeAt"]))
-        if s > w { h["sleepAt"] = NSNumber(value: s) } else { h["sleepAt"] = nil }
-        if w > 0 { h["wakeAt"] = NSNumber(value: w) } else if fs { h["wakeAt"] = nil }
-        // sleep changed elsewhere: old nap window no longer fits
-        if s > max(n(hub["sleepAt"]), n(hub["wakeAt"])) || w > n(hub["wakeAt"]) || (fs && w != n(hub["wakeAt"])) { h["napFrom"] = nil; h["napTo"] = nil }
-        return h
+        GFLogic.merged(hub, now: now, hubAt: hubAt)
     }
     static func mergeNow(_ now: [String: Any]) {
         var o = load()
@@ -98,6 +83,87 @@ enum GFShare {
         #endif
     }
 }
+
+// LOGIC-BEGIN: plain rules behind a lock-screen tap, with no phone parts, so the build machine can test them
+// before every build (tests/swift/main.swift). Keep everything between these two lines Foundation-only.
+/// LOCK-FIX: what a tap on the lock screen or a widget keeps, merges and shows.
+enum GFLogic {
+    /// after a tap here, this phone's own card wins over older copies from the app for this long:
+    /// while the app was only woken in the background by the tap (its page may still hold old data)…
+    static let holdBackground: Double = 60_000
+    /// …and once the app is open (its page catches up within a few seconds)
+    static let holdOpen: Double = 15_000
+    /// only what a button needs to save on its own: never the sign-in, never this phone's tap memory
+    static let cardKeys = ["project", "apiKey", "family", "me", "dev", "tpl", "napId", "bf"]
+    static func cardCfg(_ c: [String: Any]) -> String {
+        var o: [String: Any] = [:]
+        for k in cardKeys { if let v = c[k], !(v is NSNull) { o[k] = v } }
+        guard let d = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "" }
+        return String(decoding: d, as: UTF8.self)
+    }
+    /// the same kind tapped again this soon is the same tap (double tap, slow screen): never logged twice
+    static func repeatGap(_ key: String) -> Int64 { key == "sleep" ? 6000 : 20000 }
+    static func isRepeat(_ key: String, ms: Int64, last: [String: Any]) -> Bool {
+        let prev = (last[key] as? NSNumber)?.int64Value ?? 0
+        return prev > 0 && ms - prev >= 0 && ms - prev < repeatGap(key)
+    }
+    /// what a tap here changes on the card that the app's copy can't know about yet
+    static let mineKeys = ["flash", "flashKind", "pick", "pickAt", "chosen", "feedType", "bfSide", "bfL", "bfR", "bfSeg", "bfAt"]
+    static func n(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
+    /// the family's latest times (from meta/now or a silent push) folded into the widgets' copy: only ever moves forward,
+    /// except a time the family program corrected (fx…, LIVE-FIX) after the app last gave its own: that one is taken as it is
+    static func merged(_ hub: [String: Any], now: [String: Any], hubAt: Any? = nil) -> [String: Any] {
+        func fixed(_ k: String) -> Bool { n(now[k]) > n(hubAt) }
+        var h = hub
+        for (k, f) in [("feedAt", "fxFeed"), ("diaperAt", "fxDiaper"), ("pumpAt", "fxPump")] {
+            let v = fixed(f) ? n(now[k]) : max(n(h[k]), n(now[k]))
+            if v > 0 { h[k] = NSNumber(value: v) } else if fixed(f) { h[k] = nil }
+        }
+        let fs = fixed("fxSleep")
+        let s = fs ? n(now["sleepStart"]) : max(n(h["sleepAt"]), n(now["sleepStart"])), w = fs ? n(now["wakeAt"]) : max(n(h["wakeAt"]), n(now["wakeAt"]))
+        if s > w { h["sleepAt"] = NSNumber(value: s) } else { h["sleepAt"] = nil }
+        if w > 0 { h["wakeAt"] = NSNumber(value: w) } else if fs { h["wakeAt"] = nil }
+        // sleep changed elsewhere: old nap window no longer fits
+        if s > max(n(hub["sleepAt"]), n(hub["wakeAt"])) || w > n(hub["wakeAt"]) || (fs && w != n(hub["wakeAt"])) { h["napFrom"] = nil; h["napTo"] = nil }
+        return h
+    }
+    /// a card from the app that may not know yet what was just tapped here: times only move forward, and this
+    /// phone's own state (choices, ✓, breastfeeding) stays as the tap left it
+    static func keepMine(_ incoming: [String: Any], mine: [String: Any]) -> [String: Any] {
+        var t: [String: Any] = [:]
+        for k in ["feedAt", "diaperAt", "pumpAt", "wakeAt"] { if let v = mine[k] { t[k] = v } }
+        if let v = mine["sleepAt"] { t["sleepStart"] = v }
+        var h = merged(incoming, now: t)
+        for k in mineKeys { h[k] = mine[k] }
+        return h
+    }
+    /// The app sent its settings and its card. Returns what to save, and which card to show
+    /// (nil: leave the card as the last tap left it). `open`: the app is on screen, not just woken by a tap.
+    static func fromApp(saved: [String: Any], quick q: [String: Any], hub: [String: Any]?, open: Bool, now: Double) -> (saved: [String: Any], show: [String: Any]?) {
+        let at = n(saved["recentAt"]), age = now - at
+        let busy = at > 0 && age >= 0 && age < (open ? holdOpen : holdBackground)
+        var c = saved
+        for (k, v) in q where !(busy && (k == "napId" || k == "bf")) { c[k] = v }
+        if !busy && q["bf"] == nil { c["bf"] = nil }     // breastfeeding ended in the app
+        guard let h = hub, !h.isEmpty else { return (c, nil) }
+        if busy && !open { return (c, nil) }
+        let show = busy ? keepMine(h, mine: saved["hub"] as? [String: Any] ?? [:]) : h
+        c["hub"] = show
+        return (c, show)
+    }
+}
+
+/// one tap at a time: a second tap waits for the first one to finish (two taps used to read and save the same settings at once)
+actor GFQueue {
+    private var tail: Task<Void, Never>?
+    func run(_ job: @escaping @Sendable () async -> Void) async {
+        let prev = tail
+        let t = Task { await prev?.value; await job() }
+        tail = t
+        await t.value
+    }
+}
+// LOGIC-END
 #if canImport(ActivityKit)
 import ActivityKit
 
@@ -180,14 +246,21 @@ enum HoneyQuick {
     }
 
     static var lastErr = ""
-    static var idTok = "", idExp = Date.distantPast
+    static var idTok = "", idExp = Date.distantPast, idFor = ""
     /// A short-lived pass for this phone (made from the sign-in the app saved), so lock-screen saves count as this phone.
+    /// LOCK-FIX: kept in this phone's private storage until it runs out, so a tap that wakes the app doesn't first wait for a new one.
+    static let tokKey = "hb.tok"
     static func idToken(_ c: [String: Any]) async -> String? {
-        let cached: String? = gfLocked { !idTok.isEmpty && idExp > Date().addingTimeInterval(120) ? idTok : nil }
+        let r = (c["refresh"] as? String) ?? "", who = String(r.suffix(24))
+        let cached: String? = gfLocked {
+            if idTok.isEmpty, let o = UserDefaults.standard.dictionary(forKey: tokKey), let t = o["t"] as? String,
+               let e = o["e"] as? Double, let f = o["f"] as? String { idTok = t; idExp = Date(timeIntervalSince1970: e); idFor = f }
+            return !idTok.isEmpty && idFor == who && idExp > Date().addingTimeInterval(120) ? idTok : nil
+        }
         if let t = cached { return t }
-        guard let r = c["refresh"] as? String, !r.isEmpty, let k = c["apiKey"] as? String,
+        guard !r.isEmpty, let k = c["apiKey"] as? String,
               let u = URL(string: "https://securetoken.googleapis.com/v1/token?key=\(k)") else { return nil }
-        var req = URLRequest(url: u); req.httpMethod = "POST"
+        var req = URLRequest(url: u); req.httpMethod = "POST"; req.timeoutInterval = 8
         req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         let enc = r.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? r
         req.httpBody = "grant_type=refresh_token&refresh_token=\(enc)".data(using: .utf8)
@@ -195,7 +268,8 @@ enum HoneyQuick {
               let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
               let t = o["id_token"] as? String else { return nil }
         let exp = Date().addingTimeInterval(Double((o["expires_in"] as? String) ?? "3600") ?? 3600)
-        gfLocked { idTok = t; idExp = exp }
+        gfLocked { idTok = t; idExp = exp; idFor = who }
+        UserDefaults.standard.set(["t": t, "e": exp.timeIntervalSince1970, "f": who] as [String: Any], forKey: tokKey)
         return t
     }
     static func write(_ c: [String: Any], id: String, fields: [String: Any], mask: [String]? = nil) async -> Bool {
@@ -207,7 +281,7 @@ enum HoneyQuick {
         if mask != nil { q.append(URLQueryItem(name: "currentDocument.exists", value: "true")) }
         comp.queryItems = q
         var req = URLRequest(url: comp.url!)
-        req.httpMethod = "PATCH"
+        req.httpMethod = "PATCH"; req.timeoutInterval = 8   // a slow network says so within seconds (was up to a minute)
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let t = await idToken(c) { req.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["fields": fields.mapValues { value($0) }])
@@ -217,51 +291,54 @@ enum HoneyQuick {
         return code < 300
     }
 
-    /// One quick add per kind at a time: remembers when each kind was last tapped (checked and saved under a lock,
-    /// so taps that arrive together can't both get through). Feeds, diapers and pumping: 20 s; sleep start/stop: 6 s.
-    static let tapLock = NSLock()
-    static func isRepeat(_ key: String, ms: Int64, into c: inout [String: Any]) -> Bool {
-        tapLock.lock(); defer { tapLock.unlock() }
-        var saved = config()
-        var last = saved["lastQ"] as? [String: Any] ?? [:]
-        let prev = (last[key] as? NSNumber)?.int64Value ?? 0
-        if ms - prev >= 0 && ms - prev < (key == "sleep" ? 6000 : 20000) { return true }
-        last[key] = NSNumber(value: ms); saved["lastQ"] = last; save(saved)
-        c["lastQ"] = last
-        return false
-    }
-
     static func clock(_ d: Date) -> String {
         let f = DateFormatter(); f.timeStyle = .short; f.dateStyle = .none
         return f.string(from: d)
     }
 
+    /// LOCK-FIX: taps run one at a time, in the order they were made (a second tap waits for the first to finish)
+    static let queue = GFQueue()
     static func run(_ kind: String, cfg: String = "") async {
+        await queue.run { await runOne(kind, cfg: cfg) }
+    }
+
+    static func runOne(_ kind: String, cfg: String) async {
         var c = config()
         // the button carries its own copy of the settings, so saving works even if this phone's copy is missing
         if let d = cfg.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
             let mine = !((c["family"] as? String) ?? "").isEmpty
-            for (k, v) in o where !mine || c[k] == nil { c[k] = v }
+            for (k, v) in o where GFLogic.cardKeys.contains(k) && (!mine || c[k] == nil) { c[k] = v }
         }
         let now = Date(), ms = Int64(now.timeIntervalSince1970 * 1000)
+        // for a short while, older copies of the card from the app can't undo what this tap shows
+        c["recentAt"] = NSNumber(value: ms)
         var hub = c["hub"] as? [String: Any] ?? [:]
-        let me = (c["me"] as? String) ?? ""
+        let me = (c["me"] as? String) ?? "", dev = (c["dev"] as? String) ?? ""
         let part = kind.split(separator: ":").map(String.init)
+        /// save, then show the card as it is now (first right away, then again once saved)
+        func show() async {
+            hub["cfg"] = GFLogic.cardCfg(c)
+            c["hub"] = hub
+            save(c)
+            await refresh(hub)
+        }
         // choices left open (the screen went dark) close by themselves: the card already shows the main grid again
-        if hub["pick"] != nil, ms - ((hub["pickAt"] as? NSNumber)?.int64Value ?? 0) > Int64(pickOpen * 1000), hub["chosen"] == nil { hub["pick"] = nil; hub["pickAt"] = nil }
+        if hub["pick"] != nil, ms - ((hub["pickAt"] as? NSNumber)?.int64Value ?? 0) > Int64(pickOpen * 1000) { hub["pick"] = nil; hub["pickAt"] = nil }
+        hub["chosen"] = nil
         // "pick:feed" opens a card's choices, "pick:none" closes them (nothing is logged)
         if part.first == "pick" {
             let p = part.count > 1 ? part[1] : "none"
             if p == "none" { hub["pick"] = nil; hub["pickAt"] = nil } else { hub["pick"] = p; hub["pickAt"] = NSNumber(value: ms) }
             hub["flash"] = nil
-            c["hub"] = hub; save(c); await refresh(hub)
+            await show()
             return
         }
         // Feed card tabs: "ftype:formula" / "ftype:breastmilk" switch the type (nothing is logged)
         if part.first == "ftype" {
             hub["feedType"] = part.count > 1 ? part[1] : "formula"
+            hub["pickAt"] = NSNumber(value: ms)   // still choosing: keep the choices open
             hub["flash"] = nil
-            c["hub"] = hub; save(c); await refresh(hub)
+            await show()
             return
         }
         // breastfeeding: "bf:L" / "bf:R" switch side, "bf:done" ends the feed
@@ -279,39 +356,38 @@ enum HoneyQuick {
                 for k in ["bfSide", "bfL", "bfR", "bfSeg", "bfAt"] { hub[k] = nil }
                 hub["feedAt"] = bf["at"] ?? NSNumber(value: ms)
                 hub["flash"] = "✓ Logged \(clock(now)) · tap to edit"; hub["flashKind"] = "feed"; hub["pick"] = nil
-                await refresh(hub)
+                await show()
                 ok = await write(c, id: id, fields: ["l": NSNumber(value: l), "r": NSNumber(value: r), "end": NSNumber(value: ms), "segAt": NSNull()], mask: ["l", "r", "end", "segAt"])
                 if ok { c["bf"] = nil }
             } else {
                 hub["bfSide"] = action; hub["bfL"] = NSNumber(value: l); hub["bfR"] = NSNumber(value: r); hub["bfSeg"] = NSNumber(value: ms)
                 hub["flash"] = nil; hub["pick"] = nil
-                await refresh(hub)
+                await show()
                 ok = await write(c, id: id, fields: ["l": NSNumber(value: l), "r": NSNumber(value: r), "side": action, "segAt": NSNumber(value: ms)], mask: ["l", "r", "side", "segAt"])
                 if ok { bf["l"] = NSNumber(value: l); bf["r"] = NSNumber(value: r); bf["side"] = action; bf["segAt"] = NSNumber(value: ms); c["bf"] = bf }
             }
             if !ok { hub = before; hub["flash"] = "Couldn’t save (\(gfLocked { lastErr })) · open app"; hub["flashKind"] = "feed" }
-            var keep = c; keep["hub"] = nil
-            if let d = try? JSONSerialization.data(withJSONObject: keep), let t = String(data: d, encoding: .utf8) { hub["cfg"] = t }
-            c["hub"] = hub
-            save(c)
-            await refresh(hub)
+            await show()
             return
         }
         var key = part.first ?? kind
         if !["sleep", "feed", "diaper", "pump"].contains(key) { key = "diaper" }
-        // a second tap on the same kind within a few seconds (slow lock screen, double tap) never logs it twice
-        if isRepeat(key, ms: ms, into: &c) {
-            hub["chosen"] = nil; hub["pick"] = nil
+        // a second tap on the same kind within a few seconds (double tap, slow screen) never logs it twice
+        var last = c["lastQ"] as? [String: Any] ?? [:]
+        if GFLogic.isRepeat(key, ms: ms, last: last) {
+            hub["pick"] = nil; hub["pickAt"] = nil
             hub["flash"] = "✓ Already logged · tap to edit"; hub["flashKind"] = key
-            c["hub"] = hub; save(c); await refresh(hub)
+            await show()
             return
         }
+        last[key] = NSNumber(value: ms); c["lastQ"] = last
         let before = hub
         // sleep: the button says what it means ("sleep:wake" / "sleep:start"); older cards send "sleep", then the card's own state decides
         let napOpen = key == "sleep" && (part.count > 1 ? part[1] == "wake" : (!((c["napId"] as? String) ?? "").isEmpty || hub["sleepAt"] != nil))
-        // 1) show it on the lock screen straight away (feels instant), then save in the background
+        // 1) show it on the lock screen straight away (feels instant), then save
         if key == "sleep" {
             if napOpen { hub["sleepAt"] = nil; hub["wakeAt"] = NSNumber(value: ms) } else { hub["sleepAt"] = NSNumber(value: ms) }
+            hub["napFrom"] = nil; hub["napTo"] = nil
         } else {
             hub[key + "At"] = NSNumber(value: ms)
         }
@@ -322,11 +398,11 @@ enum HoneyQuick {
         } else {
             hub["flash"] = "✓ Logged \(clock(now)) · tap to edit"
             hub["flashKind"] = key
-            hub["pick"] = nil
+            hub["pick"] = nil; hub["pickAt"] = nil
         }
-        await refresh(hub)
+        await show()
         let shownAt = Date()
-        // 2) save to the family log
+        // 2) save to the family log (marked as this phone's, so the family program doesn't send this phone its own entry back)
         var ok = false
         if key == "sleep" {
             // a baby sleeps once at a time: look at the family's running sleeps first (any phone started them)
@@ -348,7 +424,9 @@ enum HoneyQuick {
                 hub["flash"] = "✓ Already sleeping since \(clock(Date(timeIntervalSince1970: running.1 / 1000)))"; hub["flashKind"] = "sleep"
             } else {
                 let id = newId()
-                ok = await write(c, id: id, fields: ["cat": "nap", "at": NSNumber(value: ms), "by": me, "end": NSNull(), "quick": true])
+                var f: [String: Any] = ["cat": "nap", "at": NSNumber(value: ms), "by": me, "end": NSNull(), "quick": true]
+                if !dev.isEmpty { f["dev"] = dev }
+                ok = await write(c, id: id, fields: f)
                 if ok { c["napId"] = id }
             }
         } else {
@@ -360,28 +438,26 @@ enum HoneyQuick {
             if key == "diaper" { f["size"] = "m" }   // quick adds are always a normal (medium) diaper
             if key == "pump", part.count >= 2, let ml = Int(part[1]) { f["ml"] = NSNumber(value: ml) }
             f["cat"] = cat; f["at"] = NSNumber(value: ms); f["by"] = me; f["quick"] = true
+            if !dev.isEmpty { f["dev"] = dev }
             ok = await write(c, id: newId(), fields: f)
         }
         if picked && ok {
-            let wait = 0.8 - Date().timeIntervalSince(shownAt)      // keep the green ✓ up long enough to see
+            let wait = 0.6 - Date().timeIntervalSince(shownAt)      // keep the green ✓ up long enough to see
             if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
-            hub["chosen"] = nil; hub["pick"] = nil
+            hub["chosen"] = nil; hub["pick"] = nil; hub["pickAt"] = nil
             hub["flash"] = "✓ Logged \(clock(now)) · tap to edit"
             hub["flashKind"] = key
             if key == "feed", part.count >= 3 { hub["feedType"] = part[1] }
         }
-        // 3) if saving failed, put the card back the way it was and say why
+        // 3) if saving failed, put the card back the way it was, say so, and let the next tap try again
         if !ok {
             hub = before
-            hub["flash"] = "Couldn’t save (\(gfLocked { lastErr })) · open app"
+            hub["flash"] = "Couldn’t save (\(gfLocked { lastErr })) · tap to try again"
             hub["flashKind"] = key
-            hub["pick"] = nil
+            hub["pick"] = nil; hub["pickAt"] = nil; hub["chosen"] = nil
+            last[key] = nil; c["lastQ"] = last
         }
-        var keep = c; keep["hub"] = nil
-        if let d = try? JSONSerialization.data(withJSONObject: keep), let t = String(data: d, encoding: .utf8) { hub["cfg"] = t }
-        c["hub"] = hub
-        save(c)
-        await refresh(hub)
+        await show()
     }
 
     /// the family's running sleeps (any phone): [(id, start ms)], earliest first; only those within 24 h of the newest
@@ -471,16 +547,21 @@ enum HoneyQuick {
 
     /// how long a card's choices (Feed amounts, Pee / Poop / Both…) stay open before the main grid comes back
     static let pickOpen: TimeInterval = 10
-    static func refresh(_ h: [String: Any]) async {
-        GFShare.put(quick: nil, hub: h, baby: nil)   // widgets follow the lock-screen card
-        // choices open: the card is marked "old" after a few seconds and then shows the main grid by itself,
-        // so after the screen goes dark the next look shows all the buttons again (no waiting menu)
-        let open = h["pick"] != nil && h["chosen"] == nil
+    static func staleFor(_ h: [String: Any]) -> Date? {
         let pickAt = (h["pickAt"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) } ?? Date()
-        for a in Activity<HoneyActivityAttributes>.activities where a.attributes.kind.hasPrefix("hub") {
-            let st = HoneyActivityAttributes.ContentState(title: "", startedAt: Date(), side: nil, hub: hubState(h))
-            await a.update(ActivityContent(state: st, staleDate: open ? pickAt.addingTimeInterval(pickOpen) : nil))
+        return h["chosen"] != nil ? Date().addingTimeInterval(15) : h["pick"] != nil ? pickAt.addingTimeInterval(pickOpen) : nil
+    }
+    static func refresh(_ h: [String: Any]) async {
+        // choices open: the card is marked "old" after a few seconds and then shows the main grid by itself,
+        // so after the screen goes dark the next look shows all the buttons again (no waiting menu).
+        // LOCK-FIX: a choice still saving (green ✓) gets the same safety net, so it can never stay stuck
+        let stale = staleFor(h)
+        let st = HoneyActivityAttributes.ContentState(title: "", startedAt: Date(), side: nil, hub: hubState(h))
+        // the lock-screen card first (what the person is looking at), then the widgets
+        for a in Activity<HoneyActivityAttributes>.activities where a.attributes.kind.hasPrefix("hub") && a.activityState != .ended && a.activityState != .dismissed {
+            await a.update(ActivityContent(state: st, staleDate: stale))
         }
+        GFShare.put(quick: nil, hub: h, baby: nil)
     }
 }
 
