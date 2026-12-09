@@ -23,6 +23,20 @@ const clean = s => String(s || '').split('\n').filter(l => !/@|Incident Identifi
   const apps = await get('/v1/apps?filter[bundleId]=' + BUNDLE);
   const app = apps && apps.data && apps.data[0];
   if (!app) return console.log('App not found');
+  // latest builds: finished processing? expired? ready for testers? (no names or emails)
+  const builds = await get('/v1/builds?filter[app]=' + app.id + '&sort=-uploadedDate&limit=4&include=buildBetaDetail,preReleaseVersion');
+  if (builds && builds.data) {
+    const inc = {}; for (const x of builds.included || []) inc[x.type + x.id] = x.attributes || {};
+    console.log('======== latest builds');
+    for (const b of builds.data) {
+      const a = b.attributes || {}, r = b.relationships || {};
+      const bd = r.buildBetaDetail && r.buildBetaDetail.data ? inc['buildBetaDetails' + r.buildBetaDetail.data.id] || {} : {};
+      const pv = r.preReleaseVersion && r.preReleaseVersion.data ? inc['preReleaseVersions' + r.preReleaseVersion.data.id] || {} : {};
+      console.log('build ' + a.version + ' (version ' + (pv.version || '?') + ') uploaded ' + a.uploadedDate + ' · processing: ' + a.processingState +
+        ' · expired: ' + a.expired + ' · encryption answered: ' + (a.usesNonExemptEncryption != null) + ' · min iOS ' + a.minOsVersion +
+        ' · internal: ' + (bd.internalBuildState || '?') + ' · external: ' + (bd.externalBuildState || '?'));
+    }
+  }
   const subs = await get('/v1/apps/' + app.id + '/betaFeedbackCrashSubmissions?limit=8&sort=-createdDate');
   if (!subs || !subs.data || !subs.data.length) return console.log('No crash reports found.');
   for (const s of subs.data) {
