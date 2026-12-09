@@ -817,6 +817,12 @@ html.bg #achban *{animation-play-state:paused!important}
 .hgo{width:100%;margin-top:4px;padding:8px;border-radius:12px;background:none;border:0;color:var(--gold-deep);font-weight:900;font-size:14px;text-align:center}
 .track{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
 .fill{height:100%;border-radius:999px;background:var(--c)}
+.bfsplit{display:flex;gap:2px}.bfsplit i{display:block;height:100%}.bfsplit .bl{background:var(--c)}.bfsplit .br{background:var(--cs)}
+.bflr{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted);margin-top:-2px}
+.bfres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.bfres button{min-height:72px;border-radius:20px;border:2px solid var(--c);background:var(--card);color:var(--c);font:inherit;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer}
+.bfres button.on{background:var(--c);color:var(--on)}
+.bfres small{font-size:12px;font-weight:800;opacity:.9;margin-top:4px}
 .met{color:var(--sel);font-weight:900}
 .fine{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
 .form{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
@@ -2874,12 +2880,18 @@ const VIEWS={
     h+='<div class="dnav"><button class="dab" data-a="goalStep" data-v="1"'+(day>=maxBack?' disabled':'')+' aria-label="Earlier day">‹</button>'+
       '<div class="dmid"><b'+(day>=2?' class="dt"':'')+'>'+(day===0?'Today':day===1?'Yesterday':esc(dfull))+'</b><small>'+(day<2?esc(dfull):day+' days ago')+'</small>'+(day>0?'<button class="dtoday" data-a="goalDay" data-v="0">Today ›</button>':'')+'</div>'+
       '<button class="dab" data-a="goalStep" data-v="-1"'+(day===0?' disabled':'')+' aria-label="Later day">›</button></div><div class="meters">';
-    const bfMin=mm(bfs.reduce((a,e)=>{const t=bfTimes(e);return a+t.L+t.R},0));
-    const feedsMeter=meter('feeding',ICON.breastmilk,'Feeds',g.feeds.min+'–'+g.feeds.max+' a day'+(mostlyBF?' · breastfeeds and bottles':' · usually '+g.perFeed+' each'),feeds.length,'feeds',feeds.length/g.feeds.min,feeds.length>=g.feeds.min,'feeds')+(bfs.length?'':'');
-    const milkMeter=(g.ml?meter('feeding',ICON.feeding,'Milk from bottles',(mostlyBF?'Bottles only · breastfeeds aren’t measured in '+unitName():'Goal '+amtNum(g.ml.min)+'–'+amt(g.ml.max)+' a day')+(bfs.length?' · + '+pl(bfs.length,'breastfeed')+' ('+dur(bfMin)+')':''),amtNum(ml),unitName(),mostlyBF?0:ml/g.ml.min,!mostlyBF&&ml>=g.ml.min,'milk')
-           :meter('feeding',ICON.feeding,'Milk','Add a weight in Growth for a daily milk goal'+(bfs.length?' · + '+pl(bfs.length,'breastfeed'):''),amtNum(ml),unitName(),0,false,'milk'));
+    const nBot=feeds.length-bfs.length,pumped=feeds.reduce((a,e)=>a+(e.type==='breastmilk'?(+e.ml||0):0),0);
+    const feedsMeter=meter('feeding',ICON.breastmilk,'Feeds',g.feeds.min+'–'+g.feeds.max+' a day'+(bfs.length&&nBot?' · '+pl(nBot,'bottle')+', '+pl(bfs.length,'breastfeed'):mostlyBF?' · breastfeeds':' · usually '+g.perFeed+' each'),feeds.length,'feeds',feeds.length/g.feeds.min,feeds.length>=g.feeds.min,'feeds');
+    // BFM-A: breastfeeds get their own card: time at the breast, left / right split, last side (no guessed ml)
+    const bfL=mm(bfs.reduce((a,e)=>a+bfTimes(e).L,0)),bfR=mm(bfs.reduce((a,e)=>a+bfTimes(e).R,0)),bfTot=bfL+bfR,bfLast=bfs[0];
+    const bfOn=bfs.length>0||store.events.some(e=>isBF(e)&&e.at>=s0-7*864e5&&e.at<s1);
+    const bfMeter=bfOn?'<div class="meter c-feeding bfm" role="button" tabindex="0" data-a="mHist" data-v="bf" aria-label="Breastfeeding: see past days"><div class="mh"><span class="ic">'+ICON.breastmilk+'</span><span class="tt"><b>Breastfeeding</b><small>'+(bfs.length?pl(bfs.length,'feed')+(bfLast&&bfLast.side?' · last on the '+bfSide(bfLast.side).toLowerCase():''):'None logged this day')+'</small></span><span class="val">'+dur(bfTot)+'<small>at the breast</small></span><span class="mchev" aria-hidden="true">›</span></div>'+
+      '<div class="track bfsplit" aria-hidden="true">'+(bfTot?'<i class="bl" style="width:'+(bfL/bfTot*100).toFixed(1)+'%"></i><i class="br" style="width:'+(bfR/bfTot*100).toFixed(1)+'%"></i>':'')+'</div>'+
+      '<div class="bflr"><span>Left '+dur(bfL)+'</span><span>Right '+dur(bfR)+'</span></div></div>':'';
+    const milkMeter=(g.ml?meter('feeding',ICON.feeding,'Milk from bottles',(mostlyBF?'Bottles only':'Goal '+amtNum(g.ml.min)+'–'+amt(g.ml.max)+' a day')+(pumped?' · '+amt(pumped)+' of it pumped breastmilk':''),amtNum(ml),unitName(),mostlyBF?0:ml/g.ml.min,!mostlyBF&&ml>=g.ml.min,'milk')
+           :meter('feeding',ICON.feeding,'Milk','Add a weight in Growth for a daily milk goal'+(pumped?' · '+amt(pumped)+' of it pumped breastmilk':''),amtNum(ml),unitName(),0,false,'milk'));
     h+=meter('nap',ICON.nap,'Sleep',g.sleep.min+'–'+g.sleep.max+' hours a day (only logged naps count)',dur(sleepMin),'slept',sleepMin/60/g.sleep.min,sleepMin/60>=g.sleep.min,'sleep');
-    h+=mostlyBF?feedsMeter+milkMeter:milkMeter+feedsMeter;
+    h+=mostlyBF?feedsMeter+bfMeter+milkMeter:milkMeter+bfMeter+feedsMeter;
     if(mostlyBF)h+='<p class="fine" style="margin:-2px 2px 4px">For breastfed babies, wet and dirty diapers and weight gain are the best signs '+PR("she's")+' getting enough.</p>';
     h+=meter('pee',ICON.diaper,'Pee diapers',g.wet.txt,wet,'wet',wet/g.wet.min,wet>=g.wet.min,'wet');
     h+=meter('diaper',ICON.diaper,'Poop diapers',g.dirty.txt,dirty,'dirty',g.dirty.min?dirty/g.dirty.min:0,g.dirty.min>0&&dirty>=g.dirty.min,'dirty');
@@ -3523,6 +3535,8 @@ const sleepLong=a=>{const h=new Date(a.at).getHours(),mins=(Date.now()-a.at)/600
 /* ---------- breastfeeding: time per side, no ml ---------- */
 const isBF=e=>e&&e.cat==='feeding'&&e.type==='breastfeed';
 const activeBF=()=>store.events.find(e=>isBF(e)&&!e.end);
+// RES-A: the latest breastfeed can carry on for an hour after Done, when no other feed is running
+const canResume=e=>!!(e&&isBF(e)&&e.end&&!activeBF()&&Date.now()-e.end<36e5&&!store.events.some(x=>isBF(x)&&x.at>e.at));
 const bfSide=s=>s==='R'?'Right':'Left';
 function bfTimes(e,now){const t={L:+e.l||0,R:+e.r||0};if(!e.end&&e.side&&e.segAt)t[e.side]+=Math.max(0,(now||Date.now())-e.segAt);return t}
 const mm=ms=>Math.max(0,Math.round(ms/60000));
@@ -4514,6 +4528,8 @@ const HIST={
     band:g=>[g.sleep.min*60,g.sleep.max*60],gtxt:g=>g.sleep.min+'–'+g.sleep.max+' hours',more:x=>pl(x.n,'sleep')},
   milk:{name:'Milk from bottles',c:'feeding',ic:()=>ICON.feeding,cat:'feeding',fmt:v=>amt(Math.round(v)),sh:v=>amtNum(Math.round(v)),ax:v=>amtNum(v),axu:()=>unitName(),diff:v=>amt(Math.round(Math.abs(v))),near:20,
     band:g=>g.ml?[g.ml.min,g.ml.max]:null,gtxt:g=>g.ml?amtNum(g.ml.min)+'–'+amt(g.ml.max):'',more:x=>pl(x.n,'bottle')+(x.bf?' · '+pl(x.bf,'breastfeed'):'')},
+  bf:{name:'Breastfeeding',c:'feeding',ic:()=>ICON.breastmilk,cat:'feeding',fmt:v=>dur(v),sh:v=>v<60?Math.round(v)+'m':fmtN(v/60,1)+'h',ax:v=>v<60?v+'m':Math.round(v/60*10)/10+'h',steps:[5,10,15,20,30,60,90,120,180,240,300],diff:v=>dur(Math.abs(v)),near:10,
+    band:()=>null,gtxt:()=>'',more:x=>x.n?pl(x.n,'feed')+' · Left '+dur(x.L)+' · Right '+dur(x.R):''},
   feeds:{name:'Feeds',c:'feeding',ic:()=>ICON.breastmilk,cat:'feeding',fmt:v=>n1(v),sh:v=>n1(v),ax:v=>v,unit:'feeds',diff:v=>n1(Math.abs(v)),near:.5,
     band:g=>[g.feeds.min,g.feeds.max],gtxt:g=>g.feeds.min+'–'+g.feeds.max+' a day',more:x=>x.ml?amt(x.ml):''},
   wet:{name:'Pee diapers',c:'pee',ic:()=>ICON.diaper,cat:'diaper',fmt:v=>n1(v),sh:v=>n1(v),ax:v=>v,unit:'wet',diff:v=>n1(Math.abs(v)),near:.5,
@@ -4530,6 +4546,7 @@ function histDay(k,s0){   // one day's value for one card, plus what's behind it
   const E=store.events.filter(e=>e.at>=s0&&e.at<s1);
   if(k==='milk'||k==='feeds'){const F=E.filter(e=>e.cat==='feeding'),B=F.filter(e=>!isBF(e)),ml=B.reduce((a,e)=>a+(+e.ml||0),0);
     return k==='milk'?{v:ml,n:B.filter(e=>+e.ml>0).length,bf:F.length-B.length,list:F}:{v:F.length,ml,list:F}}
+  if(k==='bf'){const F=E.filter(isBF),L=mm(F.reduce((a,e)=>a+bfTimes(e).L,0)),R=mm(F.reduce((a,e)=>a+bfTimes(e).R,0));return {v:L+R,L,R,n:F.length,list:F}}
   if(k==='meals'){const M=E.filter(e=>e.cat==='meal');return {v:M.length,list:M}}
   const D=E.filter(e=>e.cat==='diaper'&&(k==='wet'?(e.kind==='wet'||e.kind==='both'):(e.kind==='dirty'||e.kind==='both')));
   return {v:D.length,list:D}}
@@ -4581,6 +4598,7 @@ function renderSheet(){
       '<label class="bfin"><span>Left</span><input class="txt" id="e-bl" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="'+mm(t.L)+'"></label>'+
       '<label class="bfin"><span>Right</span><input class="txt" id="e-br" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="'+mm(t.R)+'"></label></div>'+
       (d.end?'':'<p class="fine" style="margin:0">This feed is still running. Use Done in the banner to finish it.</p>');
+    if(canResume(ed.orig))f='<div class="bfres">'+['L','R'].map(sd=>'<button class="'+(ed.orig.side===sd?'on':'')+'" data-a="bfResume" data-v="'+sd+'">Resume '+bfSide(sd)+'<small>'+(ed.orig.side===sd?'Ended here':'&nbsp;')+'</small></button>').join('')+'</div>'+f;
   }else if(c==='feeding'){
     f+='<div class="lbl">Type</div><div class="seg">'+Object.keys(BOTTLE).map(k=>opt(BOTTLE[k],d.type===k,'eset','type:'+k)).join('')+'</div>'+
        '<div class="lbl">Amount ('+unitName()+')</div><input class="txt" id="e-ml" type="text" '+(isOz()?'inputmode="decimal" maxlength="5"':'inputmode="numeric" pattern="[0-9]*" maxlength="3"')+' value="'+(d.ml?amtNum(d.ml):'')+'">'+
@@ -4777,6 +4795,10 @@ const ACT={
     if(await safe(store.api.update(a.id,{l:t.L,r:t.R,side:ns,segAt:now})))toast('Switched to the '+bfSide(ns).toLowerCase())},
   async bfDone(){const a=activeBF();if(!a)return;const now=Date.now(),t=bfTimes(a,now),prev={l:a.l||0,r:a.r||0,side:a.side,segAt:a.segAt,end:null};
     if(await safe(store.api.update(a.id,{l:t.L,r:t.R,end:now,segAt:null})))toast('Breastfeed · '+dur(mm(t.L+t.R))+' ('+bfText(Object.assign({},a,{l:t.L,r:t.R,end:now}))+')',()=>store.api.update(a.id,prev));if(S.view==='feeding')go('home')},
+  async bfResume(sd){const ed=S.edit,a=ed&&store.events.find(e=>e.id===ed.id);if(!a||!canResume(a)||(sd!=='L'&&sd!=='R'))return;
+    const now=Date.now(),prev={end:a.end,side:a.side,segAt:a.segAt||null};
+    if(!await safe(store.api.update(a.id,{end:null,side:sd,segAt:now})))return;
+    S.edit=null;renderSheet();toast('Resumed on the '+bfSide(sd).toLowerCase(),()=>store.api.update(a.id,prev));render()},
   async bfCancel(){const a=activeBF();if(!a)return;const body=Object.assign({},a);delete body.id;if(await safe(store.api.remove(a.id)))toast('Breastfeed removed',()=>store.api.set(a.id,body))},
   async bfPast(){
     if(!store.api)return;const api=store.api,now=Date.now(),id=api.newId(),nx=bfNext(),sd=nx?nx.next:'L';
@@ -7323,7 +7345,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='335';
+const VERSION='336';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
