@@ -46,10 +46,20 @@ Everything this project costs (or could cost), in one place. Update this file wh
 - 2 million Cloud Functions calls/month — free.
 - Our family uses about 3,400 reads/day (29 Nov 2026, incl. testing).
 
-## Estimate if Goldfox grows (rough, US list prices; Singapore slightly higher)
-| Users | ≈ Families | ≈ Cost / month |
-|---|---|---|
-| 1 family | 1 | $0 – a few cents |
-| 1,000 | 500 | **$30–35** (reads ≈ $22, writes ≈ $2, photo storage ≈ $5 and growing, notifications ≈ $0–3) |
+## Estimate if Goldfox grows (rough, US list prices; updated 9 Dec 2026)
+Assumes 2 users per family, everyone using it every day (real apps have many quiet users, so real bills are often 30–50% lower), photo files in a free US bucket, ≈ 1,000 photos per family per year.
 
-≈ 3–4 US cents per user per month. **Photos were the part that kept growing**; since v329 they are files plus a copy on each phone (see Photos above), so photo storage at 1,000 users is ≈ $1 rather than ≈ $5 and growing.
+| Users | ≈ Families | ≈ Firebase / month | ≈ per family / month |
+|---|---|---|---|
+| 10 | 5 | $0 (inside the free allowance) | $0 |
+| 100 | 50 | $1–3 | ≈ 4 US cents |
+| 1,000 | 500 | $30–40 | ≈ 7 US cents |
+| 10,000 | 5,000 | $300–400 | ≈ 7 US cents |
+| 100,000 | 50,000 | $3,000–4,000 | ≈ 7 US cents |
+
+- **Fixed on top:** Apple $99/year (≈ $8/month); Google Play $25 once if Android ships.
+- **Biggest part (≈ 60%) is database reads** (the live 3-day window, widgets, lock screen). Then photos (≈ 25%, grows a little each year as families keep adding), backups, writes, notifications.
+- **Photos grow with time:** a family that keeps using it 3+ years costs ≈ 10–15 US cents/month instead of 7.
+- **Free allowance** covers about 20 active families; above that, cost grows in a straight line with families.
+- **At $1/month:** Apple keeps 15% (Small Business Program), so ≈ $0.85 per paying family vs ≈ $0.07 cost. About 1 in 12 families paying covers everyone.
+- Before 1,000 users: raise the budget alert to ≈ $50 and the Functions cap as in "Blaze: safety settings" above.
