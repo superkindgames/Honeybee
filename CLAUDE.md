@@ -8,7 +8,7 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
   `✅ TASK COMPLETE (HH:MM SGT): one-line summary`
   Get the time with `TZ=Asia/Singapore date '+%H:%M'`; don't guess it.
 - Suggest a commit message for every change.
-- Never drop a request: while anything the owner asked for is unfinished (even from days ago), end each reply with one line before the sign-off: `Still open: …`. Remove it only when it's built and submitted.
+- Never drop a request: while anything the owner asked for is unfinished (even from days ago), end each reply with one line before the sign-off: `Still open: …`. Remove it only when it's built and submitted, or the owner drops it. Never list testing there (the owner always tests new builds), and leave out dropped work (e.g. the marketing picks, dropped 9 Dec 2026).
 - COSTS: when the owner asks about costs, money, plans or billing, read `docs/COSTS.md` first (Firebase Blaze, Apple, GitHub, estimates) and update it whenever a service, plan or price changes.
 - Whenever the owner has to do something in a website or console (Firebase, App Store Connect, GitHub…), start with the **direct link** to the exact page (e.g. https://console.firebase.google.com/project/honeybee-33b2d/authentication/providers), then at most one short line of what to tap. Never give menu-by-menu directions when a link exists, and never guess menu names: if unsure, ask for a screenshot.
 - Bundle owner steps: when several things need switching on (e.g. Google APIs), give one link that does them all at once (e.g. `https://console.cloud.google.com/flows/enableapi?apiid=a,b,c&project=honeybee-33b2d`), never one at a time.
