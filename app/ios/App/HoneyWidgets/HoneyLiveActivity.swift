@@ -91,8 +91,8 @@ private struct QuickButton<Label: View>: View {
     @ViewBuilder let label: () -> Label
     var body: some View {
         if #available(iOS 17.0, *) {
-            // LOCK-FIX: iPhone's own "working on it" shimmer from the tap until the card has changed, so a tap always shows it took
-            Button(intent: QuickAddIntent(kind: kind, cfg: cfg)) { label().invalidatableContent() }.buttonStyle(.plain)
+            // LOCK-FIX2: no .invalidatableContent() here: on the lock screen it made taps miss the button and open the app instead
+            Button(intent: QuickAddIntent(kind: kind, cfg: cfg)) { label() }.buttonStyle(.plain)
         } else {
             Link(destination: URL(string: "honeybee://add/\(kind)")!) { label() }
         }
@@ -762,7 +762,7 @@ private struct GFTap<Label: View>: View {
     @ViewBuilder let label: () -> Label
     var body: some View {
         if #available(iOS 17.0, *) {
-            Button(intent: QuickAddIntent(kind: kind, cfg: "")) { label().invalidatableContent() }.buttonStyle(.plain)
+            Button(intent: QuickAddIntent(kind: kind, cfg: "")) { label() }.buttonStyle(.plain)
         } else {
             Link(destination: URL(string: "honeybee://add/\(kind)")!) { label() }
         }
