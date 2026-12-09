@@ -151,6 +151,16 @@ enum GFLogic {
         c["hub"] = show
         return (c, show)
     }
+    /// LOCK-FAST: taps that only open, close or switch the choices on the card (nothing is saved)
+    static func onlyCard(_ kind: String) -> Bool { kind.hasPrefix("pick") || kind.hasPrefix("ftype") }
+    /// LOCK-FAST: choices opened by a newer tap while this one was still saving stay open
+    static func keepNewerPick(_ hub: [String: Any], latest: [String: Any]?, since ms: Double) -> [String: Any] {
+        guard let l = latest, l["pick"] != nil, n(l["pickAt"]) > ms else { return hub }
+        var h = hub
+        h["pick"] = l["pick"]; h["pickAt"] = l["pickAt"]; h["chosen"] = nil
+        if let t = l["feedType"] { h["feedType"] = t }
+        return h
+    }
 }
 
 /// one tap at a time: a second tap waits for the first one to finish (two taps used to read and save the same settings at once)
@@ -299,6 +309,8 @@ enum HoneyQuick {
     /// LOCK-FIX: taps run one at a time, in the order they were made (a second tap waits for the first to finish)
     static let queue = GFQueue()
     static func run(_ kind: String, cfg: String = "") async {
+        // LOCK-FAST: opening the choices never waits behind another tap that is still saving
+        if GFLogic.onlyCard(kind) { await runOne(kind, cfg: cfg); return }
         await queue.run { await runOne(kind, cfg: cfg) }
     }
 
@@ -457,6 +469,8 @@ enum HoneyQuick {
             hub["pick"] = nil; hub["pickAt"] = nil; hub["chosen"] = nil
             last[key] = nil; c["lastQ"] = last
         }
+        // LOCK-FAST: if the next card was opened while this was saving, leave it open
+        hub = GFLogic.keepNewerPick(hub, latest: config()["hub"] as? [String: Any], since: Double(ms))
         await show()
     }
 

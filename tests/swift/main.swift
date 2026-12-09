@@ -115,6 +115,20 @@ do {
 }
 
 // ---------- taps run one at a time ----------
+// ---------- LOCK-FAST: opening choices doesn't wait for a save ----------
+do {
+    check(GFLogic.onlyCard("pick:feed") && GFLogic.onlyCard("pick:none") && GFLogic.onlyCard("ftype:breastmilk"), "opening / switching choices skips the queue")
+    check(!GFLogic.onlyCard("feed:formula:60") && !GFLogic.onlyCard("diaper:dirty") && !GFLogic.onlyCard("sleep:start") && !GFLogic.onlyCard("bf:done"), "saving taps still wait their turn")
+    let saved: [String: Any] = ["flash": "✓ Logged", "flashKind": "diaper", "diaperAt": N(T)]
+    let newer: [String: Any] = ["pick": "feed", "pickAt": N(T + 800), "feedType": "breastmilk", "chosen": "x"]
+    let h = GFLogic.keepNewerPick(saved, latest: newer, since: T)
+    check(h["pick"] as? String == "feed" && h["feedType"] as? String == "breastmilk" && h["chosen"] == nil, "Feed opened during a Poop save stays open")
+    check(h["flash"] as? String == "✓ Logged" && num(h["diaperAt"]) == T, "the saved Poop still shows as logged")
+    let older: [String: Any] = ["pick": "diaper", "pickAt": N(T - 3000)]
+    check(GFLogic.keepNewerPick(saved, latest: older, since: T)["pick"] == nil, "the choices this tap came from close once saved")
+    check(GFLogic.keepNewerPick(saved, latest: nil, since: T)["pick"] == nil, "nothing saved: no change")
+}
+
 final class Log: @unchecked Sendable {
     let lock = NSLock(); var items: [String] = []; var inside = 0; var overlap = false
     func enter(_ s: String) { lock.lock(); inside += 1; if inside > 1 { overlap = true }; items.append(s); lock.unlock() }
