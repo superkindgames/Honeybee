@@ -219,6 +219,11 @@ struct HoneyActivityAttributes: ActivityAttributes {
         var napLate: Bool?       // past the window: "NAP TIME NOW"
         var feedType: String?    // Feed card tab: "formula" / "breastmilk" (remembers the last one used)
         var chosen: String?      // the choice just tapped ("feed:formula:60"): shown green with ✓ while it saves
+        var formulaMl: Int?      // LOCK-E: the usual Formula and Pumped (breastmilk bottle) amounts, and their labels
+        var bmMl: Int?
+        var formulaLbl: String?
+        var bmLbl: String?
+        var bfNext: String?      // the side a new breastfeed starts on ("L" / "R")
     }
     var kind: String             // "hub" (Feed+Diaper), "hub2" (Pump+Sleep), "sleep" or "feed"
     var babyName: String
@@ -353,6 +358,25 @@ enum HoneyQuick {
             await show()
             return
         }
+        // LOCK-E: "bfstart" starts the breastfeeding timer (the card then shows Left / Right / Done)
+        if part.first == "bfstart" {
+            if c["bf"] != nil { await show(); return }   // already running (double tap)
+            let side = (hub["bfNext"] as? String) == "R" ? "R" : "L", id = newId(), before = hub
+            var f: [String: Any] = ["cat": "feeding", "type": "breastfeed", "at": NSNumber(value: ms), "end": NSNull(), "side": side, "first": side,
+                                    "segAt": NSNumber(value: ms), "l": NSNumber(value: 0), "r": NSNumber(value: 0), "by": me, "quick": true]
+            if !dev.isEmpty { f["dev"] = dev }
+            hub["bfSide"] = side; hub["bfL"] = NSNumber(value: 0); hub["bfR"] = NSNumber(value: 0)
+            hub["bfSeg"] = NSNumber(value: ms); hub["bfAt"] = NSNumber(value: ms); hub["feedAt"] = NSNumber(value: ms)
+            hub["flash"] = nil; hub["pick"] = nil
+            await show()
+            if await write(c, id: id, fields: f) {
+                c["bf"] = ["id": id, "side": side, "segAt": NSNumber(value: ms), "l": NSNumber(value: 0), "r": NSNumber(value: 0), "at": NSNumber(value: ms)] as [String: Any]
+            } else {
+                hub = before; hub["flash"] = "Not saved · tap again"; hub["flashKind"] = "feed"
+            }
+            await show()
+            return
+        }
         // breastfeeding: "bf:L" / "bf:R" switch side, "bf:done" ends the feed
         if part.first == "bf" {
             let action = part.count > 1 ? part[1] : "done"
@@ -367,7 +391,7 @@ enum HoneyQuick {
             if action == "done" {
                 for k in ["bfSide", "bfL", "bfR", "bfSeg", "bfAt"] { hub[k] = nil }
                 hub["feedAt"] = bf["at"] ?? NSNumber(value: ms)
-                hub["flash"] = "✓ Logged \(clock(now)) · tap to edit"; hub["flashKind"] = "feed"; hub["pick"] = nil
+                hub["flash"] = "✓ \(clock(now)) · edit ›"; hub["flashKind"] = "feed"; hub["pick"] = nil
                 await show()
                 ok = await write(c, id: id, fields: ["l": NSNumber(value: l), "r": NSNumber(value: r), "end": NSNumber(value: ms), "segAt": NSNull()], mask: ["l", "r", "end", "segAt"])
                 if ok { c["bf"] = nil }
@@ -378,7 +402,7 @@ enum HoneyQuick {
                 ok = await write(c, id: id, fields: ["l": NSNumber(value: l), "r": NSNumber(value: r), "side": action, "segAt": NSNumber(value: ms)], mask: ["l", "r", "side", "segAt"])
                 if ok { bf["l"] = NSNumber(value: l); bf["r"] = NSNumber(value: r); bf["side"] = action; bf["segAt"] = NSNumber(value: ms); c["bf"] = bf }
             }
-            if !ok { hub = before; hub["flash"] = "Couldn’t save (\(gfLocked { lastErr })) · open app"; hub["flashKind"] = "feed" }
+            if !ok { hub = before; hub["flash"] = "Not saved (\(gfLocked { lastErr })) · tap again"; hub["flashKind"] = "feed" }
             await show()
             return
         }
@@ -388,7 +412,7 @@ enum HoneyQuick {
         var last = c["lastQ"] as? [String: Any] ?? [:]
         if GFLogic.isRepeat(key, ms: ms, last: last) {
             hub["pick"] = nil; hub["pickAt"] = nil
-            hub["flash"] = "✓ Already logged · tap to edit"; hub["flashKind"] = key
+            hub["flash"] = "✓ Already logged"; hub["flashKind"] = key
             await show()
             return
         }
@@ -404,11 +428,12 @@ enum HoneyQuick {
             hub[key + "At"] = NSNumber(value: ms)
         }
         // a choice from an opened card (60 ml, Poop…) turns green with ✓ right away; the card closes once it's saved
-        let picked = key != "sleep" && hub["pick"] != nil && part.count >= 2
+        // LOCK-E: every choice is on the card now, so any amount / Pee / Poop button turns green while it saves
+        let picked = key != "sleep" && part.count >= 2
         if picked {
             hub["chosen"] = kind
         } else {
-            hub["flash"] = "✓ Logged \(clock(now)) · tap to edit"
+            hub["flash"] = "✓ \(clock(now)) · edit ›"
             hub["flashKind"] = key
             hub["pick"] = nil; hub["pickAt"] = nil
         }
@@ -457,14 +482,14 @@ enum HoneyQuick {
             let wait = 0.6 - Date().timeIntervalSince(shownAt)      // keep the green ✓ up long enough to see
             if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
             hub["chosen"] = nil; hub["pick"] = nil; hub["pickAt"] = nil
-            hub["flash"] = "✓ Logged \(clock(now)) · tap to edit"
+            hub["flash"] = "✓ \(clock(now)) · edit ›"
             hub["flashKind"] = key
             if key == "feed", part.count >= 3 { hub["feedType"] = part[1] }
         }
         // 3) if saving failed, put the card back the way it was, say so, and let the next tap try again
         if !ok {
             hub = before
-            hub["flash"] = "Couldn’t save (\(gfLocked { lastErr })) · tap to try again"
+            hub["flash"] = "Not saved (\(gfLocked { lastErr })) · tap again"
             hub["flashKind"] = key
             hub["pick"] = nil; hub["pickAt"] = nil; hub["chosen"] = nil
             last[key] = nil; c["lastQ"] = last
@@ -556,7 +581,9 @@ enum HoneyQuick {
                                            bfL: (h["bfL"] as? NSNumber)?.intValue, bfR: (h["bfR"] as? NSNumber)?.intValue,
                                            bfSeg: d("bfSeg"), bfAt: d("bfAt"),
                                            napFrom: d("napFrom"), napTo: d("napTo"), napNow: (h["napNow"] as? NSNumber)?.boolValue, napLate: (h["napLate"] as? NSNumber)?.boolValue,
-                                           feedType: h["feedType"] as? String, chosen: h["chosen"] as? String)
+                                           feedType: h["feedType"] as? String, chosen: h["chosen"] as? String,
+                                           formulaMl: (h["formulaMl"] as? NSNumber)?.intValue, bmMl: (h["bmMl"] as? NSNumber)?.intValue,
+                                           formulaLbl: h["formulaLbl"] as? String, bmLbl: h["bmLbl"] as? String, bfNext: h["bfNext"] as? String)
     }
 
     /// how long a card's choices (Feed amounts, Pee / Poop / Both…) stay open before the main grid comes back

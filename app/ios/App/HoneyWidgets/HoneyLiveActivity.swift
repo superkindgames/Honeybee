@@ -208,62 +208,108 @@ private struct HubGrid: View {
     let h: HoneyActivityAttributes.Hub
     func act(_ k: String) -> String { h.oneTap == true ? k : "pick:" + k }
     func note(_ k: String) -> String? { h.flashKind == k ? h.flash : nil }
+    /// the 3 pump amounts closest to the last one used
+    func pump3() -> [Int] {
+        let pm: [Int] = h.pumpMl ?? [90, 120, 150]
+        if pm.count <= 3 { return pm }
+        let lp: Int = h.lastPump ?? pm[pm.count / 2]
+        let near = pm.sorted { (a: Int, b: Int) -> Bool in abs(a - lp) == abs(b - lp) ? a < b : abs(a - lp) < abs(b - lp) }
+        return Array(near.prefix(3)).sorted()
+    }
+    func pumpLbl(_ ml: Int) -> String {
+        let pm: [Int] = h.pumpMl ?? [], pl: [String] = h.pumpLbls ?? []
+        if let i = pm.firstIndex(of: ml), i < pl.count { return pl[i] }
+        return "\(ml) ml"
+    }
+    /// the usual bottle amount, when the app hasn't sent one per kind of milk yet
+    func usualFeed() -> Int {
+        if let l = h.lastFeed, let last = l.split(separator: ":").last, let ml = Int(last) { return ml }
+        if let fm = h.feedMl, !fm.isEmpty { return fm[fm.count / 2] }
+        return 90
+    }
     var body: some View {
-        if let since = h.sleepAt {
-            // baby is asleep: make it impossible to miss, with a big Woke up button
-            VStack(spacing: 4) {
-                HStack(spacing: 4) {
-                    Tile(kind: act("pump"), name: "Pump", symbol: "bolt.heart.fill", tint: pumpPink, bg: pumpSoft, since: h.pumpAt, note: note("pump"), live: false, compact: true)
-                    Tile(kind: act("diaper"), name: "Diaper", symbol: "sparkles", tint: diaperGold, bg: diaperSoft, since: h.diaperAt, note: note("diaper"), live: false, compact: true)
-                    Tile(kind: act("feed"), name: "Feed", symbol: "drop.fill", tint: feedRose, bg: feedSoft, since: h.feedAt, note: note("feed"), live: false, compact: true)
-                }
-                HStack(spacing: 10) {
-                    Image("GoldieSleepy").resizable().scaledToFill()
-                        .frame(width: 58, height: 58).clipShape(Circle())
-                        .overlay(Circle().stroke(Color.white.opacity(0.8), lineWidth: 2.5))
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("SLEEPING NOW").font(.system(size: 13, weight: .black, design: .rounded)).foregroundColor(.white.opacity(0.9))
-                        Since(at: since).font(.system(size: 24, weight: .black, design: .rounded)).monospacedDigit()
-                            .foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
-                        if let n = note("sleep") {
-                            Text(n).font(.system(size: 10, weight: .bold, design: .rounded)).foregroundColor(.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.7)
-                        }
-                    }
-                    Spacer(minLength: 4)
-                    QuickButton(kind: "sleep:wake") {
-                        Text("Woke up")
-                            .font(.system(size: 20, weight: .black, design: .rounded))
-                            .foregroundColor(sleepDeep)
-                            .frame(width: 124, height: 60)
-                            .background(Color.white, in: Capsule())
-                    }
-                }
-                .padding(.leading, 10).padding(.trailing, 8)
-                .frame(maxWidth: .infinity, minHeight: 86, maxHeight: 86)
-                .background(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(LinearGradient(colors: [sleepBlue, sleepDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
-                )
-                .overlay(Paws(seed: "sleeping").clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(goldGlow, lineWidth: 2.5))   // running: golden edge (same as the app)
-                .shadow(color: goldGlow.opacity(0.6), radius: 6)
+        // LOCK-E: today's four tiles, name on top, the lower part split into one-tap buttons
+        let p3 = pump3(), fml = h.formulaMl ?? usualFeed(), bml = h.bmMl ?? usualFeed()
+        let bar = h.sleepAt == nil && h.napFrom != nil && h.napTo != nil
+        let th: CGFloat = bar ? 62 : 77
+        VStack(spacing: 4) {
+            if bar, let f = h.napFrom, let t = h.napTo { NapBar(from: f, to: t, now: h.napNow == true, late: h.napLate == true) }
+            HStack(spacing: 4) {
+                SplitTile(name: "Pump", since: h.pumpAt, note: note("pump"), tint: pumpPink, bg: pumpSoft,
+                          parts: p3.map { SplitPart(kind: "pump:\($0)", big: pumpLbl($0), small: nil) }, chosen: h.chosen, height: th)
+                SplitTile(name: "Diaper", since: h.diaperAt, note: note("diaper"), tint: diaperGold, bg: diaperSoft,
+                          parts: [SplitPart(kind: "diaper:wet", big: "Pee", small: nil), SplitPart(kind: "diaper:dirty", big: "Poop", small: nil),
+                                  SplitPart(kind: "diaper:both", big: "Both", small: nil)], chosen: h.chosen, height: th)
             }
-        } else {
-            let bar = h.napFrom != nil && h.napTo != nil
-            let th: CGFloat = bar ? 62 : 77
-            VStack(spacing: 4) {
-                if let f = h.napFrom, let t = h.napTo { NapBar(from: f, to: t, now: h.napNow == true, late: h.napLate == true) }
-                HStack(spacing: 4) {
-                    Tile(kind: act("pump"), name: "Pump", symbol: "bolt.heart.fill", tint: pumpPink, bg: pumpSoft, since: h.pumpAt, note: note("pump"), live: false, height: th)
-                    Tile(kind: act("diaper"), name: "Diaper", symbol: "sparkles", tint: diaperGold, bg: diaperSoft, since: h.diaperAt, note: note("diaper"), live: false, height: th)
-                }
-                HStack(spacing: 4) {
-                    Tile(kind: act("feed"), name: "Feed", symbol: "drop.fill", tint: feedRose, bg: feedSoft, since: h.feedAt, note: note("feed"), live: false, height: th)
-                    Tile(kind: "sleep:start", name: "Awake", symbol: "sun.max.fill", tint: sleepBlue, bg: napSoft,
-                         since: h.wakeAt, note: note("sleep") ?? "Tap: start sleep", live: false, height: th)
+            HStack(spacing: 4) {
+                SplitTile(name: "Feed", since: h.feedAt, note: note("feed"), tint: feedRose, bg: feedSoft,
+                          parts: [SplitPart(kind: "feed:formula:\(fml)", big: "Formula", small: h.formulaLbl ?? "\(fml) ml"),
+                                  SplitPart(kind: "feed:breastmilk:\(bml)", big: "Pumped", small: h.bmLbl ?? "\(bml) ml"),
+                                  SplitPart(kind: "bfstart", big: "Breast", small: "start timer")], chosen: h.chosen, height: th, small: true)
+                if let since = h.sleepAt {
+                    SplitTile(name: "Asleep", since: since, note: note("sleep"), tint: sleepBlue, bg: sleepDeep,
+                              parts: [SplitPart(kind: "sleep:wake", big: "Woke up", small: nil)], chosen: nil, height: th, live: true)
+                } else {
+                    SplitTile(name: "Awake", since: h.wakeAt, note: note("sleep"), tint: sleepBlue, bg: napSoft,
+                              parts: [SplitPart(kind: "sleep:start", big: "Start sleep", small: nil)], chosen: nil, height: th)
                 }
             }
         }
+    }
+}
+
+struct SplitPart { let kind: String, big: String, small: String? }
+
+/// LOCK-E: one tile = name and time on top, one-tap buttons below. Tapped: that button turns green with ✓ while it
+/// saves, then the tile glows gold with "✓ 10:42 · edit ›" (tapping the top line opens the app to fix it).
+@available(iOS 16.2, *)
+private struct SplitTile: View {
+    let name: String, since: Date?, note: String?, tint: Color, bg: Color
+    let parts: [SplitPart]
+    var chosen: String?
+    var height: CGFloat = 77
+    var live = false
+    var small = false
+    var done: Bool { note?.hasPrefix("✓") == true }
+    var body: some View {
+        VStack(spacing: 3) {
+            HStack(spacing: 5) {
+                Text(name).font(.system(size: 13, weight: .black, design: .rounded)).foregroundColor(.white)
+                if let n = note {
+                    Text(n).font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundColor(done ? goldGlow : .white.opacity(0.9))
+                } else {
+                    Since(at: since).font(.system(size: 12, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(.white.opacity(0.8))
+                }
+                Spacer(minLength: 0)
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .padding(.horizontal, 8).padding(.top, 4)
+            HStack(spacing: 3) {
+                ForEach(Array(parts.enumerated()), id: \.offset) { _, p in
+                    let on = chosen == p.kind
+                    QuickButton(kind: p.kind) {
+                        VStack(spacing: 0) {
+                            Text(on ? "✓ " + p.big : p.big)
+                                .font(.system(size: parts.count == 1 ? 18 : small ? 13 : 15, weight: .black, design: .rounded))
+                                .foregroundColor(on ? ink : .white).lineLimit(1).minimumScaleFactor(0.6)
+                            if let sm = p.small {
+                                Text(sm).font(.system(size: 9.5, weight: .bold, design: .rounded))
+                                    .foregroundColor(on ? ink.opacity(0.75) : .white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                        }
+                        .padding(.horizontal, 2)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(on ? doneGreen : Color.white.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
+            }
+            .padding(.horizontal, 3).padding(.bottom, 3)
+        }
+        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(bg))
+        .overlay(Paws(seed: name).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).allowsHitTesting(false))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(done || live ? goldGlow : tint.opacity(0.45), lineWidth: done || live ? 2.5 : 1.5).allowsHitTesting(false))
+        .shadow(color: done || live ? goldGlow.opacity(0.6) : .clear, radius: 6)
     }
 }
 

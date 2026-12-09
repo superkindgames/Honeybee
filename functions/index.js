@@ -150,7 +150,7 @@ function flashText(e, p) {
   if (p.woke) return '✓ Woke up · slept ' + dur((num(e.end) - num(e.at)) / 6e4);
   return '✓ ' + (e.by || 'Logged') + ' · ' + describe(e)[1];
 }
-const STATIC = ['feedLbl', 'diaperLbl', 'pumpLbl', 'oneTap', 'lastFeed', 'lastDiaper', 'lastPump', 'feedMl', 'feedLbls', 'pumpMl', 'pumpLbls', 'pumpSide', 'feedType'];
+const STATIC = ['feedLbl', 'diaperLbl', 'pumpLbl', 'oneTap', 'lastFeed', 'lastDiaper', 'lastPump', 'feedMl', 'feedLbls', 'pumpMl', 'pumpLbls', 'pumpSide', 'feedType', 'formulaMl', 'bmMl', 'formulaLbl', 'bmLbl', 'bfNext'];
 /* the card for one phone: its own labels and amounts + the family's latest times + "✓ Mama Fox · Formula · 50 ml" */
 function cardHub(la, nowDoc, flash, kind, now) {
   la = la || {}; nowDoc = nowDoc || {};

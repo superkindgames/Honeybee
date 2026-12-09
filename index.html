@@ -2725,7 +2725,7 @@ const VIEWS={
     }
     // 3. home & lock screen
     h+=grp('Home & lock screen')+'<section class="setcard">'+link('go','What you track',shown+' shown'+(hid.length?' · '+hid.length+' hidden':'')+' ›','edithome')+'</section>';
-    h+=card('Lock screen & timers',(HN?row('Lock-screen quick add','Feed, Diaper, Pump and Sleep buttons on your lock screen.',onoff('quick'))+(SET.quick!=='off'?row('Tapping Feed, Diaper or Pump','Show choices: pick the amount or type (your usual one is highlighted). One tap: logs a copy of the last one right away; fix details in the log later.',seg('lspick',[['choices','Show choices'],['one','One tap']])):'')+row('Lock-screen timer','Sleep and breastfeeding timers on the lock screen, with Woke up / Switch / Done buttons.'+(window.__live?' Status: '+esc(window.__live):' Status: no timer running'),onoff('live'))+(window.__liveOff?'<button class="setlink" data-a="liveFix">Turn on Live Activities in iPhone Settings<span>›</span></button>':''):'<div class="setstat"><span>Lock-screen timer</span><b>'+(window.Capacitor?'native bridge missing':'app only')+'</b></div>')+row('Keep screen on during timers','Uses a bit more battery.',onoff('awake')));
+    h+=card('Lock screen & timers',(HN?row('Lock-screen quick add','Feed, Diaper, Pump and Sleep buttons on your lock screen.',onoff('quick'))+row('Lock-screen timer','Sleep and breastfeeding timers on the lock screen, with Woke up / Switch / Done buttons.'+(window.__live?' Status: '+esc(window.__live):' Status: no timer running'),onoff('live'))+(window.__liveOff?'<button class="setlink" data-a="liveFix">Turn on Live Activities in iPhone Settings<span>›</span></button>':''):'<div class="setstat"><span>Lock-screen timer</span><b>'+(window.Capacitor?'native bridge missing':'app only')+'</b></div>')+row('Keep screen on during timers','Uses a bit more battery.',onoff('awake')));
     // 4. look (one row until opened)
     h+=grp('Look')+fold('look','Theme, light or dark, text size',esc(T.name)+' · '+({auto:'Phone',light:'Light',dark:'Dark'}[SET.mode]||'Phone')+' · '+({m:'Normal',l:'Large',xl:'Larger'}[SET.text]||'Normal'),'<div class="themes">'+Object.keys(THEMES).map(k=>{const t=THEMES[k],on=SET.theme===k,pv=t.pv[dk||t.dark?'D':'L'];
         return '<button class="thm'+(on?' on':'')+'" data-a="setv" data-v="theme:'+k+'" aria-pressed="'+on+'"><i class="sw" style="background:linear-gradient(135deg,'+pv[0]+' 50%,'+pv[1]+' 50%)"></i>'+t.name+'</button>'}).join('')+'</div>'+
@@ -3603,10 +3603,13 @@ function quickHub(nap,baby){
     feedLbl:BOTTLE[t.feed.type]+(t.feed.ml?' '+amt(t.feed.ml):''),
     diaperLbl:DIAPER[t.diaper.kind]||'Diaper',
     pumpLbl:(t.pump.ml?amt(t.pump.ml)+' · ':'')+(PUMP[t.pump.side]||'Both'),
-    flash:q?'✓ Logged '+clock(q.at)+' · tap to edit':null,
+    flash:q?'✓ '+clock(q.at)+' · edit ›':null,
     oneTap:SET.lspick==='one',lastFeed:t.feed.ml?t.feed.type+':'+t.feed.ml:null,lastDiaper:t.diaper.kind,lastPump:t.pump.ml||null,
     feedMl:nearAmts('feeding',t.feed.ml,6),pumpMl:nearAmts('pump',t.pump.ml,4),pumpSide:PUMP[t.pump.side]||'Both',flashKind:q?({feeding:'feed',nap:'sleep'}[q.cat]||q.cat):null};
   hub.feedLbls=hub.feedMl.map(amt);hub.pumpLbls=hub.pumpMl.map(amt);
+  // LOCK-E: the lock screen's Feed tile logs Formula / Pumped at the usual amount of each, or starts breastfeeding
+  {const uf=lastOf(e=>e.cat==='feeding'&&e.type==='formula'&&e.ml),ub=lastOf(e=>e.cat==='feeding'&&e.type==='breastmilk'&&e.ml),mid=t.feed.ml||hub.feedMl[Math.floor(hub.feedMl.length/2)]||90;
+   hub.formulaMl=Math.round(uf?+uf.ml:mid);hub.bmMl=Math.round(ub?+ub.ml:mid);hub.formulaLbl=amt(hub.formulaMl);hub.bmLbl=amt(hub.bmMl);hub.bfNext=(bfNext()||{}).next||'L'}
   {const st=!nap&&!activeBF()&&napState();if(st){hub.napFrom=st.from;hub.napTo=st.to;hub.napNow=!!(st.now||st.late);hub.napLate=!!(st.late||st.due)}}
   if(pregOn()){   // WATCH-A: in pregnancy the watch shows Kicks and Contractions
     const d0=dayStartMs(Date.now()),K=pregKicks(),C=pContr(),r=ctRun();hub.preg=1;hub.kickAt=K.length?K[0].at:null;hub.kicksToday=K.filter(k=>k.at>=d0).length;hub.kickDay=d0;
@@ -3663,7 +3666,7 @@ function widgetTick(baby){
   if(store.mode==='shared'&&store.api&&store.api.mergeMeta){const ln=lastOf(e=>e.cat==='nap'),le=lastOf(e=>e.cat==='nap'&&e.end),T={};
     [['feedAt',hub.feedAt],['diaperAt',hub.diaperAt],['pumpAt',hub.pumpAt],['sleepStart',ln&&ln.at],['wakeAt',le&&le.end]].forEach(([k,v])=>{if(v)T[k]=v});
     const ns=JSON.stringify(T);if(ns!==lsGet('bl.nowSig')){lsSet('bl.nowSig',ns);T.at=Date.now();safe(store.api.mergeMeta('now',T))}}
-  const la={baby,at:Date.now()};['feedLbl','diaperLbl','pumpLbl','oneTap','lastFeed','lastDiaper','lastPump','feedMl','feedLbls','pumpMl','pumpLbls','pumpSide','feedType','feedAt','diaperAt','pumpAt','sleepAt','wakeAt','napFrom','napTo'].forEach(k=>{if(hub[k]!=null)la[k]=hub[k]});
+  const la={baby,at:Date.now()};['feedLbl','diaperLbl','pumpLbl','oneTap','lastFeed','lastDiaper','lastPump','feedMl','feedLbls','pumpMl','pumpLbls','pumpSide','feedType','formulaMl','bmMl','formulaLbl','bmLbl','bfNext','feedAt','diaperAt','pumpAt','sleepAt','wakeAt','napFrom','napTo'].forEach(k=>{if(hub[k]!=null)la[k]=hub[k]});
   const lsig=JSON.stringify(Object.assign({},la,{at:0}))+(SET.live!=='off'&&SET.quick!=='off');
   if(lsig!==laSig&&pushDB){laSig=lsig;pushSave({laHub:la,laOn:SET.live!=='off'&&SET.quick!=='off'})}
 }
@@ -7345,7 +7348,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='337';
+const VERSION='338';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
