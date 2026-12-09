@@ -33,6 +33,10 @@ Guidance for Claude when working on Honey Bee: Baby Tracker.
 - Flows with more than one screen (sheets, states, calendars) get a clickable phone ("Try it: tap around") first, with the static screens folded below.
   Current master page (since 29 Nov 2026): https://claude.ai/artifact/RbvbyZkLkfyZJjgtn2V2dm (the older "Seven Calm Upgrades" page is retired).
 
+## Owner test tools vs. new users
+- The owner's family phones (the owners list, `S.owner`) must always keep the test tools: practice copies for Pregnant, Trying (planning) and Baby mode, Smoothness check, this phone's ID, debug status lines, Goldfox Insights. They're used to test the app quickly in every stage.
+- Everyone else gets a clean new-user flow: never show these tools to other families. Put any new test helper behind `S.owner` too.
+
 ## Privacy — a firm rule, never broken
 - Never add ads, advertising IDs, analytics or tracking code, or any outside service that collects data (no Facebook/Google Analytics/Mixpanel/crash SDKs that track people). Never sell, rent or share family data.
 - The only outside services are Firebase (database, sign-in), Apple/Google notifications, Google Fonts and BigDataCloud (country lookup, only when tapped). Adding any other one needs the owner's OK first.
