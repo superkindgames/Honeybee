@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -35,6 +36,27 @@
         </provider>
         <!-- taps on the lock-screen card -->
         <receiver android:name=".QuickReceiver" android:exported="false" />
+
+        <!-- pushes from the family program: our own handler replaces the push plugin's (it still passes normal ones on) -->
+        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+        <service android:name=".GoldfoxMessaging" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_paw" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/gf_gold" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="goldfox-ping" />
+
+        <!-- home-screen widgets -->
+        <receiver android:name=".SinceWidget" android:label="@string/w_since_name" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_since_info" />
+        </receiver>
+        <receiver android:name=".LogWidget" android:label="@string/w_log_name" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_log_info" />
+        </receiver>
     </application>
 
     <!-- Permissions -->

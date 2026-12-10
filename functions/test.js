@@ -142,6 +142,21 @@ ok(od.map(d => d.id).join() === 'a', 'only the owner’s phone with notification
   ok(F.dayIn('Asia/Singapore', Date.parse('2026-11-26T17:00:00Z')) === '2026-11-27', 'her date, on her clock');
 }
 
+// ANDPUSH: Android phones get the same pushes through Firebase Cloud Messaging
+{
+  const and = [{ id: 'a1', token: 'fa', platform: 'android', name: 'Papa Fox', notify: true }, { id: 'w', token: 'fw', platform: 'web', name: 'Web' }];
+  ok(F.recipients(and, { by: 'Mama Fox', dev: 'x' }).map(d => d.id).join() === 'a1', 'Android phones get partner pings too (not other kinds of devices)');
+  const m = F.fcmMessage('fa', F.payload({ cat: 'diaper', kind: 'wet', by: 'Mama Fox', at: now }, false));
+  ok(m.token === 'fa' && m.notification.title === 'Mama Fox' && m.notification.body && m.android.priority === 'high' && m.android.notification.channelId === 'goldfox-ping', 'Android ping: same words, the Family updates group, delivered straight away');
+  const q = F.fcmMessage('fa', F.payload({ cat: 'diaper', kind: 'wet', by: 'Mama Fox', at: now }, true));
+  ok(q.android.notification.channelId === 'goldfox-quiet' && q.android.priority === 'normal', 'quiet hours: the silent night group');
+  ok(F.fcmMessage('fa', F.contrPayload({ by: 'Mama' })).android.notification.tag === 'goldfox-contr', 'contractions: one notice at a time');
+  const bg = F.fcmMessage('fa', { gf: { now: { feedAt: 5 }, flash: '✓ Mama · Feed', kind: 'feed' } }, 'background');
+  ok(!bg.notification && JSON.parse(bg.data.gf).now.feedAt === 5 && JSON.parse(bg.data.gf).kind === 'feed' && bg.android.priority === 'high', 'card refresh: a quiet data push with the latest times');
+  const plan = F.livePlan([{ id: 'i', platform: 'ios', laToken: 'a', token: 'x' }, { id: 'a', platform: 'android', token: 'y', laToken: 'z' }], { dev: 'me' }, { start: true }, now);
+  ok(plan.update.map(d => d.id).join() === 'i' && plan.start.length === 0 && plan.widgets.map(d => d.id).join() === 'i,a', 'Android: card and widgets follow through the quiet push only');
+}
+
 // Apple push: signed request to a stand-in server
 (async () => {
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });

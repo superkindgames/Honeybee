@@ -70,6 +70,39 @@ public class HoneyLive {
     }
     static void cancel(Context c) { NotificationManagerCompat.from(c).cancel(NID); }
 
+    // ---------- the other phone logged something (a quiet push from the family program, like WIDGET-B on iPhone) ----------
+    static double n(JSONObject o, String k) { return o != null && o.has(k) && !o.isNull(k) ? o.optDouble(k, 0) : 0; }
+    /** the family's latest times folded into this card: they only ever move forward, except a time the family
+     *  program corrected (fx…, LIVE-FIX) after the app last gave its own: that one is taken as it is */
+    static JSONObject merged(JSONObject hub, JSONObject now, double hubAt) throws Exception {
+        JSONObject h = copy(hub);
+        String[][] F = {{"feedAt", "fxFeed"}, {"diaperAt", "fxDiaper"}, {"pumpAt", "fxPump"}};
+        for (String[] f : F) {
+            boolean fixed = n(now, f[1]) > hubAt;
+            double v = fixed ? n(now, f[0]) : Math.max(n(h, f[0]), n(now, f[0]));
+            if (v > 0) h.put(f[0], (long) v); else if (fixed) h.remove(f[0]);
+        }
+        boolean fs = n(now, "fxSleep") > hubAt;
+        double s = fs ? n(now, "sleepStart") : Math.max(n(h, "sleepAt"), n(now, "sleepStart"));
+        double w = fs ? n(now, "wakeAt") : Math.max(n(h, "wakeAt"), n(now, "wakeAt"));
+        if (s > w) h.put("sleepAt", (long) s); else h.remove("sleepAt");
+        if (w > 0) h.put("wakeAt", (long) w); else if (fs) h.remove("wakeAt");
+        // sleep changed elsewhere: the old nap window no longer fits
+        if (s > Math.max(n(hub, "sleepAt"), n(hub, "wakeAt")) || w > n(hub, "wakeAt") || (fs && w != n(hub, "wakeAt"))) { h.remove("napFrom"); h.remove("napTo"); h.remove("napNow"); }
+        return h;
+    }
+    /** a quiet push carried the family's latest times: update the card (if it's on) and the widgets */
+    static synchronized void mergeNow(Context ctx, JSONObject now, String flash, String flashKind) {
+        try {
+            JSONObject c = config(ctx);
+            JSONObject hub = c.optJSONObject("hub"); if (hub == null) return;   // the app hasn't set this phone up yet
+            hub = merged(hub, now, n(c, "hubAt"));
+            if (flash != null && !flash.isEmpty()) { hub.put("flash", flash); hub.put("flashKind", flashKind == null ? "" : flashKind); }
+            c.put("hub", hub); save(ctx, c);
+            show(ctx, hub);   // the card (if it is on) and the widgets
+        } catch (Exception e) { lastErr = String.valueOf(e.getMessage()); }
+    }
+
     static boolean canNotify(Context c) {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
         return NotificationManagerCompat.from(c).areNotificationsEnabled();
@@ -98,7 +131,8 @@ public class HoneyLive {
 
     // ---------- the card ----------
     static void show(Context c, JSONObject h) {
-        if (!canNotify(c)) return;
+        GoldfoxWidgets.refresh(c, h);   // the home-screen widgets show the same times
+        if (!config(c).optBoolean("on", true) || !canNotify(c)) return;   // the card is switched off in the app
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "Lock-screen card", NotificationManager.IMPORTANCE_DEFAULT);
@@ -290,10 +324,13 @@ public class HoneyLive {
             v.setOnClickPendingIntent(R.id.sm_btn, tap(c, "bf:done"));
         } else if (sleepAt > 0) {
             v.setImageViewResource(R.id.sm_img, R.drawable.goldie_sleepy_round);
+            v.setInt(R.id.sm_root, "setBackgroundResource", R.drawable.sleep_bar);   // SLEEPGOLD-A
+            v.setTextColor(R.id.sm_t, 0xFFFFFFFF);
             v.setTextViewText(R.id.sm_t, "SLEEPING NOW");
             v.setChronometer(R.id.sm_c, base(sleepAt), null, true);
             v.setTextViewText(R.id.sm_btn, "Woke up"); v.setViewVisibility(R.id.sm_btn, View.VISIBLE);
-            v.setTextColor(R.id.sm_btn, 0xFF5B3FD9);
+            v.setTextColor(R.id.sm_btn, 0xFF2A2340);
+            v.setInt(R.id.sm_btn, "setBackgroundResource", R.drawable.pill_white);
             v.setOnClickPendingIntent(R.id.sm_btn, tap(c, "sleep:wake"));
         } else {
             long feedAt = num(h, "feedAt");

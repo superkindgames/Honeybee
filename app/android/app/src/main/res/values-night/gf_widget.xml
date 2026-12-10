@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gf_w_bg">#FF1F2836</color>
+    <color name="gf_w_fg">#FFFFF6E9</color>
+    <color name="gf_w_dim">#A6FFF6E9</color>
+</resources>

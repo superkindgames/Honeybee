@@ -2500,7 +2500,7 @@ async function saveBackupFile(){
 /* ---------- PRIVACY: the policy, exporting, deleting, and a new family link ----------
    The policy text below is also the public page site/privacy.html (made from this block by tools/privacy-page.js).
    Change both together whenever what Goldfox stores, or where, changes. */
-const PRIVACY_DATE='9 December 2026';
+const PRIVACY_DATE='10 December 2026';
 const PRIVACY_HTML=
 '<p class="pdate">Last updated '+PRIVACY_DATE+'</p>'+
 '<h2>The short version</h2><p>Goldfox keeps your family’s log so your phones can share it. We never sell it, never show ads, and never add tracking code. You can save a copy or delete everything at any time.</p>'+
@@ -2508,12 +2508,12 @@ const PRIVACY_HTML=
 '<li>Your baby’s name, birthday and photo, and the photos you add.</li><li>The names you type, so you can see who logged what.</li>'+
 '<li>Which phones are in your family: the name you gave, the phone type, and a random ID.</li>'+
 '<li>Invite codes you make: the code, your family link and your baby’s first name, so the person you invite sees whose family it is. A code works for 24 hours and is then deleted.</li>'+
-'<li>A delivery address for notifications, if you switch partner notifications on.</li>'+
+'<li>A delivery address for notifications, if you switch partner notifications on (on Android also while the lock-screen card is on, so it can show the other phone’s entries).</li>'+
 '<li>Feedback you send us, with a screenshot if you add one.</li>'+
 '<li>Anonymous counts, such as “Photos opened 12 times”, unless you switch them off in Settings. Never names, photos or what you log.</li>'+
 '<li>Village posts and replies, if you write any.</li></ul>'+
 '<h2>Where it lives</h2><p>In Google Firebase (part of Google Cloud): the log in its database, and full-size photos as private files in its file storage. Plus a copy on each of your family’s phones so the app works without internet. Photos kept on a phone stay inside the app, never in the phone’s own photo library. '+
-'Partner notifications and lock-screen updates go through Apple’s (or Google’s) notification service and carry only the short note, such as “Formula · 90 ml”. The app’s lettering comes from Google Fonts, which, like any website, sees your phone’s internet address.</p>'+
+'Partner notifications and lock-screen updates go through Apple’s (or Google’s) notification service and carry only the short note, such as “Formula · 90 ml”, and the times of the latest feed, diaper, pump and sleep. The app’s lettering comes from Google Fonts, which, like any website, sees your phone’s internet address.</p>'+
 '<h2>Who can see it</h2><ul><li><b>Your family’s phones.</b> Someone already in the family taps Allow before a new phone gets in, and you can remove a phone any time.</li>'+
 '<li><b>Your family link and invite codes are the key.</b> Send invites only to people you know. Stop an invite any time (Settings, Family and New Members). If your link gets out, make a new one: Settings, Privacy and Data, New family link.</li>'+
 '<li><b>The Village</b> is open to everyone who uses Goldfox. Posts show only the nickname you choose, never your family or your baby’s name, unless you write them yourself.</li>'+
@@ -3073,7 +3073,7 @@ const VIEWS={
       h+=nav('home','phone','Home &amp; lock screen',((HN&&!IS_ANDROID)||S.owner?'Lock screen buttons · ':'')+shown+' tiles shown'+(HN?' · lock screen '+(SET.quick==='off'?'off':'on'):''));
     }
     else if(sec==='notif'){
-      h+=card('Partner notifications',!PUSH_OK?'<small class="pg-fine">A soft ping when your partner logs something. Works in the Goldfox iPhone app.</small>':!FAMILY?'<small class="pg-fine">Needs the shared family log (Family &amp; New Members).</small>':
+      h+=card('Partner notifications',!PUSH_OK?'<small class="pg-fine">A soft ping when your partner logs something. Works in the Goldfox phone app (iPhone and Android).</small>':!FAMILY?'<small class="pg-fine">Needs the shared family log (Family &amp; New Members).</small>':
         row('Ping me when my partner logs','A very soft bell on this phone when someone else in the family logs. Silent 00:00–08:00.',
           '<div class="seg" style="grid-template-columns:1fr 1fr">'+opt('On',lsGet('bl.push')==='on','pushSet','on')+opt('Off',lsGet('bl.push')!=='on','pushSet','off')+'</div>')+
         ((()=>{const x=(store.m_period||{})._hu;return x&&x.v&&x.v!=='off'&&x.dev!==DEV_ID})()?row('Period heads-ups','Short, kind notes before and during '+esc(((store.m_period||{})._hu.by)||'her')+'’s period.',
@@ -4123,18 +4123,24 @@ let LN=null;try{if(HN)LN=Capacitor.registerPlugin('LocalNotifications')}catch(e)
    program (functions/index.js) sends them; it skips the phone that logged and is silent 00:00–08:00 on each phone's
    own clock. This phone's push address is kept in families/<code>/devices/<this phone's id>. */
 const DEV_ID=(()=>{let d=lsGet('bl.devId');if(!d){d='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);lsSet('bl.devId',d)}return d})();
-const PUSH_OK=(()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='ios')}catch(e){return false}})();
+const PUSH_OK=(()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&/^(ios|android)$/.test(Capacitor.getPlatform()))}catch(e){return false}})();   // ANDPUSH: Android too (Firebase Cloud Messaging)
 let PN=null;try{if(PUSH_OK)PN=Capacitor.registerPlugin('PushNotifications')}catch(e){}
 let pushDB=null,pushL=false;
 async function pushSave(extra){if(!pushDB)return;const {F,fs,base}=pushDB;
-  try{await F.setDoc(F.doc(fs,base+'/devices/'+DEV_ID),Object.assign({platform:'ios',name:S.me||'',tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'',notify:lsGet('bl.push')==='on',at:Date.now()},window.__mem&&window.__mem.uid?{uid:window.__mem.uid}:{},extra||{}),{merge:true})}catch(e){console.warn('push save',e)}}
+  try{await F.setDoc(F.doc(fs,base+'/devices/'+DEV_ID),Object.assign({platform:IS_ANDROID?'android':'ios',name:S.me||'',tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'',notify:lsGet('bl.push')==='on',at:Date.now()},window.__mem&&window.__mem.uid?{uid:window.__mem.uid}:{},extra||{}),{merge:true})}catch(e){console.warn('push save',e)}}
+// ANDPUSH: an Android build without Firebase's settings file can't get a push address (asking would stop the app)
+let pushOk=null;async function pushReady(){if(!IS_ANDROID)return true;if(pushOk===null){try{const r=HN&&await HN.pushReady();pushOk=!!(r&&r.ok)}catch(e){pushOk=false}}return pushOk}
 async function pushStart(ask){
   if(!PN||!pushDB)return 'na';
+  if(!(await pushReady()))return 'soon';
   let p=await PN.checkPermissions().catch(()=>({receive:'denied'}));
   if(p.receive!=='granted'&&ask)p=await PN.requestPermissions().catch(()=>({receive:'denied'}));
   if(p.receive!=='granted')return p.receive;
-  if(!pushL){pushL=true;PN.addListener('registration',t=>pushSave({token:t.value}));PN.addListener('registrationError',e=>console.warn('push register',e))}
-  await PN.register().catch(e=>console.warn('push',e));return 'granted'}
+  pushListen();await PN.register().catch(e=>console.warn('push',e));return 'granted'}
+function pushListen(){if(!pushL){pushL=true;PN.addListener('registration',t=>pushSave({token:t.value}));PN.addListener('registrationError',e=>console.warn('push register',e))}}
+// ANDPUSH: on Android the lock-screen card and widgets follow the other phone's entries through a quiet push, which needs
+// this phone's push address even with partner pings off (quiet pushes need no permission; pings stay off with notify:false)
+async function pushQuiet(){if(IS_ANDROID&&PN&&pushDB&&!SBX&&SET.live!=='off'&&await pushReady()){pushListen();PN.register().catch(()=>{})}}
 function rems(){return Array.isArray(SET.rems)?SET.rems:[]}
 const hm=t=>{const[h,m]=String(t).split(':').map(Number);return{h:h||0,m:m||0}};
 const pad2=n=>String(n).padStart(2,'0');
@@ -5164,7 +5170,7 @@ const ACT={
     lsSet('bl.push','on');S.pushNote='';render();
     const r=await pushStart(true);
     if(r==='granted'){S.pushNote='On. You’ll hear a soft bell when your partner logs.';pushSave({notify:true})}
-    else{lsSet('bl.push','off');S.pushNote=r==='na'?'Open the shared family log first, then try again.':'Notifications are switched off for Goldfox. Turn them on in iPhone Settings → Notifications → Goldfox, then try again.'}
+    else{lsSet('bl.push','off');S.pushNote=r==='na'?'Open the shared family log first, then try again.':r==='soon'?'Not ready in this test version yet. Coming in the next update.':'Notifications are switched off for Goldfox. Turn them on in '+PHONE+' Settings → Notifications → Goldfox, then try again.'}
     render()},
   careOpen(v){S.careOpen=S.careOpen===v?null:v;render()},
   async careDay(v){
@@ -7692,7 +7698,7 @@ async function startFirebase(){
     }}
   setTimeout(()=>{ownerCheck();fbRefresh(false)},5000);
   setTimeout(()=>{usageFlush();fbFlush()},4000);
-  pushDB={F,fs,base};if(lsGet('bl.push')==='on')setTimeout(()=>pushStart(false),1500);
+  pushDB={F,fs,base};if(lsGet('bl.push')==='on')setTimeout(()=>pushStart(false),1500);else setTimeout(pushQuiet,1500);
   store.api={
     newId:()=>F.doc(col).id,
     set:(id,ev)=>bg(F.setDoc(F.doc(col,id),ev.dev?ev:Object.assign({dev:DEV_ID},ev))),
@@ -7860,7 +7866,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='344';
+const VERSION='345';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

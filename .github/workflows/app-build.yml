@@ -183,6 +183,26 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           npx cap sync android
+      # Android notifications need Firebase's small settings file for this app (google-services.json, not secret:
+      # the same public settings as the web app). Fetched (and the Android app registered once) with the
+      # FIREBASE_SERVICE_ACCOUNT key, so there's nothing to download by hand. Without it the app still builds.
+      - name: Firebase settings for Android notifications
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT: honeybee-33b2d
+          PKG: com.honeybeebaby.app
+        run: |
+          if [ -z "$SA" ]; then echo "::notice::No FIREBASE_SERVICE_ACCOUNT: Android notifications are left out of this build."; exit 0; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          FB="npx -y firebase-tools@13"
+          pick='let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s),r=j.result;const a=Array.isArray(r)?r.find(x=>x.packageName===process.env.PKG):r;console.log((a&&a.appId)||"")}catch(e){console.log("")}})'
+          ID=$($FB apps:list ANDROID --project $PROJECT --json 2>/dev/null | node -e "$pick")
+          if [ -z "$ID" ]; then ID=$($FB apps:create ANDROID "Goldfox Android" --package-name $PKG --project $PROJECT --json 2>/dev/null | node -e "$pick"); fi
+          if [ -z "$ID" ]; then echo "::warning::Couldn't register the Android app with Firebase: Android notifications are left out of this build."; rm -f "$RUNNER_TEMP/sa.json"; exit 0; fi
+          $FB apps:sdkconfig ANDROID "$ID" --project $PROJECT --out android/app/google-services.json >/dev/null 2>&1 || true
+          rm -f "$RUNNER_TEMP/sa.json"
+          if [ -s android/app/google-services.json ]; then echo "Android notifications: on"; else echo "::warning::Couldn't fetch google-services.json: Android notifications are left out of this build."; rm -f android/app/google-services.json; fi
       - name: Build test APK
         working-directory: app/android
         run: |

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WIDGET-A2 on Android: wide "Tap + to log" (each tile logs straight away, like the lock screen) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/w_bg" android:padding="10dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="5dp">
+    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="TAP + TO LOG" android:textSize="10sp" android:textColor="@color/gf_w_dim" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+    <TextView android:id="@+id/w_open" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Open ›" android:textSize="10sp" android:textColor="@color/gf_w_dim" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+  </LinearLayout>
+  <TextView android:id="@+id/w_nap" android:layout_width="match_parent" android:layout_height="18dp" android:layout_marginBottom="5dp" android:gravity="center" android:background="@drawable/w_napbar" android:textSize="11sp" android:visibility="gone" android:textColor="#FF1A2133" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <LinearLayout android:id="@+id/t_pump" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="7dp" android:paddingRight="6dp" android:background="@drawable/w_tile_pump">
+      <ImageView android:id="@+id/i_pump" android:layout_width="26dp" android:layout_height="26dp" android:padding="5dp" android:background="@drawable/dot_pump" android:src="@drawable/ic_pump"/>
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginLeft="7dp">
+        <Chronometer android:id="@+id/c_pump" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/d_pump" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="16sp" android:visibility="gone" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/n_pump" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pump" android:textSize="10.5sp" android:textColor="#D9FFFFFF" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"/>
+      </LinearLayout>
+      <TextView android:id="@+id/p_pump" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:background="@drawable/w_plus" android:text="+" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="5dp" android:layout_height="5dp"/>
+    <LinearLayout android:id="@+id/t_diaper" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="7dp" android:paddingRight="6dp" android:background="@drawable/w_tile_diaper">
+      <ImageView android:id="@+id/i_diaper" android:layout_width="26dp" android:layout_height="26dp" android:padding="5dp" android:background="@drawable/dot_diaper" android:src="@drawable/ic_diaper"/>
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginLeft="7dp">
+        <Chronometer android:id="@+id/c_diaper" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/d_diaper" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="16sp" android:visibility="gone" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/n_diaper" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Diaper" android:textSize="10.5sp" android:textColor="#D9FFFFFF" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"/>
+      </LinearLayout>
+      <TextView android:id="@+id/p_diaper" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:background="@drawable/w_plus" android:text="+" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+    </LinearLayout>
+  </LinearLayout>
+  <FrameLayout android:layout_width="5dp" android:layout_height="5dp"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <LinearLayout android:id="@+id/t_feed" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="7dp" android:paddingRight="6dp" android:background="@drawable/w_tile_feed">
+      <ImageView android:id="@+id/i_feed" android:layout_width="26dp" android:layout_height="26dp" android:padding="5dp" android:background="@drawable/dot_feed" android:src="@drawable/ic_feed"/>
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginLeft="7dp">
+        <Chronometer android:id="@+id/c_feed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/d_feed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="16sp" android:visibility="gone" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/n_feed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Feed" android:textSize="10.5sp" android:textColor="#D9FFFFFF" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"/>
+      </LinearLayout>
+      <TextView android:id="@+id/p_feed" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:background="@drawable/w_plus" android:text="+" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="5dp" android:layout_height="5dp"/>
+    <LinearLayout android:id="@+id/t_nap" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="7dp" android:paddingRight="6dp" android:background="@drawable/w_tile_nap">
+      <ImageView android:id="@+id/i_nap" android:layout_width="26dp" android:layout_height="26dp" android:padding="5dp" android:background="@drawable/dot_nap" android:src="@drawable/ic_sun"/>
+      <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginLeft="7dp">
+        <Chronometer android:id="@+id/c_nap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/d_nap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textSize="16sp" android:visibility="gone" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+        <TextView android:id="@+id/n_nap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Awake · start sleep" android:textSize="10.5sp" android:textColor="#D9FFFFFF" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"/>
+      </LinearLayout>
+      <TextView android:id="@+id/p_nap" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:background="@drawable/w_plus" android:text="+" android:textSize="16sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:maxLines="1"/>
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>

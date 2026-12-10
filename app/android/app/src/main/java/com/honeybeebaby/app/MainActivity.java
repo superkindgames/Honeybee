@@ -9,5 +9,6 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(HoneyNativePlugin.class);   // the lock-screen card
         super.onCreate(savedInstanceState);
+        NotifyChannels.make(this);   // Family updates (with sound) and the quiet night ones
     }
 }

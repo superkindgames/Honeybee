@@ -1,6 +1,7 @@
 /* Goldfox partner notifications.
    When a new entry lands in families/<code>/events, every OTHER phone in that family that switched notifications on
-   (families/<code>/devices/<id>, written by the app) gets a soft ping from Apple: "Mama Fox · Formula · 50 ml".
+   (families/<code>/devices/<id>, written by the app) gets a soft ping: "Mama Fox · Formula · 50 ml".
+   iPhones through Apple's push service, Android phones through Firebase Cloud Messaging (ANDPUSH).
    - The phone that logged it is skipped (the entry carries its device id in `dev`; older entries fall back to the name).
    - 00:00–08:00 on each phone's own clock: the notification still shows, but silently.
    - Only fresh entries notify (not back-filled days or old copies), and edits/deletes never do.
@@ -46,9 +47,11 @@ function payload(e, quiet) {
   if (quiet) aps['interruption-level'] = 'passive'; else aps.sound = SOUND;
   return { aps };
 }
-/* who gets it: notifications on, an Apple push address, and not the phone (or person) that logged it */
+/* ANDPUSH: iPhones get Apple's push, Android phones Firebase Cloud Messaging (FCM) */
+const pushable = d => d.platform === 'ios' || d.platform === 'android';
+/* who gets it: notifications on, a push address, and not the phone (or person) that logged it */
 function recipients(devs, e) {
-  return devs.filter(d => d.token && d.notify !== false && d.platform === 'ios' &&
+  return devs.filter(d => d.token && d.notify !== false && pushable(d) &&
     (e.dev ? d.id !== e.dev : (d.name || '') !== (e.by || '')));
 }
 const shouldNotify = (e, now) => !!e && e.cat && Math.abs(now - (e.at || 0)) <= FRESH_MS;
@@ -64,7 +67,7 @@ function fbPayload(f, quiet) {
   return { aps };
 }
 /* owner phones: notifications on, an Apple push address, and signed in as one of the owners */
-const ownerDevices = (devs, uids) => devs.filter(d => d.token && d.notify !== false && d.platform === 'ios' && d.uid && uids.includes(d.uid));
+const ownerDevices = (devs, uids) => devs.filter(d => d.token && d.notify !== false && pushable(d) && d.uid && uids.includes(d.uid));
 
 /* ---------- Apple push (token auth, HTTP/2) ---------- */
 let jwtCache = null;
@@ -93,6 +96,17 @@ function apnsSend(host, jwt, token, body, opts, kind) {
     r.on('error', err => { c.close(); resolve({ status: 0, err: String(err) }) });
     r.end(JSON.stringify(body));
   });
+}
+
+/* ---------- ANDPUSH: the same pushes for Android (Firebase Cloud Messaging), made from the Apple ones ----------
+   A notification keeps its title and words; quiet hours use the silent "Family updates at night" group.
+   A quiet refresh ('background') carries the family's latest times for the lock-screen card and widgets. */
+function fcmMessage(token, body, kind) {
+  if (kind === 'background') return { token, data: { gf: JSON.stringify(body.gf || {}) }, android: { priority: 'high', ttl: 6 * 3600e3 } };
+  const a = (body && body.aps) || {}, al = a.alert || {}, quiet = !a.sound;
+  const n = { channelId: quiet ? 'goldfox-quiet' : 'goldfox-ping', icon: 'ic_stat_paw', color: '#F5A524' };
+  if (a['thread-id'] === 'goldfox-contr') n.tag = 'goldfox-contr';   // one "contractions started" at a time
+  return { token, notification: { title: String(al.title || 'Goldfox'), body: String(al.body || '') }, android: { priority: quiet ? 'normal' : 'high', notification: n } };
 }
 
 /* ---------- LIVE-B + WIDGET-B: both phones' lock-screen card and widgets follow every new entry ----------
@@ -178,10 +192,10 @@ function livePayload(hub, now, start, baby) {
 }
 /* which phones get what: the card update (laToken), the card switched on (lsToken, B1) and the widget refresh (token) */
 function livePlan(devs, e, p, now) {
-  const others = devs.filter(d => d.platform === 'ios' && !(e && e.dev && d.id === e.dev && !p.woke && !p.fix));
+  const others = devs.filter(d => pushable(d) && !(e && e.dev && d.id === e.dev && !p.woke && !p.fix)), ios = others.filter(d => d.platform === 'ios');
   return {
-    update: others.filter(d => d.laToken),
-    start: p.start ? others.filter(d => !d.laToken && d.lsToken && d.laOn !== false && now - num(d.laStartAt) > START_GAP) : [],
+    update: ios.filter(d => d.laToken),
+    start: p.start ? ios.filter(d => !d.laToken && d.lsToken && d.laOn !== false && now - num(d.laStartAt) > START_GAP) : [],
     widgets: others.filter(d => d.token),
   };
 }
@@ -274,11 +288,11 @@ function pnText(tier, name, n, I) {
 }
 const pnPayload = m => ({ aps: { alert: { title: m.title, body: m.body }, sound: SOUND, 'thread-id': 'goldfox-pnote' } });
 /* the partner's phones: not hers, with an Apple push address; muted with pnote:false (or all pings off, unless pnote:true) */
-const pnRecipients = (devs, hu) => devs.filter(d => d.token && d.platform === 'ios' && d.id !== hu.dev && !(hu.by && d.name === hu.by) &&
+const pnRecipients = (devs, hu) => devs.filter(d => d.token && pushable(d) && d.id !== hu.dev && !(hu.by && d.name === hu.by) &&
   (d.pnote === true || (d.pnote !== false && d.notify !== false)));
 const pnAwake = (tz, now) => { const h = hourIn(tz, now); return h >= PN_HOURS[0] && h < PN_HOURS[1] };
 
-module.exports = { contrStart, pnInfo, pnTier, pnMark, pnText, pnPayload, pnRecipients, pnAwake, dayIn, contrPayload, describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, fixCats, latestNow, applyFix, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend };
+module.exports = { contrStart, pnInfo, pnTier, pnMark, pnText, pnPayload, pnRecipients, pnAwake, dayIn, contrPayload, describe, isQuiet, hourIn, payload, recipients, shouldNotify, fbPayload, ownerDevices, nowPatch, mergeNow, fixCats, latestNow, applyFix, cardHub, livePayload, livePlan, flashText, apple, apnsJwt, apnsSend, fcmMessage, pushable };
 
 /* ---------- the Firebase trigger (only loaded when deployed) ---------- */
 if (!process.env.GOLDFOX_TEST) {
@@ -287,6 +301,12 @@ if (!process.env.GOLDFOX_TEST) {
   const admin = require('firebase-admin');
   admin.initializeApp();
   const APNS_KEY = defineSecret('APNS_KEY'), APNS_KEY_ID = defineSecret('APNS_KEY_ID'), APPLE_TEAM_ID = defineSecret('APPLE_TEAM_ID');
+  /* one push to one phone: Apple's for iPhones, Firebase's for Android. Same answers as apnsSend (410 = address gone). */
+  async function pushTo(jwt, d, token, body, kind) {
+    if (d.platform !== 'android') return apnsSend('api.push.apple.com', jwt, token, body, null, kind);
+    try { await admin.messaging().send(fcmMessage(token, body, kind)); return { status: 200 } }
+    catch (e) { const code = (e && e.code) || ''; return /registration-token-not-registered|invalid-registration-token/.test(code) ? { status: 410, data: code } : { status: 0, err: code || String(e) } }
+  }
   exports.partnerPing = onDocumentCreated({ document: 'families/{fam}/events/{id}', region: REGION, secrets: [APNS_KEY, APNS_KEY_ID, APPLE_TEAM_ID], memory: '256MiB', maxInstances: 3 }, async ev => {
     const e = ev.data && ev.data.data(), now = Date.now();
     if (!shouldNotify(e, now)) return;
@@ -295,7 +315,7 @@ if (!process.env.GOLDFOX_TEST) {
     if (!devs.length) return;
     const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
     await Promise.all(devs.map(async d => {
-      const res = await apnsSend('api.push.apple.com', jwt, d.token, payload(e, isQuiet(d.tz, now)));
+      const res = await pushTo(jwt, d, d.token, payload(e, isQuiet(d.tz, now)));
       if (res.status === 410 || /BadDeviceToken|Unregistered/.test(res.data || '')) await snap.docs.find(x => x.id === d.id).ref.update({ token: admin.firestore.FieldValue.delete() });
       else if (res.status !== 200) console.warn('apns', d.id, res.status, res.data || res.err);
     }));
@@ -332,7 +352,7 @@ if (!process.env.GOLDFOX_TEST) {
         else if (r.status === 200) await d.ref.update({ laStartAt: now }); else console.warn('live start', d.id, r.status, r.data || r.err);
       }),
       ...plan.widgets.map(async d => {
-        const r = await apnsSend('api.push.apple.com', jwt, d.token, { aps: { 'content-available': 1 }, gf: { now: nowDoc } }, null, 'background');
+        const r = await pushTo(jwt, d, d.token, d.platform === 'android' ? { gf: { now: nowDoc, flash: flash || '', kind: p.kind || '' } } : { aps: { 'content-available': 1 }, gf: { now: nowDoc } }, 'background');
         if (r.status !== 200 && !gone(r)) console.warn('widgets', d.id, r.status, r.data || r.err);
       }),
     ]);
@@ -342,10 +362,10 @@ if (!process.env.GOLDFOX_TEST) {
     const now = Date.now(), c = contrStart(ev.data.before.exists ? ev.data.before.data() : null, ev.data.after.exists ? ev.data.after.data() : null, now);
     if (!c) return;
     const snap = await admin.firestore().collection('families/' + ev.params.fam + '/devices').get();
-    const devs = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(d => d.token && d.notify !== false && d.platform === 'ios' && d.id !== c.dev);
+    const devs = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(d => d.token && d.notify !== false && pushable(d) && d.id !== c.dev);
     if (!devs.length) return;
     const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
-    await Promise.all(devs.map(d => apnsSend('api.push.apple.com', jwt, d.token, contrPayload(c))));
+    await Promise.all(devs.map(d => pushTo(jwt, d, d.token, contrPayload(c))));
   });
 
 
@@ -362,7 +382,7 @@ if (!process.env.GOLDFOX_TEST) {
     const m = pnText(tier, hu.by, (st && st.n) || 0, I);
     const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
     await Promise.all(devs.map(async d => {
-      const r = await apnsSend('api.push.apple.com', jwt, d.token, pnPayload(m));
+      const r = await pushTo(jwt, d, d.token, pnPayload(m));
       if (r.status === 410 || /BadDeviceToken|Unregistered/.test(r.data || '')) await d.ref.update({ token: admin.firestore.FieldValue.delete() });
       else if (r.status !== 200) console.warn('apns pnote', d.id, r.status, r.data || r.err);
     }));
@@ -404,7 +424,7 @@ if (!process.env.GOLDFOX_TEST) {
     if (!devs.length) return;
     const jwt = apnsJwt(APNS_KEY.value(), APNS_KEY_ID.value().trim(), APPLE_TEAM_ID.value().trim(), now);
     await Promise.all(devs.map(async d => {
-      const res = await apnsSend('api.push.apple.com', jwt, d.token, fbPayload(f, isQuiet(d.tz, now)));
+      const res = await pushTo(jwt, d, d.token, fbPayload(f, isQuiet(d.tz, now)));
       if (res.status === 410 || /BadDeviceToken|Unregistered/.test(res.data || '')) await d.ref.update({ token: admin.firestore.FieldValue.delete() });
       else if (res.status !== 200) console.warn('apns feedback', d.id, res.status, res.data || res.err);
     }));
