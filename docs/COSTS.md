@@ -66,4 +66,5 @@ Assumes 2 users per family, everyone using it every day (real apps have many qui
 - **Photos grow with time:** a family that keeps using it 3+ years costs ≈ 10–15 US cents/month instead of 7.
 - **Free allowance** covers about 20 active families; above that, cost grows in a straight line with families.
 - **At $1/month:** Apple keeps 15% (Small Business Program), so ≈ $0.85 per paying family vs ≈ $0.07 cost. About 1 in 12 families paying covers everyone.
+- **Break-even at $1/month per family** (Firebase + Apple's $8/month; Google Play also keeps 15%): 1,000 users ≈ 8–11% of families paying; 5,000 to 100,000 users ≈ 8–10%. One payment covers both parents, so that's ≈ 4–5% of users.
 - Before 1,000 users: raise the budget alert to ≈ $50 and the Functions cap as in "Blaze: safety settings" above.
