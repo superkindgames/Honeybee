@@ -3055,7 +3055,7 @@ const VIEWS={
         if(hot)h+=coachTip('inv2','fam','Tap Family &amp; New Members to invite someone.');
       }
       if(stage)h+=nav('stage',tcard?'heart':'bump',stName,tcard?'Cycle length, positive test':(store.preg&&store.preg.on&&store.preg.due?pwLabel(pregInfo())+' · due '+pDate(store.preg.due):'Planner, due date'));
-      h+=nav('prefs','prefs','Preferences','Notifications, Home, Themes, Units');
+      h+=nav('prefs','prefs','Preferences','Notifications, Themes, Units, Home');
       h+=nav('priv','shield','Privacy &amp; Data','Export, backup, delete');
       h+=nav('tips','tips','Tips &amp; Tricks',pl(TIPS_FLAT().length,'hidden gesture'));
       {const M=myFb(),nA=myFbNew();h+=nav('help','talk','Feedback',nA?pl(nA,'new answer'):'Send feedback'+(M.length?' · '+pl(M.length,'report'):''),'',nA)}
@@ -3068,10 +3068,9 @@ const VIEWS={
     else if(sec==='prefs'){
       const R0=HN?rems():[];
       h+=nav('notif','bell','Notifications',(PUSH_OK&&FAMILY?'Partner pings '+(lsGet('bl.push')==='on'?'on':'off'):'Partner pings')+(HN?' · '+(R0.length?pl(R0.length,'reminder'):'no reminders'):''));
-      h+=nav('home','phone','Home &amp; lock screen',shown+' tiles shown'+(HN?' · lock screen '+(SET.quick==='off'?'off':'on'):''));
-      if((HN&&!IS_ANDROID)||S.owner){const LV=lockVals();h+=nav('lsbtn','btn','Lock screen buttons','Pump '+LV.pump.map(amtNum).join(' · '))}
       h+=nav('themes','theme','Themes',esc(T.name)+' · '+modeName+' · '+textName);
       h+=nav('units','ruler','Units',(SET.unit==='oz'?'fl oz':'ml')+' · '+({auto:'phone clock','12':'12 h','24':'24 h'}[SET.clock]||'phone clock')+' · '+SET.age);
+      h+=nav('home','phone','Home &amp; lock screen',((HN&&!IS_ANDROID)||S.owner?'Lock screen buttons · ':'')+shown+' tiles shown'+(HN?' · lock screen '+(SET.quick==='off'?'off':'on'):''));
     }
     else if(sec==='notif'){
       h+=card('Partner notifications',!PUSH_OK?'<small class="pg-fine">A soft ping when your partner logs something. Works in the Goldfox iPhone app.</small>':!FAMILY?'<small class="pg-fine">Needs the shared family log (Family &amp; New Members).</small>':
@@ -3082,11 +3081,8 @@ const VIEWS={
         (S.pushNote?'<small class="pg-fine">'+S.pushNote+'</small>':''));
       if(HN){const R0=rems();h+=card('Reminders',(R0.length?'':'<small class="pg-fine">Rings and shows on your lock screen at the times you pick.</small>')+remPanel())}
     }
-    else if(sec==='home'){
-      h+='<section class="setcard">'+link('go','What you track',shown+' shown'+(hid.length?' · '+hid.length+' hidden':'')+' ›','edithome')+'</section>';
-      h+=card('Lock screen &amp; timers',(HN?row('Lock-screen quick add','Pump, Diaper, Feed and Sleep buttons on your lock screen.',onoff('quick'))+row('Lock-screen timer','Sleep and breastfeeding timers on the lock screen, with Woke up / Switch / Done buttons.'+(S.owner?(window.__live?' Status: '+esc(window.__live):' Status: no timer running'):''),onoff('live'))+(window.__liveOff?'<button class="setlink" data-a="liveFix">Turn on Live Activities in iPhone Settings<span>›</span></button>':''):'<div class="setstat"><span>Lock-screen timer</span><b>iPhone app only</b></div>')+row('Keep screen on during timers','Uses a bit more battery.',onoff('awake')));
-    }
-    else if(sec==='lsbtn'){
+    else if(sec==='home'||sec==='lsbtn'){
+      if((HN&&!IS_ANDROID)||S.owner){
       const LV=lockVals(),u=unitName();
       const stp=(lab,k,i,ml)=>'<div class="lsst"><span>'+lab+'</span><div class="lsstp"><button data-a="lsStep" data-v="'+k+':'+i+':-1" aria-label="Less">−</button><b'+(S.lsFl===k+i?' class="fl"':'')+'>'+amt(ml)+'</b><button data-a="lsStep" data-v="'+k+':'+i+':1" aria-label="More">+</button></div></div>';
       h+=lsPreview(LV,S.lsOpen)+'<p class="lstip">Changes show on the lock screen right away.</p>';
@@ -3095,6 +3091,9 @@ const VIEWS={
         '<div class="setrow"><b>Breast starts on</b><div class="seg" style="grid-template-columns:repeat(3,1fr)">'+[['next','Next side'],['L','Left'],['R','Right']].map(([x,l])=>opt(l,LV.side===x,'lsSide',x)).join('')+'</div></div></section>';
       h+='<p class="lstip">Diaper and Sleep have nothing to set.</p>';
       if(LV.own)h+='<section class="setcard">'+link('lsReset','Use my usual amounts')+'</section>';
+      }
+      h+='<section class="setcard">'+link('go','What you track',shown+' shown'+(hid.length?' · '+hid.length+' hidden':'')+' ›','edithome')+'</section>';
+      h+=card('Lock screen &amp; timers',(HN?row('Lock-screen quick add','Pump, Diaper, Feed and Sleep buttons on your lock screen.',onoff('quick'))+row('Lock-screen timer','Sleep and breastfeeding timers on the lock screen, with Woke up / Switch / Done buttons.'+(S.owner?(window.__live?' Status: '+esc(window.__live):' Status: no timer running'):''),onoff('live'))+(window.__liveOff?'<button class="setlink" data-a="liveFix">Turn on Live Activities in iPhone Settings<span>›</span></button>':''):'<div class="setstat"><span>Lock-screen timer</span><b>iPhone app only</b></div>')+row('Keep screen on during timers','Uses a bit more battery.',onoff('awake')));
     }
     else if(sec==='themes'){
       h+=card('Theme','<div class="themes">'+Object.keys(THEMES).map(k=>{const t=THEMES[k],on=SET.theme===k,pv=t.pv[dk||t.dark?'D':'L'];
@@ -4023,7 +4022,7 @@ function quickHub(nap,baby){
     feedMl:nearAmts('feeding',t.feed.ml,6),pumpMl:LV.pump,pumpSide:PUMP[t.pump.side]||'Both',flashKind:q?({feeding:'feed',nap:'sleep'}[q.cat]||q.cat):null};
   hub.feedLbls=hub.feedMl.map(amt);hub.pumpLbls=hub.pumpMl.map(amt);
   // LOCK-E: the lock screen's Feed tile logs Formula / Pumped at the usual amount of each, or starts breastfeeding
-  // LOCKSET-A: the amounts and side set in Settings › Preferences › Lock screen buttons (else the usual ones)
+  // LOCKSET-A: the amounts and side set in Settings › Preferences › Home &amp; lock screen (else the usual ones)
   hub.formulaMl=LV.f;hub.bmMl=LV.b;hub.formulaLbl=amt(LV.f);hub.bmLbl=amt(LV.b);hub.bfNext=LV.next;
   {const st=!nap&&!activeBF()&&napState();if(st){hub.napFrom=st.from;hub.napTo=st.to;hub.napNow=!!(st.now||st.late);hub.napLate=!!(st.late||st.due)}}
   if(pregOn()){   // WATCH-A: in pregnancy the watch shows Kicks and Contractions
@@ -7861,7 +7860,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='343';
+const VERSION='344';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
