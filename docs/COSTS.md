@@ -54,9 +54,13 @@ Assumes 2 users per family, everyone using it every day (real apps have many qui
 | 10 | 5 | $0 (inside the free allowance) | $0 |
 | 100 | 50 | $1–3 | ≈ 4 US cents |
 | 1,000 | 500 | $30–40 | ≈ 7 US cents |
+| 5,000 | 2,500 | $150–200 | ≈ 7 US cents |
 | 10,000 | 5,000 | $300–400 | ≈ 7 US cents |
+| 25,000 | 12,500 | $750–1,000 | ≈ 7 US cents |
+| 50,000 | 25,000 | $1,500–2,000 | ≈ 7 US cents |
 | 100,000 | 50,000 | $3,000–4,000 | ≈ 7 US cents |
 
+- **Per user:** ≈ 3–4 US cents a month, the same on iPhone and Android (Android notifications via Firebase Cloud Messaging are free; Android widgets read about as much as iPhone ones).
 - **Fixed on top:** Apple $99/year (≈ $8/month); Google Play $25 once (Android launches with iPhone).
 - **Biggest part (≈ 60%) is database reads** (the live 3-day window, widgets, lock screen). Then photos (≈ 25%, grows a little each year as families keep adding), backups, writes, notifications.
 - **Photos grow with time:** a family that keeps using it 3+ years costs ≈ 10–15 US cents/month instead of 7.
