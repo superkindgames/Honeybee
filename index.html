@@ -439,6 +439,13 @@ html:root .tiles .tile .tt b,html:root .hub .tile:not(.m-sum) .tt b,html:root .r
 html:root .tiles .tile .tt small,html:root .hub .tile:not(.m-sum) .tt small,html:root .row.full .tt small,html:root .tiles .tile .tt small.live{color:rgba(255,255,255,.9);opacity:1;text-shadow:0 1px 2px rgba(0,0,0,.28)}
 html:root .tiles .tile .chev,html:root .hub .tile:not(.m-sum) .chev,html:root .tiles .tile .tpen{color:#fff}
 html:root .tiles .tile .ic,html:root .hub .tile:not(.m-sum) .ic,html:root .row.full .ic{background:var(--c);color:#141B26}
+/* SLEEPGOLD-A: while baby sleeps, the sleep box turns deep gold (white words, cream icon circle) on Home and in the Event log */
+html:root .tiles .tile.c-nap.going,html:root .row.full.c-nap.going{--cg:linear-gradient(160deg,#E9A912,#C07A06);border-color:#FFD45C}
+html:root .tiles .tile.c-nap.going .ic,html:root .row.full.c-nap.going .ic{background:#FFF1C2;color:#2A2340}
+html:root .tiles .tile.c-nap.going .tt b,html:root .row.full.c-nap.going .tt b,html:root .row.full.c-nap.going time{text-shadow:0 1px 3px rgba(80,40,0,.45)}
+html:root .tiles .tile.c-nap.going .tt small{font-size:1.06em;font-weight:900;color:#fff!important;text-shadow:0 1px 3px rgba(80,40,0,.45)}
+html:root .row.full.c-nap.going .tt small{color:#fff!important;text-shadow:0 1px 3px rgba(80,40,0,.45)}
+html:root .napwrap .wake{background:#fff!important;color:#2A2340!important}
 /* MAMASOFT-B: the Mama tiles' colours a touch softer, so they sit with Home and Baby */
 html:root .hub .tile.m-health,html:root .hub .tile.m-period,html:root .hub .tile.m-vg{--cm:color-mix(in srgb,var(--c) 80%,#9C98A8);--cg:linear-gradient(160deg,color-mix(in srgb,var(--cm) 58%,#141B26),color-mix(in srgb,var(--cm) 42%,#141B26));border-color:color-mix(in srgb,var(--cm) 70%,#fff)}
 html:root .hub .tile.m-health .ic,html:root .hub .tile.m-period .ic,html:root .hub .tile.m-vg .ic{background:var(--cm)}
@@ -7852,7 +7859,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='341';
+const VERSION='342';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

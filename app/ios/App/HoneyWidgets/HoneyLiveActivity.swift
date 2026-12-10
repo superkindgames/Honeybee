@@ -11,7 +11,7 @@ private let sleepBlue = Color(red: 0x94/255, green: 0x78/255, blue: 0xFF/255)
 private let feedRose = Color(red: 0xFF/255, green: 0x6B/255, blue: 0x91/255)
 
 private let contrCoral = Color(red: 0xFF/255, green: 0x7A/255, blue: 0x59/255)
-private func accent(_ kind: String) -> Color { kind == "sleep" ? sleepBlue : kind == "contr" ? contrCoral : feedRose }
+private func accent(_ kind: String) -> Color { kind == "sleep" ? goldGlow : kind == "contr" ? contrCoral : feedRose }
 private func icon(_ kind: String) -> String { kind == "sleep" ? "moon.zzz.fill" : kind == "contr" ? "timer" : "heart.fill" }
 
 private struct Elapsed: View {
@@ -136,6 +136,11 @@ private func brightGrad(_ k: String) -> LinearGradient {
     return LinearGradient(colors: c, startPoint: UnitPoint(x: 0.35, y: 0), endPoint: UnitPoint(x: 0.65, y: 1))
 }
 private let brightOff = hexC(0x5A3346)   // the breastfeeding side that isn't running
+// SLEEPGOLD-A: while baby sleeps the sleep box is deep gold with white words and a cream icon circle
+private let sleepGold = LinearGradient(colors: [hexC(0xE9A912), hexC(0xC07A06)], startPoint: UnitPoint(x: 0.35, y: 0), endPoint: UnitPoint(x: 0.65, y: 1))
+private let sleepCream = hexC(0xFFF1C2)
+private let goldEdge = hexC(0xFFD45C)
+private let goldShade = Color(red: 0.31, green: 0.16, blue: 0).opacity(0.45)
 /// the category's bright colour (icon circles, like the app)
 private func kindColor(_ k: String) -> Color {
     switch k {
@@ -150,10 +155,11 @@ private func kindColor(_ k: String) -> Color {
 private struct KindIcon: View {
     let kind: String
     var size: CGFloat = 42
+    var gold = false
     var body: some View {
         let n = kind == "feed" ? "GFIcFeed" : kind == "diaper" ? "GFIcDiaper" : kind == "pump" ? "GFIcPump" : kind == "breast" ? "GFIcHeart" : "GFIcSleep"
         ZStack {
-            Circle().fill(kindColor(kind)).frame(width: size, height: size)
+            Circle().fill(gold ? sleepCream : kindColor(kind)).frame(width: size, height: size)
             Image(n).renderingMode(.template).resizable().scaledToFit()
                 .frame(width: size * 0.58, height: size * 0.58).foregroundColor(ink)
         }
@@ -170,26 +176,35 @@ private struct KindTile: View {
     var body: some View {
         QuickButton(kind: action) {
             VStack(spacing: compact ? 2 : 4) {
-                if !compact { KindIcon(kind: kind, size: 42) }
+                if !compact { KindIcon(kind: kind, size: 42, gold: live) }
                 Text(name).font(.system(size: compact ? 14 : 16, weight: .black, design: .rounded))
                     .foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7)
-                Group {
-                    if let n = note { Text(n) } else { Since(at: since) }
+                    .shadow(color: live ? goldShade : .clear, radius: 1.5, x: 0, y: 1)
+                if live, let s = since {
+                    // SLEEPGOLD-A: the sleep so far, big and bold
+                    Text(timerInterval: s...Date.distantFuture, countsDown: false)
+                        .font(.system(size: compact ? 15 : 20, weight: .black, design: .rounded)).monospacedDigit()
+                        .foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                        .shadow(color: goldShade, radius: 1.5, x: 0, y: 1)
+                } else {
+                    Group {
+                        if let n = note { Text(n) } else { Since(at: since) }
+                    }
+                    .font(.system(size: compact ? 11 : 12.5, weight: .heavy, design: .rounded)).monospacedDigit()
+                    .foregroundColor(Color.white.opacity(0.78)).lineLimit(1).minimumScaleFactor(0.55).multilineTextAlignment(.center)
                 }
-                .font(.system(size: compact ? 11 : 12.5, weight: .heavy, design: .rounded)).monospacedDigit()
-                .foregroundColor(Color.white.opacity(0.78)).lineLimit(1).minimumScaleFactor(0.55).multilineTextAlignment(.center)
                 Text(pill).font(.system(size: compact ? 11 : 12, weight: .black, design: .rounded)).foregroundColor(live ? ink : .white)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(live ? goldGlow : Color.white.opacity(0.2), in: Capsule())
+                    .background(live ? Color.white : Color.white.opacity(0.2), in: Capsule())
             }
             .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(brightGrad(kind)))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(live ? sleepGold : brightGrad(kind)))
             .overlay(Paws(seed: kind).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).allowsHitTesting(false))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(done || live ? goldGlow : Color.white.opacity(0.18), lineWidth: done || live ? 2.5 : 1).allowsHitTesting(false))
-            .shadow(color: done || live ? goldGlow.opacity(0.6) : .clear, radius: 6)
+                .stroke(live ? goldEdge : done ? goldGlow : Color.white.opacity(0.18), lineWidth: done || live ? 3 : 1).allowsHitTesting(false))
+            .shadow(color: done || live ? goldGlow.opacity(live ? 0.75 : 0.6) : .clear, radius: live ? 8 : 6)
         }
     }
 }
@@ -595,22 +610,22 @@ private extension View {
     }
 }
 
-/// running sleep: purple tile with the golden edge (widgets can't animate, so no moving shine here)
+/// running sleep: SLEEPGOLD-A deep gold tile, white words (widgets can't animate, so no moving shine here)
 private struct GFSleepTile: View {
     let at: Date, now: Date
     var compact = false
     var body: some View {
         HStack(spacing: 8) {
-            KindIcon(kind: "sleep", size: compact ? 24 : 30)
+            KindIcon(kind: "sleep", size: compact ? 24 : 30, gold: true)
             VStack(alignment: .leading, spacing: 0) {
-                Text("SLEEPING NOW").font(.system(size: compact ? 9 : 10.5, weight: .black, design: .rounded)).foregroundColor(.white.opacity(0.9))
-                Text(gfClock(at, now)).font(.system(size: compact ? 20 : 26, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white)
+                Text("SLEEPING NOW").font(.system(size: compact ? 9 : 10.5, weight: .black, design: .rounded)).foregroundColor(.white).shadow(color: goldShade, radius: 1.5, x: 0, y: 1)
+                Text(gfClock(at, now)).font(.system(size: compact ? 20 : 26, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white).shadow(color: goldShade, radius: 1.5, x: 0, y: 1)
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 10).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(brightGrad("sleep")))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(goldGlow, lineWidth: 2.5))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(sleepGold))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(goldEdge, lineWidth: 3))
     }
 }
 
