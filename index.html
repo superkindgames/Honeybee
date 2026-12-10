@@ -468,6 +468,17 @@ html:root .hub .tile.m-health .ic,html:root .hub .tile.m-period .ic,html:root .h
 .opt.on{background:var(--sel);border-color:var(--sel);color:var(--sel-fg)}
 .opt:disabled{opacity:.4;cursor:default}
 .addnow{width:100%;min-height:78px;border-radius:22px;background:var(--c);color:var(--on);font-size:26px;font-weight:900;letter-spacing:.02em;margin-top:6px}
+.kick-dock{position:fixed;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;padding:12px 16px 0;background:linear-gradient(transparent,var(--bg) 14px)}
+.kick-dock .addnow{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:528px;margin:0 auto;min-height:92px}
+.kick-dock .addnow small{font-size:14px;font-weight:800;opacity:.75;letter-spacing:0}
+.kick-pad{height:120px}
+.kcard{--c:var(--nap);border-radius:18px;background:color-mix(in srgb,var(--c) 16%,var(--card));border:2px solid transparent;margin:0 0 10px;overflow:hidden}
+.kcard.live{border-color:var(--c)}
+.kc-h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;text-align:left}
+.kc-h b{display:block;font-size:17px;font-weight:900}.kc-h small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.kc-h .chev{font-weight:900;color:var(--muted);font-size:15px}
+.kcard .pg-times{padding:0 16px 12px}
+.kc-del{display:block;margin:0 16px 14px auto;padding:10px 16px;border-radius:12px;font-weight:900;color:#fff;background:#D9534F}
 .addnow:disabled{opacity:.3;cursor:default}
 .status{padding:14px 16px;border-radius:18px;background:var(--cs);color:var(--fg);font-size:17px}
 .status b{color:var(--c)}
@@ -1230,6 +1241,7 @@ html.i-hello #splash .ifirst,html:not(.i-hello) #splash .ihfirst,html:not(.i-hel
 @media (prefers-reduced-motion:reduce){#nudge.in,#nudge.out{transition:none}#nudge.in .nbar{animation:none}}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;width:min(528px,calc(100% - 32px));
   display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;border-radius:18px;background:var(--sel);color:var(--sel-fg);font-size:17px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#toast.hi{bottom:calc(206px + env(safe-area-inset-bottom,0px))}
 #toast.err{background:var(--danger);color:#fff}
 #toast.tap{cursor:pointer}#toast .tgo{flex:none;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.22);font-weight:900;white-space:nowrap}
 .badge.flash{animation:badgeflash 1.1s ease-out 2}
@@ -4437,7 +4449,7 @@ function freshFx(id){if(freshMap[id]==null)return '';return '<span class="fsh" a
 let toastTimer=null,undoFn=null;
 function toast(msg,undo,err,tap){
   undoFn=undo||null;
-  toastEl.className=(err?'err':'')+(tap?' tap':'');
+  toastEl.className=(err?'err':'')+(tap?' tap':'')+(S.view==='kicks'?' hi':'');   // KICKLOG-B: above the Felt a kick button
   if(tap)toastEl.dataset.a=tap;else delete toastEl.dataset.a;   // tapping the whole message runs this action
   toastEl.innerHTML=(err?'':'<img class="t-goldie" src="goldie-awake.webp" alt="">')+'<span>'+(err?'':'✓ ')+esc(msg)+'</span>'+(undo?'<button data-a="undo">Undo</button>':'')+(tap?'<b class="tgo">View ›</b>':'');
   toastEl.hidden=false;clearTimeout(toastTimer);
@@ -6344,6 +6356,11 @@ const dueFromWeeks=w=>dayStr(Date.now()+(280-7*w)*864e5);
 function pregWeekAt(ms){const lmp=new Date(store.preg.due+'T00:00').getTime()-280*864e5;return Math.max(0,Math.floor(Math.round((dayStartMs(ms)-lmp)/864e5)/7))}   // whole days, like the week shown on Home
 const pMap=k=>{const d=store[k]||{};return Object.keys(d).filter(id=>d[id]&&typeof d[id]==='object').map(id=>Object.assign({id},d[id]))};
 const pregKicks=()=>pMap('p_kicks').sort((a,b)=>b.at-a.at);
+/* KICKGRP: kicks (oldest first) in groups: one group while each kick comes within 10 minutes of the one before, never across midnight */
+const KICK_GAP=10*6e4;
+function kickGroups(K){const G=[];let g=null;K.forEach(k=>{const p=g&&g[g.length-1];if(p&&k.at-p.at<=KICK_GAP&&dayStartMs(k.at)===dayStartMs(p.at))g.push(k);else G.push(g=[k])});return G}
+const kickLive=g=>Date.now()-g[g.length-1].at<=KICK_GAP;   // still counting: the next kick joins this group
+const kickSpan=g=>g.length>1&&clock(g[0].at)!==clock(g[g.length-1].at)?clock(g[0].at)+'–'+clock(g[g.length-1].at)+' · '+Math.max(1,Math.round((g[g.length-1].at-g[0].at)/6e4))+' min':clock(g[0].at);
 const pregAppts=()=>pMap('p_appts').sort((a,b)=>a.at-b.at);
 const pregNames=()=>pMap('p_names').sort((a,b)=>(b.at||0)-(a.at||0));
 const pregLoves=n=>Object.keys(n.love||{}).filter(k=>n.love[k]);
@@ -6436,9 +6453,16 @@ function pweekView(){
 }
 function kicksView(){
   const P=pregData(),K=pregKicks(),t0=dayStartMs(Date.now()),today=K.filter(k=>k.at>=t0).sort((a,b)=>a.at-b.at);
-  let h=header()+pHead('Kicks',PIC.feet,'nap')+'<button class="addnow c-nap" data-a="pKick">Felt a kick</button>';
-  h+='<div class="lbl">Today</div>'+(today.length?'<div class="pg-times">'+today.map(k=>'<span>'+clock(k.at)+'</span>').join('')+'</div>':'<p class="fine" style="margin:0">Nothing noted yet today.</p>');
-  return h+'<p class="fine" style="margin:0">Get to know your baby’s pattern. Worried? Tap ✚.</p>';
+  // KICKLOG-B: today's kicks as one card per group (the newest says "counting" while kicks keep coming); tap a card for
+  // its times and Delete. The big button stays at the bottom, just above the tabs, within thumb reach.
+  const G=kickGroups(today).reverse(),live=!!(G.length&&kickLive(G[0]));S.kLive=live;
+  let h=header()+pHead('Kicks',PIC.feet,'nap')+'<div class="lbl">Today</div>';
+  h+=G.length?G.map((g,i)=>{const on=i===0&&live,op=S.kOpen===g[0].id;
+    return '<div class="kcard'+(on?' live':'')+(op?' open':'')+'"><button class="kc-h" data-a="kOpen" data-v="'+g[0].id+'"><span><b>'+pl(g.length,'kick')+'</b><small>'+(on?'since '+clock(g[0].at)+' · counting':kickSpan(g))+'</small></span><span class="chev">'+(op?'Close':'›')+'</span></button>'+
+      (op?'<div class="pg-times">'+g.map(k=>'<span>'+clock(k.at)+'</span>').join('')+'</div><button class="kc-del" data-a="kDel" data-v="'+g[0].id+'">Delete '+pl(g.length,'kick')+'</button>':'')+'</div>'}).join(''):'<p class="fine" style="margin:0">Nothing noted yet today.</p>';
+  h+='<p class="fine" style="margin:0">Kicks a few minutes apart are one entry in the event log.</p><div class="kick-pad"></div>';
+  h+='<div class="kick-dock"><button class="addnow c-nap" data-a="pKick">Felt a kick<small>'+(live?G[0].length+' since '+clock(G[0][0].at):today.length?today.length+' today':'Tap each time')+'</small></button></div>';
+  return h;
 }
 /* Check-ups (APPT-WHEN-A, APPT-PLACE, APPT-REMIND): big day/time cards; where (the family's places, last used first);
    reminders on every family phone (each phone sets its own from the shared list: no internet or cost needed). */
@@ -6595,6 +6619,7 @@ function contrView(){
   h+='<div class="lbl" style="margin:0">Your hospital’s rule</div><div class="seg" style="grid-template-columns:repeat(3,1fr)">'+Object.keys(CT_RULES).map(k=>opt(k,ctRule()===k,'ctRule',k)).join('')+'</div>';
   return h+'<p class="fine" style="margin:0">'+ctRule()+': about every '+CT_RULES[ctRule()][0]+' minutes, about 1 minute long, for an hour. A gentle guide; follow your hospital’s advice.</p></div>';
 }
+setInterval(()=>{if(document.hidden||S.view!=='kicks')return;const K=pregKicks(),on=!!(K[0]&&Date.now()-K[0].at<=KICK_GAP);if(on!==!!S.kLive){S.kLive=on;render()}},30000);   // KICKLOG-B: "counting" ends 10 min after the last kick
 setInterval(()=>{if(document.hidden||S.view!=='contr')return;const r=ctRun(),el=document.getElementById('ct-t');if(r&&el)el.textContent=mmss(Date.now()-r.at)},1000);
 /* ---------- MAMA-A / MOM-A: Mama Care, the mum's own corner. In pregnancy: check-in, weight with a gentle guide range,
    daily vitamin; after birth the same place becomes recovery (pain, bleeding). Calm guidance only, no call buttons:
@@ -6969,13 +6994,13 @@ function namesView(){
       (open?'<button class="btn danger" data-a="nmDel" data-v="'+esc(n.id)+'">'+(S.nmDelAsk?'Tap again to remove “'+esc(n.n)+'”':'Remove this name')+'</button>':'')+'</div>'}).join('')+'</div>';
 }
 /* Pregnancy log: the same rows as the Event log. Swipe left for Edit / Delete; hold and drag to move an entry within its
-   day (it gets a time halfway between its new neighbours, like the Event log). Keys: pk:<day> a day's kicks · ap:<id>
+   day (it gets a time halfway between its new neighbours, like the Event log). Keys: pk:<first kick id> a group of kicks · ap:<id>
    check-up · ph:<id> bump photo (not moved: its week would change) · nm:<id> name idea. */
 function plogItems(){
   const now=Date.now(),items=[],byDay={};
-  pregKicks().forEach(k=>{const d=dayStartMs(k.at);(byDay[d]=byDay[d]||[]).push(k)});
-  Object.keys(byDay).forEach(d=>{const L=byDay[d].sort((a,b)=>a.at-b.at),who=[...new Set(L.map(x=>x.by).filter(Boolean))].join(', ');
-    items.push({k:'pk:'+d,c:'nap',em:PIC.feet,t:pl(L.length,'kick')+' noted',s:(who?who+' · ':'')+(L.length>1?clock(L[0].at)+'–'+clock(L[L.length-1].at):'Kicks'),at:L[L.length-1].at,ids:L.map(x=>x.id),one:true})});
+  // KICKGRP: kicks a few minutes apart are one entry; after a longer gap the next kicks start a new one
+  kickGroups(pregKicks().slice().reverse()).forEach(L=>{const who=[...new Set(L.map(x=>x.by).filter(Boolean))].join(', ');
+    items.push({k:'pk:'+L[0].id,c:'nap',em:PIC.feet,t:pl(L.length,'kick'),s:(who?who+' · ':'')+(L.length>1?kickSpan(L):'Kicks'),at:L[L.length-1].at,ids:L.map(x=>x.id),one:true})});
   pregAppts().filter(a=>a.at<=now).forEach(a=>items.push({k:'ap:'+a.id,c:'pump',em:PIC.steth,t:a.t,s:'Check-ups'+(a.by?' · '+a.by:''),at:a.at}));
   store.photos.filter(p=>p.type==='bump').forEach(p=>items.push({k:'ph:'+p.id,c:'feeding',em:ICON.camera,t:'Bump photo · week '+pregWeekAt(p.at),s:'Bump diary'+(p.by?' · '+p.by:''),at:p.at,fixed:true}));
   pregNames().forEach(n=>{if(n.at)items.push({k:'nm:'+n.id,c:'custom',em:PIC.heart,t:'Name idea: '+n.n,s:'Names'+(n.by?' · '+n.by:''),at:n.at})});
@@ -7228,6 +7253,10 @@ Object.assign(ACT,{
   obStart(){const w=S.obW||12;safe(store.api.setMeta('preg',{on:true,due:dueFromWeeks(w),by:S.me,at:Date.now()}));lsSet('bl.ob','1');S.obExp=false;go('home')},
   pwStep(v){const c=Math.max(4,Math.min(40,pregInfo().wk));S.pwk=Math.max(4,Math.min(40,(S.pwk||c)+(+v)));S.wkSrc=false;S.wkScroll=1;render()},
   pwGo(v){S.pwk=+v;S.wkSrc=false;S.wkScroll=1;render();scroller.scrollTo({top:0,behavior:'smooth'})},
+  kOpen(v){S.kOpen=S.kOpen===v?null:v;render()},
+  kDel(v){const G=kickGroups(pregKicks().slice().reverse()),g=G.find(x=>x[0].id===v);if(!g)return;const gone={},back={};
+    g.forEach(k=>{gone[k.id]=null;const o=Object.assign({},k);delete o.id;back[k.id]=o});S.kOpen=null;
+    safe(store.api.mergeMeta('pkicks',gone));toast('Deleted '+pl(g.length,'kick'),()=>store.api.mergeMeta('pkicks',back))},
   pKick(){const id=store.api.newId();safe(store.api.mergeMeta('pkicks',{[id]:{at:Date.now(),by:S.me}}));toast('Kick noted',()=>store.api.mergeMeta('pkicks',{[id]:null}))},
   plEdit(k){closeSwipes();const t=k.slice(0,2),id=k.slice(3);lsSet('bl.plogTip','1');
     if(t==='pk'){go('kicks');return}
