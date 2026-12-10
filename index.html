@@ -875,6 +875,7 @@ html.bg #achban *{animation-play-state:paused!important}
 .bfsplit{display:flex;gap:2px}.bfsplit i{display:block;height:100%}.bfsplit .bl{background:var(--c)}.bfsplit .br{background:var(--cs)}
 .bflr{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted);margin-top:-2px}
 .bfres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.bfres.one{grid-template-columns:1fr}
 .bfres button{min-height:72px;border-radius:20px;border:2px solid var(--c);background:var(--card);color:var(--c);font:inherit;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer}
 .bfres button.on{background:var(--c);color:var(--on)}
 .bfres small{font-size:12px;font-weight:800;opacity:.9;margin-top:4px}
@@ -1968,7 +1969,7 @@ const INV_IN=(()=>{let j=null;try{j=new URLSearchParams(location.search).get('j'
 /* ---------- TIPS-A: Settings → Tips & Tricks. One short line per hidden gesture, each with a small looping example
    that goes there and back (no seam). Examples only move while on screen, and never while the app is in the background. ---------- */
 const TIPS=[
-  ['Event log',[['swipe','Swipe a log left to Copy, Split or Delete it.'],['drag','Hold and drag a log to move it. Its time changes to fit.'],['resume','Stopped a breastfeed too soon? Open it and tap Resume.']]],
+  ['Event log',[['swipe','Swipe a log left to Copy, Split or Delete it.'],['drag','Hold and drag a log to move it. Its time changes to fit.'],['resume','Stopped a breastfeed or sleep too soon? Open it and tap Resume.']]],
   ['Home, Baby and Mama',[['tiles','Hold a tile and slide it to reorder.']]],
   ['Logging',[['amt','Swipe an amount left to change it. Hold to move it.']]],
   ['Photos',[['photos','Hold and drag across photos to pick several.']]],
@@ -3930,6 +3931,8 @@ const sleepLong=a=>{const h=new Date(a.at).getHours(),mins=(Date.now()-a.at)/600
 const isBF=e=>e&&e.cat==='feeding'&&e.type==='breastfeed';
 const activeBF=()=>store.events.find(e=>isBF(e)&&!e.end);
 // RES-A: the latest breastfeed can carry on for an hour after Done, when no other feed is running
+// NAPRES-A: a sleep ended by mistake (within the hour, nothing slept since, no sleep running) can carry on
+const canResumeNap=e=>!!(e&&e.cat==='nap'&&e.end&&!activeNap()&&Date.now()-e.end<36e5&&!store.events.some(x=>x.cat==='nap'&&x.id!==e.id&&x.at>e.at));
 const canResume=e=>!!(e&&isBF(e)&&e.end&&!activeBF()&&Date.now()-e.end<36e5&&!store.events.some(x=>isBF(x)&&x.at>e.at));
 const bfSide=s=>s==='R'?'Right':'Left';
 function bfTimes(e,now){const t={L:+e.l||0,R:+e.r||0};if(!e.end&&e.side&&e.segAt)t[e.side]+=Math.max(0,(now||Date.now())-e.segAt);return t}
@@ -5053,6 +5056,7 @@ function renderSheet(){
     if(o.length>1)f+='<div class="lbl">'+((HYG[d.kind]||{}).name||'')+'</div><div class="seg" style="grid-template-columns:repeat('+o.length+',1fr)">'+o.map(x=>opt(x,d.opt===x,'eset','opt:'+x)).join('')+'</div>';
   }else if(c==='nap'){
     if(pair)f+='<div class="tpair">'+timeBox('at',d.at,'Fell asleep')+timeBox('end',d.end||ed.orig.end||Date.now(),'Woke up')+'</div>';
+    if(canResumeNap(ed.orig))f='<div class="bfres one"><button class="on" data-a="napResume">Resume sleep<small>Keeps counting from '+clock(ed.orig.at)+'</small></button></div>'+f;
     else f='<button class="addnow" data-a="wakeSheet">Woke up now</button>'+f;
   }else{
     f+='<div class="lbl">What</div><input class="txt" id="e-label" type="text" maxlength="40" value="'+esc(d.label)+'">'+
@@ -5230,6 +5234,9 @@ const ACT={
     if(await safe(store.api.update(a.id,{l:t.L,r:t.R,side:ns,segAt:now})))toast('Switched to the '+bfSide(ns).toLowerCase())},
   async bfDone(){const a=activeBF();if(!a)return;const now=Date.now(),t=bfTimes(a,now),prev={l:a.l||0,r:a.r||0,side:a.side,segAt:a.segAt,end:null};
     if(await safe(store.api.update(a.id,{l:t.L,r:t.R,end:now,segAt:null})))toast('Breastfeed · '+dur(mm(t.L+t.R))+' ('+bfText(Object.assign({},a,{l:t.L,r:t.R,end:now}))+')',()=>store.api.update(a.id,prev));if(S.view==='feeding')go('home')},
+  async napResume(){const ed=S.edit,a=ed&&store.events.find(e=>e.id===ed.id);if(!a||!canResumeNap(a))return;
+    const prev={end:a.end};if(!await safe(store.api.update(a.id,{end:null})))return;
+    S.edit=null;renderSheet();toast('Sleep resumed',()=>store.api.update(a.id,prev));render()},
   async bfResume(sd){const ed=S.edit,a=ed&&store.events.find(e=>e.id===ed.id);if(!a||!canResume(a)||(sd!=='L'&&sd!=='R'))return;
     const now=Date.now(),prev={end:a.end,side:a.side,segAt:a.segAt||null};
     if(!await safe(store.api.update(a.id,{end:null,side:sd,segAt:now})))return;
