@@ -6334,7 +6334,7 @@ function pregData(){if(PREG)return PREG;
   return null}
 function pregOn(){const p=store.preg;return !!(p&&p.on&&/^\d{4}-\d{2}-\d{2}$/.test(p.due||'')&&!(store.baby&&store.baby.born))}
 function pregInfo(){const ad=ageDays(store.preg.due),pd=Math.max(0,280+ad);return {pd,wk:Math.floor(pd/7),dd:pd%7,left:-ad,tri:pd<13*7?1:pd<28*7?2:3}}
-const pwLabel=I=>I.wk+' weeks'+(I.dd?' '+I.dd+' day'+(I.dd>1?'s':''):'');
+const pwLabel=I=>I.wk+(I.wk===1?' week':' weeks')+(I.dd?' '+I.dd+' day'+(I.dd>1?'s':''):'');
 const pregWeek=(P,w)=>P.weeks[Math.max(4,Math.min(40,w))-4];
 const aOrAn=f=>(/^[aeiou]/i.test(f)?'an ':'a ')+f.toLowerCase();
 const cmTxt=c=>c<1?Math.round(c*10)+' mm':fmtN(c,c<10?1:0).replace(/,0$/,'')+' cm';
