@@ -408,6 +408,37 @@ body.typing .c-custom .addnow{position:static;box-shadow:none}
 .tile .tt{min-width:0}.tile .tt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .tt small.two{line-height:1.35}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tile .tt small{color:rgba(255,255,255,.78)}:root:not([data-theme="light"]) .tile .tt small.live{color:#fff}}
 :root[data-theme="dark"] .tile .tt small{color:rgba(255,255,255,.78)}:root[data-theme="dark"] .tile .tt small.live{color:#fff}
+/* LOCKSET-A: lock-screen preview (MIDTONE-B, same as the iPhone card) and big − / + steppers */
+.lspv{container-type:inline-size;border-radius:24px;padding:8px;background:radial-gradient(120% 90% at 50% 20%,#c9b8aa,#6d5a55 60%,#3b2b31)}
+.lscard{height:calc(100cqw*160/367);border-radius:calc(100cqw*22/367);padding:calc(100cqw*4/367);background:rgba(23,25,33,.9);color:#fff}
+.lsrow{display:flex;gap:calc(100cqw*4/367);height:100%}
+.lst{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(100cqw*3/367);border-radius:calc(100cqw*16/367);border:1px solid rgba(255,255,255,.18);padding:0 2px;text-align:center;color:#fff;font:inherit}
+.lst b{font-size:calc(100cqw*16/367);font-weight:900;line-height:1.1;white-space:nowrap}
+.lst small{font-size:calc(100cqw*12/367);font-weight:800;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lst em{font-style:normal;font-size:calc(100cqw*12/367);font-weight:900;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.2);white-space:nowrap}
+.lst.lslive{border:2.5px solid #FFC93C}.lst.lslive em{background:#FFC93C;color:#1a2133}
+.lsic{display:grid;place-items:center;width:calc(100cqw*42/367);height:calc(100cqw*42/367);border-radius:50%;background:var(--k);color:#141B26}
+.lsic svg{width:58%;height:58%}
+.lsside{flex:0 0 calc(100cqw*74/367)}.lsside .lsic{width:calc(100cqw*34/367);height:calc(100cqw*34/367)}.lsside b{font-size:calc(100cqw*14/367)}
+.lsch b{font-size:calc(100cqw*24/367)}.lsch b.sm{font-size:calc(100cqw*17/367)}.lsch small{font-size:calc(100cqw*11.5/367)}
+.lsx{flex:0 0 calc(100cqw*44/367);border-radius:calc(100cqw*16/367);background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font-size:calc(100cqw*18/367);font-weight:900}
+.lsk-pump{--k:#22CCE8;background:linear-gradient(160deg,#1C8297,#1A6577)}.lsk-diaper{--k:#FFB740;background:linear-gradient(160deg,#9C7535,#775D31)}
+.lsk-feed{--k:#FF6B91;background:linear-gradient(160deg,#9C4964,#773D53)}.lsk-sleep{--k:#9478FF;background:linear-gradient(160deg,#5E51A4,#4A4281)}
+.lstip{margin:-4px 0 0;color:var(--muted);font-size:13.5px;font-weight:700;text-align:center}
+.lsset h2{display:flex;align-items:center;gap:10px}.lsset h2 .lsic{width:30px;height:30px}
+.lsst{display:flex;align-items:center;gap:10px}.lsst>span{flex:1;font-size:16px;font-weight:800}
+.lsstp{display:flex;align-items:center;gap:6px}
+.lsstp button{width:48px;height:48px;border-radius:14px;background:var(--bg);border:2px solid var(--line);font-size:26px;font-weight:900;color:var(--fg);display:grid;place-items:center}
+.lsstp button:active{transform:scale(.94)}
+.lsstp b{min-width:78px;text-align:center;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}.lsstp b.fl{color:var(--gold-deep)}
+.lsset h2 .lsic{background:var(--k)}
+/* MIDTONE-B: every tile (Home, Baby, Mama, Event log) halfway between the soft colours and the bright ones, white words, light and dark */
+html:root .tiles .tile,html:root .hub .tile:not(.m-sum),html:root .row.full{--cg:linear-gradient(160deg,color-mix(in srgb,var(--c) 58%,#141B26),color-mix(in srgb,var(--c) 42%,#141B26));background:var(--comb),var(--cg);background-position:var(--px,0) var(--py,0),0 0;border-color:color-mix(in srgb,var(--c) 70%,#fff);color:#fff}
+html:root .row.full.dk-both{background:var(--comb),linear-gradient(135deg,color-mix(in srgb,var(--pee) 58%,#141B26) 0 50%,color-mix(in srgb,var(--diaper) 42%,#141B26) 50% 100%)}
+html:root .tiles .tile .tt b,html:root .hub .tile:not(.m-sum) .tt b,html:root .row.full .tt b,html:root .row.full time{color:#fff;opacity:1;text-shadow:0 1px 2px rgba(0,0,0,.28)}
+html:root .tiles .tile .tt small,html:root .hub .tile:not(.m-sum) .tt small,html:root .row.full .tt small,html:root .tiles .tile .tt small.live{color:rgba(255,255,255,.9);opacity:1;text-shadow:0 1px 2px rgba(0,0,0,.28)}
+html:root .tiles .tile .chev,html:root .hub .tile:not(.m-sum) .chev,html:root .tiles .tile .tpen{color:#fff}
+html:root .tiles .tile .ic,html:root .hub .tile:not(.m-sum) .ic,html:root .row.full .ic{background:var(--c);color:#141B26}
 .chev{font-size:34px;color:var(--c);font-weight:900;line-height:1}
 
 .cathead{display:flex;align-items:center;gap:12px}
@@ -1663,6 +1694,16 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 .tx-lt div{flex:1;display:flex;gap:2px}
 .tx-lt b{flex:1;border-radius:4px;background:rgba(255,255,255,.14);font-size:6px;color:#fff;display:grid;place-items:center;position:relative;overflow:hidden}
 .tx-lt b u{position:absolute;inset:0;background:#3BD07A;color:#132018;display:grid;place-items:center;text-decoration:none;opacity:0}
+.tx-lk4{display:block;padding:0}.tx-row4{position:absolute;inset:4px;display:flex;gap:3px;transition:opacity .15s ease}
+.tx-row4 .tx-lt{flex:1;min-width:0;align-items:center;justify-content:center;gap:1px;padding:1px;border-color:rgba(255,255,255,.18)}
+.tx-row4 .tx-lt em{padding:0;height:auto;font-size:6px}.tx-row4 .tx-lt small{font-size:5.5px;font-weight:800;color:rgba(255,255,255,.9);white-space:nowrap}
+.tx-row4 .tx-lt span{font-size:5px;font-weight:900;color:#fff;background:rgba(255,255,255,.2);border-radius:9px;padding:1px 3px;white-space:nowrap}
+.tx-row4 [data-k="CS"]{flex:0 0 22px}
+.tx-row4>b{flex:1;min-width:0;border-radius:7px;border:1px solid rgba(255,255,255,.18);font-size:6px;color:#fff;display:grid;place-items:center;position:relative;overflow:hidden}
+.tx-row4>b u{position:absolute;inset:0;background:#3BD07A;color:#132018;display:grid;place-items:center;text-decoration:none;opacity:0;transition:opacity .15s ease}
+.tx-row4>i{flex:0 0 14px;border-radius:7px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font-style:normal;font-size:7px;display:grid;place-items:center}
+.tx-m-pump{background:linear-gradient(160deg,#1C8297,#1A6577)}.tx-m-diaper{background:linear-gradient(160deg,#9C7535,#775D31)}
+.tx-m-feed{background:linear-gradient(160deg,#9C4964,#773D53)}.tx-m-sleep{background:linear-gradient(160deg,#5E51A4,#4A4281)}
 .tx-sheet{position:absolute;left:0;right:0;bottom:0;height:50px;background:var(--card);border-radius:12px 12px 0 0;box-shadow:0 -4px 12px rgba(0,0,0,.18);transform:translateY(60px);display:flex;gap:4px;padding:10px 6px;z-index:4}
 .tx-btn{flex:1;border-radius:8px;display:grid;place-items:center;font-size:8px;font-weight:900;background:var(--feed);color:#fff}
 .tx-nb{white-space:nowrap;position:absolute;left:6px;right:6px;top:8px;height:26px;border-radius:9px;background:var(--feed);color:#fff;font-size:8.5px;font-weight:900;display:flex;align-items:center;gap:4px;padding:0 4px 0 7px;border:1.5px solid #FFC93C;box-shadow:0 0 8px rgba(255,190,40,.55);opacity:0;z-index:3}
@@ -1820,8 +1861,8 @@ const WEB_HOME='https://superkindgames.github.io/Honeybee/';
 const famLink=()=>(/^https?:/.test(location.protocol)?location.origin+location.pathname:WEB_HOME)+'?f='+encodeURIComponent(FAMILY||'');
 const famCodeFrom=t=>{t=String(t||'').trim();const m=t.match(/[?&]f=([A-Za-z0-9_-]{8,64})/);if(m)return m[1];return /^[A-Za-z0-9_-]{16,64}$/.test(t)?t:null};   // bare codes are long and random
 /* ---------- SETTINGS-B: Settings is a short list of rows; each opens its own small screen (S.setSec) ---------- */
-const SET_TITLE={fam:'Family &amp; New Members',stage:'Stage',prefs:'Preferences',notif:'Notifications',home:'Home &amp; lock screen',themes:'Themes',units:'Units',priv:'Privacy &amp; Data',tips:'Tips &amp; Tricks',help:'Feedback',about:'Version',test:'Test tools'};
-const SET_PARENT={notif:'prefs',home:'prefs',themes:'prefs',units:'prefs'};
+const SET_TITLE={fam:'Family &amp; New Members',stage:'Stage',prefs:'Preferences',notif:'Notifications',home:'Home &amp; lock screen',themes:'Themes',units:'Units',lsbtn:'Lock screen buttons',priv:'Privacy &amp; Data',tips:'Tips &amp; Tricks',help:'Feedback',about:'Version',test:'Test tools'};
+const SET_PARENT={notif:'prefs',home:'prefs',themes:'prefs',units:'prefs',lsbtn:'prefs'};
 const SET_IC=(()=>{const P=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';return{
   family:P('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.8"/>'),
   prefs:P('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
@@ -1830,6 +1871,7 @@ const SET_IC=(()=>{const P=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="curr
   talk:P('<path d="M4 5h16v11H9l-4 4v-4H4z"/><path d="M8.5 10.5h7"/>'),
   info:P('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/>'),
   bell:P('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
+  btn:P('<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M8 12h3M13 12h3"/>'),
   phone:P('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10 6h4M9.5 11h5M9.5 14.5h5"/>'),
   theme:P('<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>'),
   ruler:P('<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4M11 7v3M15 7v4M19 7v3"/>'),
@@ -1906,7 +1948,7 @@ const TIPS=[
   ['Home, Baby and Mama',[['tiles','Hold a tile and slide it to reorder.']]],
   ['Logging',[['amt','Swipe an amount left to change it. Hold to move it.']]],
   ['Photos',[['photos','Hold and drag across photos to pick several.']]],
-  ['Lock screen',[['lock','One tap logs. Tap the top line to fix it.']]],
+  ['Lock screen',[['lock','Tap a tile, then a choice.']]],
   ['Overview',[['past','Tap any Day card to see past days.']]]];
 const TIPS_FLAT=()=>TIPS.reduce((a,x)=>a.concat(x[1]),[]);
 function tipsSec(){let h='';
@@ -1973,14 +2015,17 @@ const TIP_D=(()=>{
      a(2600,()=>{press(0);fin(81,23,0);st('add',{opacity:1,transform:'none'})});
      a(4300,()=>{fin(104,67,1);cap('Cancel')});a(4700,()=>press(1));
      a(4900,()=>{press(0);fin(104,67,0);['k0','k1','k2'].forEach(k=>st(k,{opacity:0,transform:'scale(.3)'}));st('add',{opacity:0,transform:'translateY(8px)'})})}},
-   lock:{ms:4600,n:3,html:'<div class="tx-lk"><div class="tx-lt" data-k="L0" style="background:#185464"><em data-k="h0">Pump 2h</em><div><b>90</b><b>120<u data-k="g0">✓</u></b><b>150</b></div></div>'+
-    '<div class="tx-lt" data-k="L1" style="background:#64502F"><em data-k="h1">Diaper 32m</em><div><b>Pee</b><b>Poop<u data-k="g1">✓</u></b><b>Both</b></div></div>'+
-    '<div class="tx-lt" data-k="L2" style="background:#64364A"><em data-k="h2">Feed 1h</em><div><b>Formula<u data-k="g2">✓</u></b><b>Pumped</b><b>Breast</b></div></div>'+
-    '<div class="tx-lt" style="background:#453E78"><em>Awake 48m</em><div><b>Start sleep</b></div></div></div>'+FG,
-    run(a,v){const pos=[[37,31],[94,31],[22,63]][v],orig=['Pump 2h','Diaper 32m','Feed 1h'][v];a(400,()=>{fin(pos[0],pos[1],1);cap('Tap')});a(800,()=>press(1));
-     a(1050,()=>{press(0);fin(pos[0],pos[1],0);st('g'+v,{opacity:1})});
-     a(1600,()=>{st('g'+v,{opacity:0});txt('h'+v,'✓ 10:42 · edit ›');st('h'+v,{color:'#FFD86B'});st('L'+v,{borderColor:'#FFC93C',boxShadow:'0 0 7px rgba(255,201,60,.6)'});cap('Logged')});
-     a(3600,()=>{txt('h'+v,orig);st('h'+v,{color:'#fff'});st('L'+v,{borderColor:'rgba(255,255,255,.12)',boxShadow:'none'})})}},
+   // LOCKTAP-A: four tiles (Pump · Diaper · Feed · Sleep, MIDTONE-B); tap one, then its choice
+   lock:{ms:5000,n:3,html:'<div class="tx-lk tx-lk4"><div class="tx-row4" data-k="T">'+[['pump','Pump','2h'],['diaper','Diaper','32m'],['feed','Feed','1h'],['sleep','Awake','48m']].map((x,i)=>
+     '<div class="tx-lt tx-m-'+x[0]+'" data-k="L'+i+'"><em>'+x[1]+'</em><small data-k="h'+i+'">'+x[2]+'</small><span>'+(i<3?'Log ›':'Sleep')+'</span></div>').join('')+'</div>'+
+    '<div class="tx-row4" data-k="C" style="opacity:0"><div class="tx-lt" data-k="CS"><em data-k="cn">Pump</em></div>'+[0,1,2].map(i=>'<b data-k="b'+i+'"><span data-k="c'+i+'"></span>'+(i===1?'<u data-k="g">✓</u>':'')+'</b>').join('')+'<i>✕</i></div></div>'+FG,
+    run(a,v){const G=['linear-gradient(160deg,#1C8297,#1A6577)','linear-gradient(160deg,#9C7535,#775D31)','linear-gradient(160deg,#9C4964,#773D53)'][v],
+     O=[['120','150','180'],['Pee','Poop','Both'],['Formula','Pumped','Breast']][v],x=[22,51,81][v],orig=['2h','32m','1h'][v];
+     a(400,()=>{fin(x,44,1);cap('Tap')});a(700,()=>press(1));
+     a(900,()=>{press(0);txt('cn',['Pump','Diaper','Feed'][v]);['CS','b0','b1','b2'].forEach(k=>st(k,{background:G}));O.forEach((o,i)=>txt('c'+i,o));st('T',{opacity:0});st('C',{opacity:1})});
+     a(1500,()=>{fin(70,44);cap('Pick')});a(1800,()=>press(1));a(2000,()=>{press(0);st('g',{opacity:1})});
+     a(2700,()=>{fin(70,44,0);st('C',{opacity:0});st('T',{opacity:1});st('g',{opacity:0});txt('h'+v,'✓ 10:42');st('h'+v,{color:'#FFD86B'});st('L'+v,{borderColor:'#FFC93C',boxShadow:'0 0 7px rgba(255,201,60,.6)'});cap('Logged')});
+     a(4500,()=>{txt('h'+v,orig);st('h'+v,{color:''});st('L'+v,{borderColor:'',boxShadow:'none'})})}},
    past:{ms:5600,html:'<div class="tx-r tx-f" style="top:8px"><i></i>Feeds today<b>6 ›</b></div><div class="tx-pw" data-k="sh">'+
     '<div class="tx-pwh">Feeds · 7 days<span>✕</span></div>'+[30,42,36,50,40,54,24].map((h,i)=>'<div class="tx-bar" data-k="b'+i+'" style="left:'+(12+i*16)+'px;height:'+h+'px"></div>').join('')+'</div>'+FG,
     run(a){a(400,()=>{fin(70,21,1);cap('Tap')});a(800,()=>press(1));a(1050,()=>{press(0);fin(70,21,0);st('sh',{opacity:1,transform:'none'})});
@@ -3012,6 +3057,7 @@ const VIEWS={
       const R0=HN?rems():[];
       h+=nav('notif','bell','Notifications',(PUSH_OK&&FAMILY?'Partner pings '+(lsGet('bl.push')==='on'?'on':'off'):'Partner pings')+(HN?' · '+(R0.length?pl(R0.length,'reminder'):'no reminders'):''));
       h+=nav('home','phone','Home &amp; lock screen',shown+' tiles shown'+(HN?' · lock screen '+(SET.quick==='off'?'off':'on'):''));
+      if((HN&&!IS_ANDROID)||S.owner){const LV=lockVals();h+=nav('lsbtn','btn','Lock screen buttons','Pump '+LV.pump.map(amtNum).join(' · '))}
       h+=nav('themes','theme','Themes',esc(T.name)+' · '+modeName+' · '+textName);
       h+=nav('units','ruler','Units',(SET.unit==='oz'?'fl oz':'ml')+' · '+({auto:'phone clock','12':'12 h','24':'24 h'}[SET.clock]||'phone clock')+' · '+SET.age);
     }
@@ -3026,7 +3072,17 @@ const VIEWS={
     }
     else if(sec==='home'){
       h+='<section class="setcard">'+link('go','What you track',shown+' shown'+(hid.length?' · '+hid.length+' hidden':'')+' ›','edithome')+'</section>';
-      h+=card('Lock screen &amp; timers',(HN?row('Lock-screen quick add','Feed, Diaper, Pump and Sleep buttons on your lock screen.',onoff('quick'))+row('Lock-screen timer','Sleep and breastfeeding timers on the lock screen, with Woke up / Switch / Done buttons.'+(S.owner?(window.__live?' Status: '+esc(window.__live):' Status: no timer running'):''),onoff('live'))+(window.__liveOff?'<button class="setlink" data-a="liveFix">Turn on Live Activities in iPhone Settings<span>›</span></button>':''):'<div class="setstat"><span>Lock-screen timer</span><b>iPhone app only</b></div>')+row('Keep screen on during timers','Uses a bit more battery.',onoff('awake')));
+      h+=card('Lock screen &amp; timers',(HN?row('Lock-screen quick add','Pump, Diaper, Feed and Sleep buttons on your lock screen.',onoff('quick'))+row('Lock-screen timer','Sleep and breastfeeding timers on the lock screen, with Woke up / Switch / Done buttons.'+(S.owner?(window.__live?' Status: '+esc(window.__live):' Status: no timer running'):''),onoff('live'))+(window.__liveOff?'<button class="setlink" data-a="liveFix">Turn on Live Activities in iPhone Settings<span>›</span></button>':''):'<div class="setstat"><span>Lock-screen timer</span><b>iPhone app only</b></div>')+row('Keep screen on during timers','Uses a bit more battery.',onoff('awake')));
+    }
+    else if(sec==='lsbtn'){
+      const LV=lockVals(),u=unitName();
+      const stp=(lab,k,i,ml)=>'<div class="lsst"><span>'+lab+'</span><div class="lsstp"><button data-a="lsStep" data-v="'+k+':'+i+':-1" aria-label="Less">−</button><b'+(S.lsFl===k+i?' class="fl"':'')+'>'+amt(ml)+'</b><button data-a="lsStep" data-v="'+k+':'+i+':1" aria-label="More">+</button></div></div>';
+      h+=lsPreview(LV,S.lsOpen)+'<p class="lstip">Changes show on the lock screen right away.</p>';
+      h+='<section class="setcard lsset"><h2><i class="lsic lsk-pump">'+ICON.pump+'</i>Pump</h2>'+LV.pump.map((ml,i)=>stp('Button '+(i+1),'pump',i,ml)).join('')+'</section>';
+      h+='<section class="setcard lsset"><h2><i class="lsic lsk-feed">'+ICON.feeding+'</i>Feed</h2>'+stp('Formula','f','',LV.f)+stp('Pumped milk','b','',LV.b)+
+        '<div class="setrow"><b>Breast starts on</b><div class="seg" style="grid-template-columns:repeat(3,1fr)">'+[['next','Next side'],['L','Left'],['R','Right']].map(([x,l])=>opt(l,LV.side===x,'lsSide',x)).join('')+'</div></div></section>';
+      h+='<p class="lstip">Diaper and Sleep have nothing to set.</p>';
+      if(LV.own)h+='<section class="setcard">'+link('lsReset','Use my usual amounts')+'</section>';
     }
     else if(sec==='themes'){
       h+=card('Theme','<div class="themes">'+Object.keys(THEMES).map(k=>{const t=THEMES[k],on=SET.theme===k,pv=t.pv[dk||t.dark?'D':'L'];
@@ -3909,22 +3965,54 @@ function nearAmts(k,last,n){
   if(!l.length)return[];const c=last||l[Math.floor(l.length/2)];
   return l.slice().sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)||a-b).slice(0,n).sort((a,b)=>a-b);
 }
+/* LOCKSET-A: this phone's lock-screen buttons (3 Pump amounts, Formula, Pumped milk, which breast first).
+   Anything not set stays automatic (the amounts you use most). Kept on this phone only. */
+function lsBtn(){let o=null;try{o=JSON.parse(lsGet('bl.lsbtn')||'null')}catch(e){}return o&&typeof o==='object'?o:{}}
+function lockVals(){
+  const t=quickTpl(),o=lsBtn(),fm=nearAmts('feeding',t.feed.ml,6);
+  let pump=Array.isArray(o.pump)&&o.pump.length===3&&o.pump.every(x=>+x>0)?o.pump.map(Number):nearAmts('pump',t.pump.ml,3);
+  if(!o.pump&&t.pump.ml&&pump.indexOf(+t.pump.ml)<0){pump.sort((x,y)=>Math.abs(x-t.pump.ml)-Math.abs(y-t.pump.ml));pump=pump.slice(0,2).concat(+t.pump.ml).sort((x,y)=>x-y)}   // the last amount is always one of them
+  while(pump.length<3)pump.push((pump[pump.length-1]||160)+20);
+  const uf=lastOf(e=>e.cat==='feeding'&&e.type==='formula'&&e.ml),ub=lastOf(e=>e.cat==='feeding'&&e.type==='breastmilk'&&e.ml),mid=t.feed.ml||fm[Math.floor(fm.length/2)]||90;
+  const f=+o.f>0?+o.f:Math.round(uf?+uf.ml:mid),b=+o.b>0?+o.b:Math.round(ub?+ub.ml:mid);
+  const side=o.side==='L'||o.side==='R'?o.side:'next';
+  return{pump,f,b,side,next:side!=='next'?side:((bfNext()||{}).next||'L'),own:Object.keys(o).length>0};
+}
+// a step on the − / + buttons: 10 ml, or half an ounce
+function lsStepMl(ml,d){const n=isOz()?Math.round((Math.round(ml/OZ*2)/2+d*.5)*OZ):Math.round(ml/10)*10+d*10;return Math.max(isOz()?15:10,Math.min(400,n))}
+// the lock screen as it will look (MIDTONE-B), at the top of Lock screen buttons; its tiles open their choices
+const LSHEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.5c0 5.8-7.5 10.4-7.5 10.4z"/></svg>';
+function lsPreview(v,open){
+  const at=f=>{const e=lastOf(f);return e?ago(e.at):'–'},nap=activeNap();
+  const T={pump:['pump','Pump',at(e=>e.cat==='pump')],diaper:['diaper','Diaper',at(e=>e.cat==='diaper')],feed:['feeding','Feed',at(e=>e.cat==='feeding')]};
+  const ic=(k,svg)=>'<i class="lsic">'+(svg||ICON[k])+'</i>';
+  let h='';
+  if(open&&T[open]){const [k,n,a]=T[open],u=unitName();
+    const O=open==='pump'?v.pump.map(ml=>[amtNum(ml),u,'pump']):open==='feed'?[['Formula',amt(v.f),'feed'],['Pumped',amt(v.b),'feed'],['Breast','starts '+(v.next==='R'?'Right':'Left'),'feed']]:[['Pee','','diaper'],['Poop','','diaper'],['Both','','diaper']];
+    h='<div class="lsrow"><span class="lst lsk-'+open+' lsside">'+ic(k)+'<b>'+n+'</b><small>'+esc(a)+'</small></span>'+
+      O.map(o=>'<span class="lst lsk-'+o[2]+' lsch"><b'+(o[0].length>4?' class="sm"':'')+'>'+esc(o[0])+'</b>'+(o[1]?'<small>'+esc(o[1])+'</small>':'')+'</span>').join('')+
+      '<button class="lsx" data-a="lsPv" data-v="none" aria-label="Close">✕</button></div>'}
+  else h='<div class="lsrow">'+['pump','diaper','feed'].map(x=>{const [k,n,a]=T[x];return '<button class="lst lsk-'+x+'" data-a="lsPv" data-v="'+x+'">'+ic(k)+'<b>'+n+'</b><small>'+esc(a)+'</small><em>Log ›</em></button>'}).join('')+
+    '<span class="lst lsk-sleep'+(nap?' lslive':'')+'">'+ic('nap')+'<b>'+(nap?'Asleep':'Awake')+'</b><small>'+(nap?esc(ago(nap.at).replace(' ago','')):esc(at(e=>e.cat==='nap'&&e.end)))+'</small><em>'+(nap?'Woke up':'Start sleep')+'</em></span></div>';
+  return '<div class="lspv"><div class="lscard">'+h+'</div></div>';
+}
 function quickHub(nap,baby){
   const t=quickTpl(),at=f=>{const e=lastOf(f);return e?e.at:null};
   const lastNap=lastOf(e=>e.cat==='nap'&&e.end);
   const q=lastOf(e=>e.quick&&Date.now()-e.at<10*60000);
+  const LV=lockVals();
   const hub={feedAt:at(e=>e.cat==='feeding'),diaperAt:at(e=>e.cat==='diaper'),pumpAt:at(e=>e.cat==='pump'),
     sleepAt:nap?nap.at:null,wakeAt:lastNap?lastNap.end:null,
     feedLbl:BOTTLE[t.feed.type]+(t.feed.ml?' '+amt(t.feed.ml):''),
     diaperLbl:DIAPER[t.diaper.kind]||'Diaper',
     pumpLbl:(t.pump.ml?amt(t.pump.ml)+' · ':'')+(PUMP[t.pump.side]||'Both'),
     flash:q?'✓ '+clock(q.at)+' · edit ›':null,
-    oneTap:SET.lspick==='one',lastFeed:t.feed.ml?t.feed.type+':'+t.feed.ml:null,lastDiaper:t.diaper.kind,lastPump:t.pump.ml||null,
-    feedMl:nearAmts('feeding',t.feed.ml,6),pumpMl:nearAmts('pump',t.pump.ml,4),pumpSide:PUMP[t.pump.side]||'Both',flashKind:q?({feeding:'feed',nap:'sleep'}[q.cat]||q.cat):null};
+    oneTap:false,lastFeed:t.feed.ml?t.feed.type+':'+t.feed.ml:null,lastDiaper:t.diaper.kind,lastPump:t.pump.ml||null,
+    feedMl:nearAmts('feeding',t.feed.ml,6),pumpMl:LV.pump,pumpSide:PUMP[t.pump.side]||'Both',flashKind:q?({feeding:'feed',nap:'sleep'}[q.cat]||q.cat):null};
   hub.feedLbls=hub.feedMl.map(amt);hub.pumpLbls=hub.pumpMl.map(amt);
   // LOCK-E: the lock screen's Feed tile logs Formula / Pumped at the usual amount of each, or starts breastfeeding
-  {const uf=lastOf(e=>e.cat==='feeding'&&e.type==='formula'&&e.ml),ub=lastOf(e=>e.cat==='feeding'&&e.type==='breastmilk'&&e.ml),mid=t.feed.ml||hub.feedMl[Math.floor(hub.feedMl.length/2)]||90;
-   hub.formulaMl=Math.round(uf?+uf.ml:mid);hub.bmMl=Math.round(ub?+ub.ml:mid);hub.formulaLbl=amt(hub.formulaMl);hub.bmLbl=amt(hub.bmMl);hub.bfNext=(bfNext()||{}).next||'L'}
+  // LOCKSET-A: the amounts and side set in Settings › Preferences › Lock screen buttons (else the usual ones)
+  hub.formulaMl=LV.f;hub.bmMl=LV.b;hub.formulaLbl=amt(LV.f);hub.bmLbl=amt(LV.b);hub.bfNext=LV.next;
   {const st=!nap&&!activeBF()&&napState();if(st){hub.napFrom=st.from;hub.napTo=st.to;hub.napNow=!!(st.now||st.late);hub.napLate=!!(st.late||st.due)}}
   if(pregOn()){   // WATCH-A: in pregnancy the watch shows Kicks and Contractions
     const d0=dayStartMs(Date.now()),K=pregKicks(),C=pContr(),r=ctRun();hub.preg=1;hub.kickAt=K.length?K[0].at:null;hub.kicksToday=K.filter(k=>k.at>=d0).length;hub.kickDay=d0;
@@ -5183,6 +5271,14 @@ const ACT={
   perfRec(){go('home');setTimeout(prStart,300)},
   logMore(){S.logN=(S.logN||LOG_FIRST)+7;render();setTimeout(logNear,60)},
   invHide(){lsSet('bl.invHide','1');render()},
+  // LOCKSET-A: − / + on Lock screen buttons, the breast side, and the preview's tiles (patched in place)
+  lsStep(v){const [k,i,d]=v.split(':'),LV=lockVals(),o=lsBtn();
+    if(k==='pump'){o.pump=LV.pump.slice();o.pump[+i]=lsStepMl(o.pump[+i],+d);S.lsOpen='pump'}
+    else if(k==='f'||k==='b'){o[k]=lsStepMl(LV[k],+d);S.lsOpen='feed'}else return;
+    S.lsFl=k+i;lsSet('bl.lsbtn',JSON.stringify(o));render()},
+  lsSide(v){const o=lsBtn();if(v==='L'||v==='R')o.side=v;else delete o.side;S.lsOpen='feed';S.lsFl=null;lsSet('bl.lsbtn',JSON.stringify(o));render()},
+  lsPv(v){S.lsOpen=v==='none'?null:v;render()},
+  lsReset(){lsSet('bl.lsbtn','');S.lsFl=null;S.lsOpen=null;render();toast('Back to your usual amounts')},
   setv(v){const i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);SET[k]=x;saveSet();applyLook();render();if(k==='theme')toast(((THEMES[x]||{}).name||'')+' theme on')},
   setBack(){if(S.setSec){S.setSec=SET_PARENT[S.setSec]||'';S.famSw=false;render();try{scroller.scrollTop=0}catch(e){}return}go(S.setBack&&S.setBack!=='settings'?S.setBack:'home')},
   resetOrder(v){const k=v==='home'?'bl.order':v==='preg'?'bl.pOrder':v==='mama'?'bl.mOrder':'bl.hubOrder';if(SBX)lsSet(k,'');else try{localStorage.removeItem(k)}catch(e){}toast((v==='home'?'Home':v==='preg'?'Pregnancy':v==='mama'?'Mama':'Baby')+' tiles are back in their original order');render()},
@@ -7753,7 +7849,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='339';
+const VERSION='340';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

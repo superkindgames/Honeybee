@@ -99,89 +99,6 @@ private struct QuickButton<Label: View>: View {
     }
 }
 
-// tile backgrounds = the app's dark category colours (same as the big tiles on Home)
-private let feedSoft = Color(red: 0x64/255, green: 0x36/255, blue: 0x4A/255)
-private let diaperSoft = Color(red: 0x64/255, green: 0x50/255, blue: 0x2F/255)
-private let pumpSoft = Color(red: 0x18/255, green: 0x54/255, blue: 0x64/255)
-private let sleepDeep = Color(red: 0x5B/255, green: 0x3F/255, blue: 0xD9/255)
-private let napSoft = Color(red: 0x45/255, green: 0x3E/255, blue: 0x78/255)
-
-@available(iOS 16.2, *)
-private struct Tile: View {
-    let kind: String, name: String, symbol: String, tint: Color, bg: Color, since: Date?, note: String?, live: Bool
-    var compact = false
-    var height: CGFloat = 77   // a little shorter (62) when the next-nap bar sits above the buttons
-    /// just logged from here: a golden "well done" glow (matches the app's golden moment)
-    var done: Bool { note?.hasPrefix("✓") == true }
-    var body: some View {
-        if compact { small } else { wide }
-    }
-    var sparkle: some View {
-        Image(systemName: "sparkles").font(.system(size: 12, weight: .bold)).foregroundColor(goldGlow)
-            .shadow(color: goldGlow.opacity(0.9), radius: 3).padding(6)
-    }
-    /// narrow version (three in a row, while baby sleeps)
-    var small: some View {
-        QuickButton(kind: kind) {
-            VStack(spacing: 2) {
-                HStack(spacing: 5) {
-                    ZStack {
-                        Circle().fill(tint).frame(width: 26, height: 26)
-                        Image(systemName: symbol).font(.system(size: 13, weight: .bold)).foregroundColor(ink)
-                    }
-                    Text(name).font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundColor(.white.opacity(0.92)).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                Since(at: since).font(.system(size: 16, weight: .black, design: .rounded)).monospacedDigit()
-                    .foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.55)
-                if let note = note {
-                    Text(note).font(.system(size: 9, weight: .bold, design: .rounded)).foregroundColor(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
-                }
-            }
-            .padding(.horizontal, 5)
-            .frame(maxWidth: .infinity, minHeight: 68, maxHeight: 68)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(bg))
-            .overlay(Paws(seed: kind).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(done ? goldGlow : tint.opacity(0.45), lineWidth: done ? 2.5 : 1.5))
-            .shadow(color: done ? goldGlow.opacity(0.6) : .clear, radius: 6)
-            .overlay(alignment: .topTrailing) { if done { sparkle } }
-        }
-    }
-    var wide: some View {
-        QuickButton(kind: kind) {
-            HStack(spacing: 10) {
-                if done && kind == "sleep" {
-                    // just woke up: Goldie's awake face with a golden ring
-                    Image("GoldieAwake").resizable().scaledToFill().frame(width: height < 70 ? 42 : 50, height: height < 70 ? 42 : 50).clipShape(Circle())
-                        .overlay(Circle().stroke(goldGlow, lineWidth: 2.5)).shadow(color: goldGlow.opacity(0.8), radius: 5)
-                } else {
-                    ZStack {
-                        Circle().fill(tint).frame(width: height < 70 ? 42 : 50, height: height < 70 ? 42 : 50)
-                        Image(systemName: symbol).font(.system(size: height < 70 ? 20 : 23, weight: .bold)).foregroundColor(ink)
-                    }
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(name).font(.system(size: 17, weight: .heavy, design: .rounded)).foregroundColor(.white.opacity(0.92)).lineLimit(1)
-                    Since(at: since).font(.system(size: 20, weight: .black, design: .rounded)).monospacedDigit()
-                        .foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
-                    if let note = note {
-                        Text(note).font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(bg)
-            )
-            .overlay(Paws(seed: kind + name).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(done ? goldGlow : live ? tint : tint.opacity(0.45), lineWidth: done || live ? 2.5 : 1.5))
-            .shadow(color: done ? goldGlow.opacity(0.6) : .clear, radius: 6)
-            .overlay(alignment: .topTrailing) { if done { sparkle } }
-        }
-    }
-}
 
 /// Thin gold bar above the buttons: the sleepy window (the app's estimate); calm wording once it has passed, never "nap time now".
 @available(iOS 16.2, *)
@@ -203,188 +120,182 @@ private struct NapBar: View {
     }
 }
 
+// ---------- LOCKTAP-A: four big tiles (Pump · Diaper · Feed · Sleep); a tap shows that tile's choices ----------
+// MIDTONE-B: rich gradients with white words, the same as the tiles in the app
+private func hexC(_ v: Int) -> Color {
+    Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+}
+private func brightGrad(_ k: String) -> LinearGradient {
+    let c: [Color]
+    switch k {
+    case "feed", "breast": c = [hexC(0x9C4964), hexC(0x773D53)]
+    case "diaper": c = [hexC(0x9C7535), hexC(0x775D31)]
+    case "pump": c = [hexC(0x1C8297), hexC(0x1A6577)]
+    default: c = [hexC(0x5E51A4), hexC(0x4A4281)]
+    }
+    return LinearGradient(colors: c, startPoint: UnitPoint(x: 0.35, y: 0), endPoint: UnitPoint(x: 0.65, y: 1))
+}
+private let brightOff = hexC(0x5A3346)   // the breastfeeding side that isn't running
+/// the category's bright colour (icon circles, like the app)
+private func kindColor(_ k: String) -> Color {
+    switch k {
+    case "feed", "breast": return feedRose
+    case "diaper": return diaperGold
+    case "pump": return pumpPink
+    default: return sleepBlue
+    }
+}
+
+/// the app's own line icons (the Home tiles), drawn dark on the bright category colour
+private struct KindIcon: View {
+    let kind: String
+    var size: CGFloat = 42
+    var body: some View {
+        let n = kind == "feed" ? "GFIcFeed" : kind == "diaper" ? "GFIcDiaper" : kind == "pump" ? "GFIcPump" : kind == "breast" ? "GFIcHeart" : "GFIcSleep"
+        ZStack {
+            Circle().fill(kindColor(kind)).frame(width: size, height: size)
+            Image(n).renderingMode(.template).resizable().scaledToFit()
+                .frame(width: size * 0.58, height: size * 0.58).foregroundColor(ink)
+        }
+    }
+}
+
+/// one of the four big tiles: icon, name, time since, and what a tap does ("Log ›" opens its choices)
+@available(iOS 16.2, *)
+private struct KindTile: View {
+    let kind: String, name: String, since: Date?, note: String?, pill: String, action: String
+    var live = false
+    var compact = false
+    var done: Bool { note?.hasPrefix("✓") == true }
+    var body: some View {
+        QuickButton(kind: action) {
+            VStack(spacing: compact ? 2 : 4) {
+                if !compact { KindIcon(kind: kind, size: 42) }
+                Text(name).font(.system(size: compact ? 14 : 16, weight: .black, design: .rounded))
+                    .foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7)
+                Group {
+                    if let n = note { Text(n) } else { Since(at: since) }
+                }
+                .font(.system(size: compact ? 11 : 12.5, weight: .heavy, design: .rounded)).monospacedDigit()
+                .foregroundColor(Color.white.opacity(0.78)).lineLimit(1).minimumScaleFactor(0.55).multilineTextAlignment(.center)
+                Text(pill).font(.system(size: compact ? 11 : 12, weight: .black, design: .rounded)).foregroundColor(live ? ink : .white)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(live ? goldGlow : Color.white.opacity(0.2), in: Capsule())
+            }
+            .padding(.horizontal, 3)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(brightGrad(kind)))
+            .overlay(Paws(seed: kind).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).allowsHitTesting(false))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(done || live ? goldGlow : Color.white.opacity(0.18), lineWidth: done || live ? 2.5 : 1).allowsHitTesting(false))
+            .shadow(color: done || live ? goldGlow.opacity(0.6) : .clear, radius: 6)
+        }
+    }
+}
+
 @available(iOS 16.2, *)
 private struct HubGrid: View {
     let h: HoneyActivityAttributes.Hub
-    func act(_ k: String) -> String { h.oneTap == true ? k : "pick:" + k }
+    var compact = false
     func note(_ k: String) -> String? { h.flashKind == k ? h.flash : nil }
-    /// the 3 pump amounts closest to the last one used
-    func pump3() -> [Int] {
-        let pm: [Int] = h.pumpMl ?? [90, 120, 150]
-        if pm.count <= 3 { return pm }
-        let lp: Int = h.lastPump ?? pm[pm.count / 2]
-        let near = pm.sorted { (a: Int, b: Int) -> Bool in abs(a - lp) == abs(b - lp) ? a < b : abs(a - lp) < abs(b - lp) }
-        return Array(near.prefix(3)).sorted()
-    }
-    func pumpLbl(_ ml: Int) -> String {
-        let pm: [Int] = h.pumpMl ?? [], pl: [String] = h.pumpLbls ?? []
-        if let i = pm.firstIndex(of: ml), i < pl.count { return pl[i] }
-        return "\(ml) ml"
-    }
-    /// the usual bottle amount, when the app hasn't sent one per kind of milk yet
-    func usualFeed() -> Int {
-        if let l = h.lastFeed, let last = l.split(separator: ":").last, let ml = Int(last) { return ml }
-        if let fm = h.feedMl, !fm.isEmpty { return fm[fm.count / 2] }
-        return 90
-    }
     var body: some View {
-        // LOCK-E: today's four tiles, name on top, the lower part split into one-tap buttons
-        let p3 = pump3(), fml = h.formulaMl ?? usualFeed(), bml = h.bmMl ?? usualFeed()
-        let bar = h.sleepAt == nil && h.napFrom != nil && h.napTo != nil
-        let th: CGFloat = bar ? 62 : 77
+        // the sleepy window sits above the tiles while baby is awake (not in the small Dynamic Island view)
+        let bar = !compact && h.sleepAt == nil && h.napFrom != nil && h.napTo != nil
         VStack(spacing: 4) {
             if bar, let f = h.napFrom, let t = h.napTo { NapBar(from: f, to: t, now: h.napNow == true, late: h.napLate == true) }
             HStack(spacing: 4) {
-                SplitTile(name: "Pump", since: h.pumpAt, note: note("pump"), tint: pumpPink, bg: pumpSoft,
-                          parts: p3.map { SplitPart(kind: "pump:\($0)", big: pumpLbl($0), small: nil) }, chosen: h.chosen, height: th)
-                SplitTile(name: "Diaper", since: h.diaperAt, note: note("diaper"), tint: diaperGold, bg: diaperSoft,
-                          parts: [SplitPart(kind: "diaper:wet", big: "Pee", small: nil), SplitPart(kind: "diaper:dirty", big: "Poop", small: nil),
-                                  SplitPart(kind: "diaper:both", big: "Both", small: nil)], chosen: h.chosen, height: th)
-            }
-            HStack(spacing: 4) {
-                SplitTile(name: "Feed", since: h.feedAt, note: note("feed"), tint: feedRose, bg: feedSoft,
-                          parts: [SplitPart(kind: "feed:formula:\(fml)", big: "Formula", small: h.formulaLbl ?? "\(fml) ml"),
-                                  SplitPart(kind: "feed:breastmilk:\(bml)", big: "Pumped", small: h.bmLbl ?? "\(bml) ml"),
-                                  SplitPart(kind: "bfstart", big: "Breast", small: "start timer")], chosen: h.chosen, height: th, small: true)
+                KindTile(kind: "pump", name: "Pump", since: h.pumpAt, note: note("pump"), pill: "Log ›", action: "pick:pump", compact: compact)
+                KindTile(kind: "diaper", name: "Diaper", since: h.diaperAt, note: note("diaper"), pill: "Log ›", action: "pick:diaper", compact: compact)
+                KindTile(kind: "feed", name: "Feed", since: h.feedAt, note: note("feed"), pill: "Log ›", action: "pick:feed", compact: compact)
                 if let since = h.sleepAt {
-                    SplitTile(name: "Asleep", since: since, note: note("sleep"), tint: sleepBlue, bg: sleepDeep,
-                              parts: [SplitPart(kind: "sleep:wake", big: "Woke up", small: nil)], chosen: nil, height: th, live: true)
+                    KindTile(kind: "sleep", name: "Asleep", since: since, note: note("sleep"), pill: "Woke up", action: "sleep:wake", live: true, compact: compact)
                 } else {
-                    SplitTile(name: "Awake", since: h.wakeAt, note: note("sleep"), tint: sleepBlue, bg: napSoft,
-                              parts: [SplitPart(kind: "sleep:start", big: "Start sleep", small: nil)], chosen: nil, height: th)
+                    KindTile(kind: "sleep", name: "Awake", since: h.wakeAt, note: note("sleep"), pill: "Start sleep", action: "sleep:start", compact: compact)
                 }
             }
         }
     }
 }
 
-struct SplitPart { let kind: String, big: String, small: String? }
-
-/// LOCK-E: one tile = name and time on top, one-tap buttons below. Tapped: that button turns green with ✓ while it
-/// saves, then the tile glows gold with "✓ 10:42 · edit ›" (tapping the top line opens the app to fix it).
+/// a big choice inside an opened tile: one tap logs it (green with ✓ while it saves)
 @available(iOS 16.2, *)
-private struct SplitTile: View {
-    let name: String, since: Date?, note: String?, tint: Color, bg: Color
-    let parts: [SplitPart]
-    var chosen: String?
-    var height: CGFloat = 77
-    var live = false
-    var small = false
-    var done: Bool { note?.hasPrefix("✓") == true }
-    var body: some View {
-        VStack(spacing: 3) {
-            HStack(spacing: 5) {
-                Text(name).font(.system(size: 13, weight: .black, design: .rounded)).foregroundColor(.white)
-                if let n = note {
-                    Text(n).font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundColor(done ? goldGlow : .white.opacity(0.9))
-                } else {
-                    Since(at: since).font(.system(size: 12, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(.white.opacity(0.8))
-                }
-                Spacer(minLength: 0)
-            }
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .padding(.horizontal, 8).padding(.top, 4)
-            HStack(spacing: 3) {
-                ForEach(Array(parts.enumerated()), id: \.offset) { _, p in
-                    let on = chosen == p.kind
-                    QuickButton(kind: p.kind) {
-                        VStack(spacing: 0) {
-                            Text(on ? "✓ " + p.big : p.big)
-                                .font(.system(size: parts.count == 1 ? 18 : small ? 13 : 15, weight: .black, design: .rounded))
-                                .foregroundColor(on ? ink : .white).lineLimit(1).minimumScaleFactor(0.6)
-                            if let sm = p.small {
-                                Text(sm).font(.system(size: 9.5, weight: .bold, design: .rounded))
-                                    .foregroundColor(on ? ink.opacity(0.75) : .white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
-                            }
-                        }
-                        .padding(.horizontal, 2)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(on ? doneGreen : Color.white.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-                }
-            }
-            .padding(.horizontal, 3).padding(.bottom, 3)
-        }
-        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(bg))
-        .overlay(Paws(seed: name).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).allowsHitTesting(false))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(done || live ? goldGlow : tint.opacity(0.45), lineWidth: done || live ? 2.5 : 1.5).allowsHitTesting(false))
-        .shadow(color: done || live ? goldGlow.opacity(0.6) : .clear, radius: 6)
-    }
-}
-
-/// One tall button filling half a card: big icon, name, big time.
-@available(iOS 16.2, *)
-private struct BigTile: View {
-    let kind: String, name: String, symbol: String, tint: Color, bg: Color, since: Date?, note: String?, live: Bool
-    var body: some View {
-        QuickButton(kind: kind) {
-            VStack(spacing: 5) {
-                ZStack {
-                    Circle().fill(tint).frame(width: 62, height: 62)
-                    Image(systemName: symbol).font(.system(size: 28, weight: .bold)).foregroundColor(ink)
-                }
-                Text(name).font(.system(size: 21, weight: .heavy, design: .rounded)).foregroundColor(.white.opacity(0.92)).lineLimit(1)
-                Since(at: since).font(.system(size: 22, weight: .black, design: .rounded)).monospacedDigit()
-                    .foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6).multilineTextAlignment(.center)
-                if let note = note {
-                    Text(note).font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
-                }
-            }
-            .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(bg)
-            )
-            .overlay(Paws(seed: kind + "big").clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(live ? tint : tint.opacity(0.45), lineWidth: live ? 3 : 1.5))
-        }
-    }
-}
-
-/// A choice button inside an opened card (e.g. "60 ml"): one tap logs it.
-@available(iOS 16.2, *)
-private struct Choice: View {
-    let action: String, big: String, small: String?, tint: Color, bg: Color
-    var chosen = false           // just tapped: green with ✓ while it saves (nothing is highlighted before you tap)
+private struct BigChoice: View {
+    let kind: String, action: String, big: String, small: String?
+    var chosen = false
     var body: some View {
         QuickButton(kind: action) {
             VStack(spacing: 1) {
-                Text(chosen ? "✓ " + big : big).font(.system(size: 22, weight: .black, design: .rounded)).foregroundColor(chosen ? ink : .white).lineLimit(1).minimumScaleFactor(0.6)
-                if let small = small {
-                    Text(small).font(.system(size: 12, weight: .bold, design: .rounded)).foregroundColor(chosen ? ink.opacity(0.75) : .white.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(chosen ? "✓ " + big : big).font(.system(size: big.count > 4 ? 18 : 24, weight: .black, design: .rounded))
+                    .foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.55)
+                if let s = small {
+                    Text(s).font(.system(size: 12.5, weight: .heavy, design: .rounded)).foregroundColor(Color.white.opacity(0.75))
+                        .lineLimit(1).minimumScaleFactor(0.6)
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(chosen ? doneGreen : bg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(Paws(seed: action).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(chosen ? doneGreen : tint.opacity(0.55), lineWidth: chosen ? 2.5 : 1.5))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(chosen ? LinearGradient(colors: [doneGreen, doneGreen], startPoint: .top, endPoint: .bottom) : brightGrad(kind)))
+            .overlay(Paws(seed: action).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).allowsHitTesting(false))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(chosen ? doneGreen : Color.white.opacity(0.2), lineWidth: chosen ? 2.5 : 1).allowsHitTesting(false))
+        }
+    }
+}
+
+struct LockOpt { let action: String, big: String, small: String? }
+
+/// LOCKTAP-A: an opened tile: the tile on the left, its three choices big, ✕ on the far right
+@available(iOS 16.2, *)
+private struct ChoiceRow: View {
+    let h: HoneyActivityAttributes.Hub
+    let kind: String
+    var compact = false
+    func opts() -> [LockOpt] {
+        if kind == "feed" {
+            let f = h.formulaMl ?? 90, b = h.bmMl ?? 90
+            return [LockOpt(action: "feed:formula:\(f)", big: "Formula", small: h.formulaLbl ?? "\(f) ml"),
+                    LockOpt(action: "feed:breastmilk:\(b)", big: "Pumped", small: h.bmLbl ?? "\(b) ml"),
+                    LockOpt(action: "bfstart", big: "Breast", small: h.bfNext == "R" ? "starts Right" : "starts Left")]
+        }
+        if kind == "diaper" {
+            return [LockOpt(action: "diaper:wet", big: "Pee", small: nil), LockOpt(action: "diaper:dirty", big: "Poop", small: nil),
+                    LockOpt(action: "diaper:both", big: "Both", small: nil)]
+        }
+        let pm: [Int] = Array((h.pumpMl ?? [180, 200, 220]).prefix(3)), pl: [String] = h.pumpLbls ?? []
+        var out: [LockOpt] = []
+        for i in 0..<pm.count {
+            let lbl = i < pl.count ? pl[i] : "\(pm[i]) ml"
+            let parts = lbl.split(separator: " ", maxSplits: 1).map(String.init)
+            out.append(LockOpt(action: "pump:\(pm[i])", big: parts.first ?? "\(pm[i])", small: parts.count > 1 ? parts[1] : nil))
+        }
+        return out
+    }
+    var body: some View {
+        let name = kind == "feed" ? "Feed" : kind == "diaper" ? "Diaper" : "Pump"
+        let since = kind == "feed" ? h.feedAt : kind == "diaper" ? h.diaperAt : h.pumpAt
+        let list = opts()
+        HStack(spacing: 4) {
+            VStack(spacing: 3) {
+                if !compact { KindIcon(kind: kind, size: 34) }
+                Text(name).font(.system(size: 14, weight: .black, design: .rounded)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7)
+                Since(at: since).font(.system(size: 11, weight: .heavy, design: .rounded)).monospacedDigit()
+                    .foregroundColor(Color.white.opacity(0.75)).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 3)
+            .frame(width: 74).frame(maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(brightGrad(kind)))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.white.opacity(0.18), lineWidth: 1))
+            ForEach(0..<list.count, id: \.self) { i in
+                BigChoice(kind: kind, action: list[i].action, big: list[i].big, small: list[i].small, chosen: h.chosen == list[i].action)
+            }
+            CloseChoices()
         }
     }
 }
 
 private let doneGreen = Color(red: 0x3B/255, green: 0xD0/255, blue: 0x7A/255)
-
-/// Feed card switch (Formula / Breastmilk, stacked on the left): tap to choose the type; the chosen one is
-/// filled pink with ✓. Tapping an amount then logs that type.
-@available(iOS 16.2, *)
-private struct TypeTab: View {
-    let type: String, label: String, symbol: String, on: Bool
-    var body: some View {
-        QuickButton(kind: "ftype:" + type) {
-            VStack(spacing: 2) {
-                Image(systemName: on ? "checkmark.circle.fill" : symbol).font(.system(size: 16, weight: .bold)).foregroundColor(on ? ink : feedRose)
-                Text(label).font(.system(size: 12, weight: .heavy, design: .rounded)).foregroundColor(on ? ink : .white.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .padding(.horizontal, 3)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(on ? feedRose : Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(on ? feedRose : Color.white.opacity(0.18), lineWidth: on ? 2.5 : 1.5))
-        }
-    }
-}
 
 /// ✕: close the choices without logging.
 @available(iOS 16.2, *)
@@ -398,11 +309,12 @@ private struct CloseChoices: View {
     }
 }
 
-/// While breastfeeding the card shows only this: Left / Right (tap to switch, the active side glows gold
-/// and counts up) and a big Done. Text is centred. After Done the normal grid comes back.
+/// While breastfeeding the card shows only this: the feed so far, Left / Right (tap to switch; the running side
+/// glows gold and counts up) and a big gold Done. After Done the four tiles come back.
 @available(iOS 16.2, *)
 private struct BreastfeedPanel: View {
     let h: HoneyActivityAttributes.Hub
+    var compact = false
     func secs(_ s: String) -> Double { Double((s == "L" ? h.bfL : h.bfR) ?? 0) / 1000 }
     func clock(_ t: Double) -> String {
         let n = Int(t), hr = n / 3600, m = (n % 3600) / 60, s = n % 60
@@ -411,51 +323,81 @@ private struct BreastfeedPanel: View {
     var body: some View {
         let side = h.bfSide ?? "L", seg = h.bfSeg ?? Date()
         let total = seg.addingTimeInterval(-(secs("L") + secs("R")))
-        VStack(spacing: 4) {
-            HStack(spacing: 7) {
-                Spacer(minLength: 0)
-                Image("GoldieAwake").resizable().scaledToFill().frame(width: 26, height: 26).clipShape(Circle())
-                    .overlay(Circle().stroke(feedRose, lineWidth: 2))
-                Text("BREASTFEEDING ·").font(.system(size: 13, weight: .black, design: .rounded)).foregroundColor(.white.opacity(0.9))
+        HStack(spacing: 4) {
+            VStack(spacing: 3) {
+                if !compact { KindIcon(kind: "breast", size: 34) }
+                Text("Feeding").font(.system(size: 13, weight: .black, design: .rounded)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7)
                 Text(timerInterval: total...Date.distantFuture, countsDown: false)
-                    .font(.system(size: 17, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white)
-                    .frame(width: 66, alignment: .leading)
-                Spacer(minLength: 0)
+                    .font(.system(size: compact ? 16 : 20, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white)
+                    .multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.6)
             }
-            .frame(height: 28)
-            HStack(spacing: 4) {
-                sideButton("L", on: side == "L", seg: seg)
-                sideButton("R", on: side == "R", seg: seg)
-            }
+            .padding(.horizontal, 3)
+            .frame(width: 80).frame(maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(brightGrad("feed")))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.white.opacity(0.18), lineWidth: 1))
+            sideButton("L", on: side == "L", seg: seg)
+            sideButton("R", on: side == "R", seg: seg)
             QuickButton(kind: "bf:done") {
-                Text("Done")
-                    .font(.system(size: 20, weight: .black, design: .rounded)).foregroundColor(ink)
-                    .frame(maxWidth: .infinity, minHeight: 46, maxHeight: 46)
-                    .background(feedRose, in: Capsule())
+                Text("Done").font(.system(size: 20, weight: .black, design: .rounded)).foregroundColor(ink)
+                    .frame(width: 66).frame(maxHeight: .infinity)
+                    .background(goldGlow, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }
     func sideButton(_ s: String, on: Bool, seg: Date) -> some View {
         QuickButton(kind: "bf:" + s) {
-            VStack(spacing: 0) {
-                Text(s == "L" ? "LEFT" : "RIGHT").font(.system(size: 13, weight: .black, design: .rounded))
-                    .foregroundColor(on ? ink : .white.opacity(0.85))
+            VStack(spacing: 1) {
+                Text(s == "L" ? "LEFT" : "RIGHT").font(.system(size: 13, weight: .black, design: .rounded)).foregroundColor(Color.white.opacity(0.8))
                 Group {
                     if on { Text(timerInterval: seg.addingTimeInterval(-secs(s))...Date.distantFuture, countsDown: false) }
                     else { Text(clock(secs(s))) }
                 }
-                .font(.system(size: 28, weight: .black, design: .rounded)).monospacedDigit()
-                .multilineTextAlignment(.center).foregroundColor(on ? ink : .white)
+                .font(.system(size: compact ? 22 : 28, weight: .black, design: .rounded)).monospacedDigit()
+                .multilineTextAlignment(.center).foregroundColor(.white)
                 .lineLimit(1).minimumScaleFactor(0.6)
-                Text(on ? "feeding now" : "tap to switch").font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(on ? ink.opacity(0.8) : .white.opacity(0.75))
+                Text(on ? "feeding now" : "tap to switch").font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundColor(on ? ink : .white)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .background(on ? goldGlow : Color.white.opacity(0.2), in: Capsule())
             }
-            .frame(maxWidth: .infinity, minHeight: 76, maxHeight: 76)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(on ? feedRose : feedSoft))
-            .overlay(Paws(seed: "bf" + s).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(on ? goldGlow : feedRose.opacity(0.45), lineWidth: on ? 2.5 : 1.5))
+            .padding(.horizontal, 3)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(on ? brightGrad("feed") : LinearGradient(colors: [brightOff, brightOff], startPoint: .top, endPoint: .bottom)))
+            .overlay(Paws(seed: "bf" + s).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).allowsHitTesting(false))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(on ? goldGlow : Color.white.opacity(0.2), lineWidth: on ? 2.5 : 1).allowsHitTesting(false))
             .shadow(color: on ? goldGlow.opacity(0.6) : .clear, radius: 6)
         }
+    }
+}
+
+/// choices left open close by themselves after a few seconds (the card is marked stale): the four tiles again
+@available(iOS 16.1, *)
+private func shownHub(_ hub: HoneyActivityAttributes.Hub?, stale: Bool) -> HoneyActivityAttributes.Hub {
+    var x = hub ?? HoneyActivityAttributes.Hub(feedLbl: "Feed", diaperLbl: "Diaper", pumpLbl: "Pump")
+    if stale { x.pick = nil; x.chosen = nil }   // LOCK-FIX: a choice still "saving" can't stay stuck either
+    return x
+}
+
+/// what the card shows: a running breastfeed, an opened tile's choices, or the four tiles
+@available(iOS 16.2, *)
+private struct HubContent: View {
+    let h: HoneyActivityAttributes.Hub
+    var compact = false
+    var body: some View {
+        Group {
+            if h.bfSide != nil {
+                BreastfeedPanel(h: h, compact: compact)
+            } else if h.pick == "feed" || h.pick == "diaper" || h.pick == "pump" {
+                ChoiceRow(h: h, kind: h.pick ?? "pump", compact: compact)
+            } else {
+                HubGrid(h: h, compact: compact)
+            }
+        }
+        .transition(.identity)          // switch instantly, no slow cross-fade
+        .animation(nil, value: h.pick)
+        .environment(\.hbCfg, h.cfg ?? "")
     }
 }
 
@@ -463,67 +405,11 @@ private struct BreastfeedPanel: View {
 private struct HubView: View {
     let ctx: ActivityViewContext<HoneyActivityAttributes>
     var body: some View {
-        // choices left open close by themselves after a few seconds (the card is marked stale): all buttons again
-        let h: HoneyActivityAttributes.Hub = {
-            var x = ctx.state.hub ?? HoneyActivityAttributes.Hub(feedLbl: "Feed", diaperLbl: "Diaper", pumpLbl: "Pump")
-            if ctx.isStale { x.pick = nil; x.chosen = nil }   // LOCK-FIX: a choice still "saving" can't stay stuck either
-            return x
-        }()
-        let note: (String) -> String? = { k in h.flashKind == k ? h.flash : nil }
-        let sleeping = h.sleepAt != nil
-        let fm = Array((h.feedMl ?? [30, 60, 90]).prefix(6)), fl = h.feedLbls ?? fm.map { "\($0) ml" }
-        let pm = Array((h.pumpMl ?? [60, 120, 180]).prefix(4)), pl = h.pumpLbls ?? pm.map { "\($0) ml" }
-        Group {
-            if h.bfSide != nil {
-                BreastfeedPanel(h: h)
-            } else if h.pick == "feed" {
-                // Feed opened: Formula / Breastmilk switch on the left (chosen one highlighted), two rows of
-                // amounts (up to 6); tapping an amount logs it as the chosen type
-                let ft = h.feedType ?? h.lastFeed?.split(separator: ":").first.map { String($0) } ?? "formula"
-                let rows = [Array(fm.enumerated().prefix(3)), Array(fm.enumerated().dropFirst(3))].filter { !$0.isEmpty }
-                HStack(spacing: 4) {
-                    VStack(spacing: 4) {
-                        TypeTab(type: "formula", label: "Formula", symbol: "takeoutbag.and.cup.and.straw.fill", on: ft == "formula")
-                        TypeTab(type: "breastmilk", label: "Breastmilk", symbol: "drop.fill", on: ft == "breastmilk")
-                    }
-                    .frame(width: 80)
-                    VStack(spacing: 4) {
-                        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                            HStack(spacing: 4) {
-                                ForEach(row, id: \.offset) { i, ml in
-                                    Choice(action: "feed:\(ft):\(ml)", big: i < fl.count ? fl[i] : "\(ml) ml", small: nil, tint: feedRose, bg: feedSoft, chosen: h.chosen == "feed:\(ft):\(ml)")
-                                }
-                            }
-                        }
-                    }
-                    CloseChoices()
-                }
-            } else if h.pick == "diaper" {
-                HStack(spacing: 4) {
-                    Choice(action: "diaper:wet", big: "Pee", small: nil, tint: diaperGold, bg: diaperSoft, chosen: h.chosen == "diaper:wet")
-                    Choice(action: "diaper:dirty", big: "Poop", small: nil, tint: diaperGold, bg: diaperSoft, chosen: h.chosen == "diaper:dirty")
-                    Choice(action: "diaper:both", big: "Both", small: "Pee + Poop", tint: diaperGold, bg: diaperSoft, chosen: h.chosen == "diaper:both")
-                    CloseChoices()
-                }
-            } else if h.pick == "pump" {
-                HStack(spacing: 4) {
-                    ForEach(Array(pm.enumerated()), id: \.offset) { i, ml in
-                        Choice(action: "pump:\(ml)", big: i < pl.count ? pl[i] : "\(ml) ml", small: h.pumpSide, tint: pumpPink, bg: pumpSoft, chosen: h.chosen == "pump:\(ml)")
-                    }
-                    CloseChoices()
-                }
-            } else {
-                HubGrid(h: h)
-            }
-        }
-        .transition(.identity)          // switch menus instantly, no slow cross-fade
-        .animation(nil, value: h.pick)
-        .frame(height: 158)
-        .padding(1)
-        .environment(\.hbCfg, h.cfg ?? "")
+        HubContent(h: shownHub(ctx.state.hub, stale: ctx.isStale))
+            .frame(height: 158)
+            .padding(1)
     }
 }
-
 @available(iOS 16.1, *)
 private struct LockView: View {
     let ctx: ActivityViewContext<HoneyActivityAttributes>
@@ -580,8 +466,10 @@ struct HoneyLiveActivity: Widget {
                         .frame(maxWidth: 110, alignment: .trailing)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if ctx.attributes.kind.hasPrefix("hub"), let h = ctx.state.hub, h.bfSide != nil { BreastfeedPanel(h: h).padding(.top, 4).environment(\.hbCfg, h.cfg ?? "") }
-                    else if ctx.attributes.kind.hasPrefix("hub"), let h = ctx.state.hub { HubGrid(h: h).padding(.top, 4).environment(\.hbCfg, h.cfg ?? "") }
+                    // the same tiles as the lock screen, smaller (no icons): a tap opens that tile's choices here too
+                    if ctx.attributes.kind.hasPrefix("hub"), ctx.state.hub != nil {
+                        HubContent(h: shownHub(ctx.state.hub, stale: ctx.isStale), compact: true).frame(height: 96).padding(.top, 4)
+                    }
                     else { Buttons(ctx: ctx).padding(.top, 4) }
                 }
             } compactLeading: {
@@ -686,14 +574,6 @@ private struct GFTheme {
     let dark: Bool
     var bg: Color { dark ? Color(red: 0x1F/255, green: 0x28/255, blue: 0x36/255) : Color(red: 1, green: 0xF6/255, blue: 0xE9/255) }
     var fg: Color { dark ? Color(red: 1, green: 0xF6/255, blue: 0xE9/255) : Color(red: 0x2A/255, green: 0x23/255, blue: 0x40/255) }
-    func tile(_ k: String) -> Color {
-        switch k {
-        case "feed": return dark ? feedSoft : Color(red: 1, green: 0xE0/255, blue: 0xE8/255)
-        case "diaper": return dark ? diaperSoft : Color(red: 1, green: 0xF0/255, blue: 0xD2/255)
-        case "pump": return dark ? pumpSoft : Color(red: 0xD7/255, green: 0xF6/255, blue: 0xFB/255)   // sleep:start and others: sleep colours
-        default: return dark ? napSoft : Color(red: 0xEC/255, green: 0xE6/255, blue: 0xFF/255)
-        }
-    }
 }
 
 private struct GFDot: View {
@@ -721,7 +601,7 @@ private struct GFSleepTile: View {
     var compact = false
     var body: some View {
         HStack(spacing: 8) {
-            GFDot(symbol: "moon.zzz.fill", tint: .white.opacity(0.9), size: compact ? 24 : 30)
+            KindIcon(kind: "sleep", size: compact ? 24 : 30)
             VStack(alignment: .leading, spacing: 0) {
                 Text("SLEEPING NOW").font(.system(size: compact ? 9 : 10.5, weight: .black, design: .rounded)).foregroundColor(.white.opacity(0.9))
                 Text(gfClock(at, now)).font(.system(size: compact ? 20 : 26, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white)
@@ -729,7 +609,7 @@ private struct GFSleepTile: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 10).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(LinearGradient(colors: [sleepBlue, sleepDeep], startPoint: .topLeading, endPoint: .bottomTrailing)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(brightGrad("sleep")))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(goldGlow, lineWidth: 2.5))
     }
 }
@@ -779,26 +659,28 @@ struct GFSinceView: View {
     }
 }
 
-/// one tile on the wide widget: the whole tile is the button (logs straight away, like the lock screen)
+/// one tile on the wide widget (MIDTONE-B colours, white words): the whole tile is the button (logs straight away, like the lock screen)
 private struct GFLogTile: View {
-    let kind: String, symbol: String, tint: Color, big: String, small: String, t: GFTheme
+    let kind: String, big: String, small: String
+    var look: String { kind.hasPrefix("sleep") ? "sleep" : kind }   // MIDTONE-B colour and icon
     var body: some View {
         GFTap(kind: kind) {
             HStack(spacing: 7) {
-                GFDot(symbol: symbol, tint: tint)
+                KindIcon(kind: look, size: 26)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(big).font(.system(size: 16, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(t.fg).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(small).font(.system(size: 10.5, weight: .bold, design: .rounded)).foregroundColor(t.fg.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(big).font(.system(size: 16, weight: .black, design: .rounded)).monospacedDigit().foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(small).font(.system(size: 10.5, weight: .bold, design: .rounded)).foregroundColor(.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 2)
                 ZStack {
-                    Circle().fill(t.fg.opacity(t.dark ? 0.16 : 0.09)).frame(width: 24, height: 24)
-                    Image(systemName: "plus").font(.system(size: 12, weight: .black)).foregroundColor(t.fg)
+                    Circle().fill(Color.white.opacity(0.2)).frame(width: 24, height: 24)
+                    Image(systemName: "plus").font(.system(size: 12, weight: .black)).foregroundColor(.white)
                 }
             }
             .padding(.horizontal, 7)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(t.tile(kind)))
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(brightGrad(look)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.white.opacity(0.18), lineWidth: 1))
         }
     }
 }
@@ -836,11 +718,11 @@ struct GFLogView: View {
                     .background(LinearGradient(colors: [honey, Color(red: 1, green: 0xD6/255, blue: 0x6B/255), honey], startPoint: .leading, endPoint: .trailing), in: Capsule())
             }
             HStack(spacing: 5) {
-                GFLogTile(kind: "feed", symbol: "drop.fill", tint: feedRose, big: gfSince(s.feedAt, now), small: "Feed", t: t)
-                GFLogTile(kind: "diaper", symbol: "sparkles", tint: diaperGold, big: gfSince(s.diaperAt, now), small: "Diaper", t: t)
+                GFLogTile(kind: "pump", big: gfSince(s.pumpAt, now), small: "Pump")
+                GFLogTile(kind: "diaper", big: gfSince(s.diaperAt, now), small: "Diaper")
             }
             HStack(spacing: 5) {
-                GFLogTile(kind: "pump", symbol: "bolt.heart.fill", tint: pumpPink, big: gfSince(s.pumpAt, now), small: "Pump", t: t)
+                GFLogTile(kind: "feed", big: gfSince(s.feedAt, now), small: "Feed")
                 if let sl = s.sleepAt {
                     GFTap(kind: "sleep:wake") {
                         HStack(spacing: 6) {
@@ -848,7 +730,7 @@ struct GFLogView: View {
                         }
                     }
                 } else {
-                    GFLogTile(kind: "sleep:start", symbol: "sun.max.fill", tint: sleepBlue, big: gfSince(s.wakeAt, now), small: "Awake · start sleep", t: t)
+                    GFLogTile(kind: "sleep:start", big: gfSince(s.wakeAt, now), small: "Awake · start sleep")
                 }
             }
         }
