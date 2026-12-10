@@ -446,6 +446,8 @@ html:root .tiles .tile.c-nap.going .tt b,html:root .row.full.c-nap.going .tt b,h
 html:root .tiles .tile.c-nap.going .tt small{font-size:1.06em;font-weight:900;color:#fff!important;text-shadow:0 1px 3px rgba(80,40,0,.45)}
 html:root .row.full.c-nap.going .tt small{color:#fff!important;text-shadow:0 1px 3px rgba(80,40,0,.45)}
 html:root .napwrap .wake{background:#fff!important;color:#2A2340!important}
+.sleepbar:not(.long){background:linear-gradient(160deg,#E9A912,#C07A06);color:#fff}
+.sleepbar:not(.long) .sb-tx{text-shadow:0 1px 3px rgba(80,40,0,.45)}
 /* MAMASOFT-B: the Mama tiles' colours a touch softer, so they sit with Home and Baby */
 html:root .hub .tile.m-health,html:root .hub .tile.m-period,html:root .hub .tile.m-vg{--cm:color-mix(in srgb,var(--c) 80%,#9C98A8);--cg:linear-gradient(160deg,color-mix(in srgb,var(--cm) 58%,#141B26),color-mix(in srgb,var(--cm) 42%,#141B26));border-color:color-mix(in srgb,var(--cm) 70%,#fff)}
 html:root .hub .tile.m-health .ic,html:root .hub .tile.m-period .ic,html:root .hub .tile.m-vg .ic{background:var(--cm)}
@@ -7859,7 +7861,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='342';
+const VERSION='343';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
