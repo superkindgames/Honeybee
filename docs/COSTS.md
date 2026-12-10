@@ -9,7 +9,7 @@ Everything this project costs (or could cost), in one place. Update this file wh
 | **Firebase (Google)** – project `honeybee-33b2d` | **Blaze** (pay-as-you-go; active since 29 Nov 2026, for partner notifications) | Family database (Firestore), sign-in, partner-notification program (Cloud Functions), feedback + usage counts | ≈ $0–few cents/month at one family (well inside the free allowance) |
 | **Apple Developer Program** | Individual | TestFlight + App Store | $99 USD/year |
 | **GitHub** – `superkindgames/Honeybee` (public) | Free | Code, website (Pages), phone builds (Actions; free minutes for public repos) | $0 |
-| **Google Play** (only if Android is released) | One-time | Play Store listing | $25 USD once (not paid yet) |
+| **Google Play** (Android launches together with iPhone, decided 10 Dec 2026) | One-time | Play Store listing | $25 USD once (not paid yet) |
 
 ## Blaze: safety settings
 - **Budget alert:** $1 USD with emails at 50 / 90 / 100 % — https://console.cloud.google.com/billing/budgets?project=honeybee-33b2d
@@ -57,7 +57,7 @@ Assumes 2 users per family, everyone using it every day (real apps have many qui
 | 10,000 | 5,000 | $300–400 | ≈ 7 US cents |
 | 100,000 | 50,000 | $3,000–4,000 | ≈ 7 US cents |
 
-- **Fixed on top:** Apple $99/year (≈ $8/month); Google Play $25 once if Android ships.
+- **Fixed on top:** Apple $99/year (≈ $8/month); Google Play $25 once (Android launches with iPhone).
 - **Biggest part (≈ 60%) is database reads** (the live 3-day window, widgets, lock screen). Then photos (≈ 25%, grows a little each year as families keep adding), backups, writes, notifications.
 - **Photos grow with time:** a family that keeps using it 3+ years costs ≈ 10–15 US cents/month instead of 7.
 - **Free allowance** covers about 20 active families; above that, cost grows in a straight line with families.
