@@ -1297,6 +1297,29 @@ input[type="datetime-local"].txt{font-size:18px}
   background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 3.4s ease-in-out infinite;will-change:transform}
 @keyframes sheen{60%,100%{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.sleepbar::before,.going::before,.dlist>[data-k]::before{animation:none;opacity:.6}.sheen,.going.row::after{display:none}}
+/* SLEEPGLOW-A: sleeping now, in gold. Home: a big gold Sleep tile with Woke up inside. Baby and Mama: the top bar is just
+   the gold sleep button. Event log: the running sleep row is big and gold with a NOW tag. Same breathing glow + sheen. */
+html:root .tiles .tile.sgold{min-height:176px;flex-wrap:wrap;align-content:center;row-gap:14px;background:linear-gradient(135deg,#FFD45C 0%,#E9A912 45%,#C07A06 100%)!important;border:2px solid #FFE08A!important;color:#fff!important;overflow:visible!important;box-shadow:0 10px 30px rgba(233,169,18,.45),0 0 26px 6px rgba(255,205,70,.55)!important}
+html:root .tiles .tile.sgold .ic{background:#fff!important;color:#C07A06!important}
+.tile.sgold .tt{text-shadow:0 1px 3px rgba(90,45,0,.5)}
+.tile.sgold .sg-k{display:block;font-style:normal;font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.95}
+.tile.sgold .sg-t{display:block;font-size:40px!important;line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums}
+html:root .tiles .tile.sgold .tt small{font-size:14px;font-weight:800;opacity:.95;color:#fff!important}
+.sg-wake{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border-radius:18px;background:#fff;color:#7A4A00;font-size:20px;font-weight:900;box-shadow:0 4px 0 rgba(120,70,0,.35);text-shadow:none;position:relative;z-index:2}
+.sg-wake svg{width:24px;height:24px}
+.sg-star{position:absolute;width:16px;height:16px;color:#fff;opacity:.9;pointer-events:none;z-index:2}.sg-star.s2{width:11px;height:11px;opacity:.75}.sg-star svg{width:100%;height:100%;display:block}
+.sleepbar:not(.nursebar){background:linear-gradient(135deg,#FFD45C,#E9A912 50%,#C07A06)!important;border:2px solid #FFE08A!important;min-height:66px;align-items:center;box-shadow:0 0 22px 4px rgba(255,205,70,.6)!important}
+.sleepbar:not(.nursebar) .sb-main{cursor:default}
+.sg-mic{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#C07A06;display:grid;place-items:center}.sg-mic svg{width:26px;height:26px}
+.sleepbar:not(.nursebar) .sb-wake{min-height:50px;padding:0 18px;font-size:17px;color:#7A4A00!important;box-shadow:0 3px 0 rgba(120,70,0,.35)}
+.napwrap.sglog{position:relative;border-radius:22px}
+html:root .napwrap.sglog .row.full.going{min-height:84px;background:linear-gradient(135deg,#FFD45C,#E9A912 50%,#C07A06)!important;border:2px solid #FFE08A!important;color:#fff!important}
+html:root .napwrap.sglog .row.full.going .ic{background:#fff!important;color:#C07A06!important}
+.napwrap.sglog .row.full.going b{font-size:18px;white-space:nowrap}.napwrap.sglog .row.full.going time{display:none}
+html:root .napwrap.sglog .wake{background:#fff!important;color:#7A4A00!important;border:2px solid #FFE08A!important;font-size:17px!important;box-shadow:0 3px 0 rgba(120,70,0,.35)}
+.napwrap.sglog::after{content:"";position:absolute;inset:-5px;border-radius:24px;box-shadow:0 0 26px 8px rgba(255,205,70,.75);pointer-events:none;opacity:.5;animation:halofade 2.8s ease-in-out infinite;will-change:opacity}
+.sg-now{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:999px;background:#fff;color:#B06D00;font-size:11px;font-weight:900;letter-spacing:.05em;vertical-align:2px;text-shadow:none}
+@media (prefers-reduced-motion:reduce){.napwrap.sglog::after{animation:none}}
 /* app in the background: freeze every animation until it's back */
 html.bg *,html.bg *::before,html.bg *::after{animation-play-state:paused!important}
 .held,.held *{animation-play-state:paused!important}
@@ -3210,7 +3233,7 @@ const VIEWS={
     if(needOb())return obView();
     const t0=dayStartMs(Date.now()),t1=dayStartMs(t0+36*36e5),today=store.events.filter(e=>e.at>=t0&&e.at<t1).length;   // same as dayLabel()==='Today', without making a Date per event
     return header()+(FIREBASE_CONFIG&&!FAMILY&&!SBX?startCard():'')+joinReqs()+inviteCard()+
-      '<div class="tiles">'+homeOrder().filter(c=>hiddenTiles().indexOf(c)<0).map((c,ti,TA)=>{const l=lastLine(c);return '<button class="tile c-'+c+(l&&l.live?' going':'')+'" data-a="'+(c==='nap'?'sleepTap':'go')+'" data-v="'+c+'" data-cat="'+c+'"><span class="ic">'+ICON[c]+'</span><span class="tt"><b>'+TILE[c]+'</b>'+(l?'<small'+(l.live?' class="live'+(l.big?' napnow':'')+'"':'')+'>'+esc(l.t)+'</small>':'')+'</span><span class="chev">›</span>'+(ti===TA.length-1?'<span class="tpen" role="button" data-a="go" data-v="edithome" aria-label="Edit Home tiles">✎</span>':'')+(l&&l.live?'<i class=\"sheen\" aria-hidden=\"true\"></i>':'')+'</button>'}).join('')+'</div>'+homeCoachPre()+'<button class="'+editCls()+'" data-a="go" data-v="edithome">✎ Edit tiles</button>'+homeCoachPost();
+      '<div class="tiles">'+homeOrder().filter(c=>hiddenTiles().indexOf(c)<0).map((c,ti,TA)=>{const l=lastLine(c),sa=c==='nap'&&activeNap();if(sa)return sgTile(sa,ti===TA.length-1);return '<button class="tile c-'+c+(l&&l.live?' going':'')+'" data-a="'+(c==='nap'?'sleepTap':'go')+'" data-v="'+c+'" data-cat="'+c+'"><span class="ic">'+ICON[c]+'</span><span class="tt"><b>'+TILE[c]+'</b>'+(l?'<small'+(l.live?' class="live'+(l.big?' napnow':'')+'"':'')+'>'+esc(l.t)+'</small>':'')+'</span><span class="chev">›</span>'+(ti===TA.length-1?'<span class="tpen" role="button" data-a="go" data-v="edithome" aria-label="Edit Home tiles">✎</span>':'')+(l&&l.live?'<i class=\"sheen\" aria-hidden=\"true\"></i>':'')+'</button>'}).join('')+'</div>'+homeCoachPre()+'<button class="'+editCls()+'" data-a="go" data-v="edithome">✎ Edit tiles</button>'+homeCoachPost();
   },
   feeding(){return S.feedType==='breastfeed'?nurseScreen():amountScreen('feeding','Type',FEED,S.feedType,'feedType')},
   meal(){return mealScreen()},
@@ -3526,7 +3549,7 @@ const VIEWS={
         d.items.map(e=>e.cat==='growth'?growthRow(e):e.cat==='ach'?achRow(e):e.cat==='mhealth'||e.cat==='mperiod'?mamaRow(e):'<div data-k="'+esc(e.id)+'" style="'+pawAt(e.id)+'">'+(()=>{
           const t=e.cat==='nap'&&e.end?clock(e.at)+'<br>– '+clock(e.end):clock(e.at);
           const sleeping=e.cat==='nap'&&!e.end;
-          return (sleeping?'<div class="napwrap c-nap">':'')+'<div class="swipe'+(canSplit(e)?' three':canCopy(e)?'':' one')+(S.swipeOpen===e.id?' open':'')+(e.id===chId?' coach':'')+'" data-id="'+esc(e.id)+'" data-w="'+(canSplit(e)?252:canCopy(e)?168:84)+'"><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+(canSplit(e)?'<button class="act-split" data-a="swSplit" data-v="'+esc(e.id)+'">Split</button>':'')+'<button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+esc(title(e))+'</b><small>'+esc(CATS[e.cat])+(e.by?' · '+esc(e.by):'')+(e.quick?' · '+ei('bolt')+'Quick add':'')+'</small>'+medChip(e)+'</span>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+'<time>'+t+'</time>'+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'')+(e.id===chId?logCoach(chK,[canCopy(e)&&'Copy',canSplit(e)&&'Split','Delete'].filter(Boolean)):'');
+          return (sleeping?'<div class="napwrap c-nap sglog">':'')+'<div class="swipe'+(canSplit(e)?' three':canCopy(e)?'':' one')+(S.swipeOpen===e.id?' open':'')+(e.id===chId?' coach':'')+'" data-id="'+esc(e.id)+'" data-w="'+(canSplit(e)?252:canCopy(e)?168:84)+'"><div class="acts">'+(canCopy(e)?'<button class="act-copy" data-a="swCopy" data-v="'+esc(e.id)+'">Copy</button>':'')+(canSplit(e)?'<button class="act-split" data-a="swSplit" data-v="'+esc(e.id)+'">Split</button>':'')+'<button class="act-del" data-a="swDel" data-v="'+esc(e.id)+'">Delete</button></div><button class="row full c-'+e.cat+(e.cat==='diaper'&&e.kind?' dk-'+e.kind:'')+((e.cat==='nap'||e.type==='breastfeed')&&!e.end?' going':'')+freshCls(e.id)+'" data-a="edit" data-v="'+esc(e.id)+'"'+(e.cat==='photo'?' data-love="'+esc(e.id)+'"':'')+'><span class="ic">'+iconFor(e)+'</span><span class="tt"><b>'+(sleeping?'Sleeping · '+dur((Date.now()-e.at)/60000):esc(title(e)))+'</b><small>'+(sleeping?'<span class="sg-now">NOW</span> since '+clock(e.at):esc(CATS[e.cat])+(e.by?' · '+esc(e.by):''))+(e.quick?' · '+ei('bolt')+'Quick add':'')+'</small>'+medChip(e)+'</span>'+(e.cat==='photo'?'<span class="lbtn'+(lovesOf(e).length?' on':'')+'" role="button" data-a="love" data-v="'+esc(e.id)+'" aria-label="'+(lovesOf(e).indexOf(S.me)>=0?'Remove your heart':'Give this photo a heart')+'">'+(lovesOf(e).length?HEART_F:HEART_O)+(lovesOf(e).length?'<small>'+esc(loveNames(e))+'</small>':'')+'</span>':'')+'<time>'+t+'</time>'+freshFx(e.id)+'</button></div>'+(sleeping?'<button class="wake" data-a="wake" data-v="'+esc(e.id)+'">Woke<br>up</button></div>':'')+(e.id===chId?logCoach(chK,[canCopy(e)&&'Copy',canSplit(e)&&'Split','Delete'].filter(Boolean)):'');
         })()+'</div>').join('')+'</div></section>';
     });
     if(days.length>nDays)h+='<button class="btn logmore" data-a="logMore">Show earlier days ›</button>';
@@ -3980,27 +4003,30 @@ function nurseBar(){
     '<span class="sb-tx"><b id="nb-t">'+bfSide(a.side)+' · '+dur(mm(Date.now()-a.segAt))+'</b><small id="nb-s">Breastfeeding'+(tot?' · '+dur(tot):'')+'</small></span></span>'+
     '<button class="sb-wake nb-sw" data-a="bfSwitch" aria-label="Switch to the '+bfSide(a.side==='L'?'R':'L').toLowerCase()+' side">⇄ '+bfSide(a.side==='L'?'R':'L')+'</button><button class="sb-wake" data-a="bfDone">Done</button><i class="sheen" aria-hidden="true"></i></div>';
 }
+/* SLEEPGLOW-A: while baby sleeps, Home's Sleep tile turns big, gold and shining with a big Woke up button (the whole tile wakes) */
+const SG_STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5c.6 5.6 2.9 9.4 10.5 10.5-7.6 1.1-9.9 4.9-10.5 10.5-.6-5.6-2.9-9.4-10.5-10.5C9.1 10.9 11.4 7.1 12 1.5z"/></svg>';
+function sgTile(a,last){
+  const bn=((store.baby&&store.baby.name)||'').trim().split(/\s+/)[0].slice(0,20)||'Baby';
+  return '<button class="tile c-nap going sgold" data-a="sleepTap" data-v="nap" data-cat="nap" aria-label="'+esc(bn)+' is sleeping. Tap for woke up"><span class="ic">'+ICON.nap+'</span><span class="tt"><i class="sg-k">'+esc(bn)+' is sleeping</i><b class="sg-t" id="sg-t">'+dur((Date.now()-a.at)/60000)+'</b><small>Since '+clock(a.at)+(a.by?' · '+esc(a.by):'')+'</small></span>'+
+    '<span class="sg-wake">'+ICON.nap+'Woke up</span><i class="sg-star" style="top:14px;right:22px">'+SG_STAR+'</i><i class="sg-star s2" style="top:46px;right:70px">'+SG_STAR+'</i>'+
+    (last?'<span class="tpen" role="button" data-a="go" data-v="edithome" aria-label="Edit Home tiles">✎</span>':'')+'<i class="sheen" aria-hidden="true"></i></button>';
+}
 function sleepBar(){
-  const a=activeNap();if(!a||!S.me||S.view==='who'||S.view==='hello'||S.view==='log')return '';   // the log has its own Woke up button on the sleep row
+  const a=activeNap();if(!a||!S.me||(S.view!=='baby'&&S.view!=='mama'))return '';   // SLEEPGLOW-A: only Baby and Mama show it on top (Home has the gold tile, the log its own row)
   const long=sleepLong(a),mins=(Date.now()-a.at)/60000;
   return '<div class="sleepbar'+(long?' long':'')+'" role="status">'+
-    '<button class="sb-main" data-a="sbToggle" aria-label="Sleep options" aria-expanded="'+(S.sbOpen?'true':'false')+'"><img class="sb-goldie" src="goldie-sleepy.webp" alt="">'+
-      '<span class="sb-tx"><b id="sb-t">Sleeping '+dur(mins)+'</b><small id="sb-s">'+(long?'Still asleep? Long sleep':'Since '+clock(a.at)+(a.by?' · by '+esc(a.by):''))+'</small></span>'+
-      '<span class="sb-more" aria-hidden="true">'+(S.sbOpen?'▴':'▾')+'</span></button>'+
+    '<span class="sb-main"><span class="sg-mic" aria-hidden="true">'+ICON.nap+'</span>'+
+      '<span class="sb-tx"><b id="sb-t">Sleeping · '+dur(mins)+'</b><small id="sb-s">'+(long?'Still asleep? Long sleep':'Since '+clock(a.at)+(a.by?' · '+esc(a.by):''))+'</small></span></span>'+
     '<button class="sb-wake" data-a="sbWake">Woke up</button>'+
-    (S.sbOpen?'<div class="sb-opts">'+
-      '<button data-a="sbEarlier">Woke up earlier… <small>(pick the time)</small></button>'+
-      '<button data-a="sbStart">Change fell-asleep time</button>'+
-      '<button class="warn" data-a="sbMistake">'+(S.sbConfirm?'Tap again to remove this sleep':'Started by mistake: remove it')+'</button>'+
-    '</div>':'')+
   '<i class="sheen" aria-hidden="true"></i></div>';
 }
 function tickSleepBar(){
   const nb=document.getElementById('nb-t'),bf=activeBF();
   if(nb&&bf){nb.textContent=bfSide(bf.side)+' · '+dur(mm(Date.now()-bf.segAt));const t=bfTimes(bf),ns=document.getElementById('nb-s');if(ns)ns.textContent='Breastfeeding'+(mm(t.L+t.R)?' · '+dur(mm(t.L+t.R)):'')}
-  const t=document.getElementById('sb-t');const a=activeNap();
+  const t=document.getElementById('sb-t'),a=activeNap(),g=document.getElementById('sg-t');
+  if(g&&a)g.textContent=dur((Date.now()-a.at)/60000);
   if(!t||!a)return;
-  t.textContent='Sleeping '+dur((Date.now()-a.at)/60000);
+  t.textContent='Sleeping · '+dur((Date.now()-a.at)/60000);
   if(sleepLong(a)&&!t.closest('.long'))changed();
 }
 setInterval(()=>{if(!document.hidden)tickSleepBar()},10000);
@@ -7961,7 +7987,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='350';
+const VERSION='351';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

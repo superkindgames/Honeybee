@@ -105,9 +105,9 @@ a{color:inherit}
 .phone{position:relative;width:272px;max-width:100%;border-radius:44px;padding:12px;background:#1A2133;box-shadow:var(--shadow);transform:rotate(2.5deg)}
 .screen{border-radius:34px;background:var(--bg);padding:14px 12px 16px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
 .notch{width:96px;height:24px;border-radius:14px;background:#1A2133;margin:-6px auto 4px}
-.sleepbar{display:flex;align-items:center;gap:8px;background:var(--nap);color:#fff;border-radius:16px;padding:8px 8px 8px 10px}
+.sleepbar{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#FFD45C,#E9A912 50%,#C07A06);border:2px solid #FFE08A;box-shadow:0 0 18px 3px rgba(255,205,70,.55);color:#fff;text-shadow:0 1px 2px rgba(90,45,0,.45);border-radius:16px;padding:8px 8px 8px 10px}
 .sleepbar b{font-size:14px;display:block;white-space:nowrap}.sleepbar small{display:block;white-space:nowrap}.sleepbar small{font-size:11px;opacity:.9}
-.sleepbar .w{margin-left:auto;white-space:nowrap;background:#fff;color:#1d2340;font-weight:900;font-size:12px;border-radius:10px;padding:8px 10px}
+.sleepbar .w{margin-left:auto;white-space:nowrap;background:#fff;color:#7A4A00;text-shadow:none;font-weight:900;font-size:12px;border-radius:10px;padding:8px 10px}
 .ph-head{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0}
 .ph-head b{font-family:var(--display);font-size:20px}.ph-head small{display:block;color:var(--muted);font-size:11px}
 .ph-head .sos{display:inline-grid;place-items:center;width:26px;height:26px;color:#CF3F3F;border:2px solid #CF3F3F;border-radius:999px;padding:0;box-sizing:border-box}
@@ -124,7 +124,7 @@ a{color:inherit}
 .screen .tile .tapdot{position:absolute;right:26px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:rgba(26,33,51,.28);animation:tapdot .55s ease-out forwards;pointer-events:none}
 @keyframes tapdot{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
 .sleepbar{transition:background .35s,color .35s}
-.sleepbar.off{background:var(--nap-soft);color:var(--fg)}
+.sleepbar.off{background:var(--nap-soft);color:var(--fg);border-color:transparent;box-shadow:none;text-shadow:none}
 .sleepbar.off .w{background:var(--nap);color:#fff}
 .today{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .today .th{display:flex;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 4px}
