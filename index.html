@@ -1804,6 +1804,18 @@ h1,h2,.brand,.tile .tt b,.cathead h1,.dayhead h2,.addnow,.sb-tx b{font-family:va
 #invtip .it-box .x{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:900;cursor:pointer}
 #invtip .it-box::before{content:"";position:absolute;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--gold);border-top:1.5px solid var(--gold);transform:rotate(45deg);top:-8.5px;right:var(--ar,24px)}
 @media (prefers-reduced-motion:reduce){.setnav.gl::after,.setnav.gl::before,.invbig::after,.invbig::before,.swipe.coach::after,.qlink.glim::after,.qlink.coachring::before,#invtip .it-ring::before{animation:none}.tipdemo *{transition:none!important}}
+/* WEBOFF-A: the browser shows only how to get the app */
+#weboff{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--fg);overflow:auto;-webkit-overflow-scrolling:touch}
+#weboff .wo{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 20px calc(28px + env(safe-area-inset-bottom));text-align:center;max-width:440px;margin:0 auto}
+#weboff img{width:150px;height:150px;border-radius:50%;object-fit:cover}#weboff h1{margin:0;font-size:28px;font-weight:900;line-height:1.15}
+#weboff p{margin:0;color:var(--muted);font-weight:700;font-size:16px;line-height:1.4}#weboff small{color:var(--muted);font-weight:700;font-size:13px}
+#weboff .woget{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:58px;border-radius:18px;font-size:18px;font-weight:900;text-decoration:none}
+#weboff .woget.ios{background:#FFC93C;color:#2A2340}#weboff .woget.and{background:var(--card);color:var(--fg);border:2px solid var(--line)}
+#weboff .wosteps{width:100%;box-sizing:border-box;text-align:left;background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;border:2px solid #FFC93C}
+#weboff .wost{display:flex;gap:10px;align-items:center;font-weight:800;font-size:15.5px}#weboff .wost i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:#FFC93C;color:#2A2340;display:grid;place-items:center;font-weight:900}
+#weboff .wocode{display:flex;align-items:center;gap:10px;justify-content:space-between;background:color-mix(in srgb,#FFC93C 18%,var(--bg));border-radius:14px;padding:10px 12px}
+#weboff .wocode b{font-size:26px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+#weboff .wocode button{font:inherit;font-weight:900;font-size:15px;border:2px solid #FFC93C;background:transparent;color:var(--fg);border-radius:12px;padding:8px 14px;min-height:44px}
 </style>
 
 </head>
@@ -1998,6 +2010,27 @@ async function invLookup(code){
   catch(e){if(e&&e.code==='permission-denied')return null;throw e}   // refused once it has ended or was stopped: it just "doesn't work"
   if(!d.exists())return null;const x=d.data();
   return x&&typeof x.f==='string'&&x.f.length>=16?x:null;
+}
+/* WEBOFF-A (Dec 2026): Goldfox lives in the app. In a web browser it only shows how to get the app (and the invite code,
+   if one was opened); it never connects to a family or logs anything. localhost / file stay open for tests. */
+const WEBOFF=(()=>{try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return false;
+  return /^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)}catch(e){return false}})();
+const GET_IOS=WEB_HOME+'site/',GET_AND=WEB_HOME+'site/';   // swap for the App Store / Google Play links at launch
+function webOff(){
+  const IOS='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8C7 7.3 5.6 8.2 4.8 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 2.9 2.4s1.6-.8 3-.8 1.8.8 3 .8 2-1.2 2.8-2.3c.9-1.3 1.2-2.5 1.2-2.6 0 0-2.5-1-2.5-4.1zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>',
+    AND='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10h14v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 10a7 7 0 0 1 14 0"/><path d="M8 4l1.5 2.5M16 4l-1.5 2.5"/><circle cx="9.5" cy="7.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="7.5" r=".6" fill="currentColor"/></svg>',
+    get='<a class="woget ios" href="'+GET_IOS+'">'+IOS+'Get Goldfox for iPhone</a><a class="woget and" href="'+GET_AND+'">'+AND+'Get Goldfox for Android</a>';
+  const el=document.createElement('div');el.id='weboff';el.setAttribute('role','main');document.body.appendChild(el);
+  try{document.getElementById('splash').remove()}catch(e){}try{document.getElementById('bar').hidden=true}catch(e){}
+  const draw=x=>{const c=INV_IN;
+    if(!c)return el.innerHTML='<div class="wo"><img src="goldie-awake.webp" alt="Goldie"><h1>Goldfox lives in the app now</h1><p>Your family’s log is safe. Open the Goldfox app on your phone to keep logging.</p>'+get+'<small>Already have it? Just open the app.</small></div>';
+    if(x==='bad')return el.innerHTML='<div class="wo"><img src="goldie-awake.webp" alt="Goldie"><h1>This invite has ended</h1><p>Invites work for 24 hours. Ask your family for a new one, and get the app meanwhile.</p>'+get+'</div>';
+    const n=x&&x.n?esc(String(x.n).trim().split(/\s+/)[0])+'’s family':'a family on Goldfox';
+    el.innerHTML='<div class="wo"><img src="goldie-hello.webp" alt="Goldie"><h1>You’re invited to '+n+'</h1><div class="wosteps"><div class="wost"><i>1</i>Get the Goldfox app</div><div class="wost"><i>2</i>Tap “I have an invite code”</div><div class="wost"><i>3</i>Enter this code</div>'+
+      '<div class="wocode"><b>'+esc(invShow(c))+'</b><button type="button" id="wo-copy">Copy</button></div></div>'+get+'<small>The code works for 24 hours.</small></div>';
+    const b=document.getElementById('wo-copy');if(b)b.onclick=()=>{const t=invShow(c);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{try{const r=document.createRange();r.selectNodeContents(b.previousSibling);const g=getSelection();g.removeAllRanges();g.addRange(r)}catch(e){}})}};
+  draw(null);
+  if(INV_IN&&FIREBASE_CONFIG)invLookup(INV_IN).then(d=>draw(d||'bad')).catch(()=>{});
 }
 function invMsg(v){const n=String((store.baby&&store.baby.name)||'').trim().split(/\s+/)[0];
   return 'Join '+(n?n+'’s':'our')+' family on Goldfox, the baby tracker we use. Tap to join (works for 24 hours): '+invLink(v.code)+'\nNo app yet? Get Goldfox, then enter code '+v.c+'.'}
@@ -4384,14 +4417,21 @@ function namesTaken(){
   return L.filter(Boolean);
 }
 const nameUsedBy=n=>namesTaken().find(x=>nameKey(x)===nameKey(n));
+/* a person's old name (from meta/renames) always points to their current name: entries follow the person, not the spelling */
+function canonBy(n){const r=store.renames;let h=0;while(n&&r&&r[n]&&r[n].to&&(store.people||[]).indexOf(n)<0&&h++<6)n=r[n].to;return n}
+function fixBy(L){const r=store.renames;if(!Array.isArray(L)||!r||!Object.keys(r).length)return L;
+  return L.map(x=>{if(!x||typeof x!=='object')return x;const b=x.by&&r[x.by]?canonBy(x.by):x.by,lv=Array.isArray(x.loves)&&x.loves.some(v=>r[v])?Array.from(new Set(x.loves.map(canonBy))):x.loves;
+    return b===x.by&&lv===x.loves?x:Object.assign({},x,{by:b,loves:lv})})}
+/* someone else's old name can't be picked again (it would mix up their history) */
+function oldNameOf(n){const r=store.renames||{},k=Object.keys(r).find(x=>nameKey(x)===nameKey(n));if(!k)return null;const c=canonBy(k);return c&&c!==S.me&&c!==k?c:null}
 /* the Change name sheet: checks as you type (no flashing), Save renames you everywhere */
 function nameSheet(){
   sheetEl.innerHTML='<div class="sheet-bg" data-a="nameNo"></div><div class="sheet anim" role="dialog" aria-label="Your name"><div class="hhead"><h2>Your name</h2><button class="hx" data-a="nameNo" aria-label="Close">✕</button></div>'+
     '<input class="txt nmin" id="nm-in" type="text" maxlength="24" value="'+esc(S.me||'')+'" autocomplete="off" autocapitalize="words" aria-label="Your name">'+
     '<p class="nmmsg" id="nm-msg"></p><button class="btn save bigsave" id="nm-save" data-a="nameYes">Save</button></div>';
   sheetEl.hidden=false;const el=document.getElementById('nm-in');if(!el)return;
-  const chk=()=>{const v=el.value.trim(),u=v&&nameUsedBy(v),m=document.getElementById('nm-msg'),b=document.getElementById('nm-save');if(!m||!b)return;
-    m.textContent=!v?'Type your name.':u?u+' is already in your family. Pick another name.':'Also changes it on everything you logged and on your other phones.';
+  const chk=()=>{const v=el.value.trim(),u=v&&(nameUsedBy(v)||oldNameOf(v)),m=document.getElementById('nm-msg'),b=document.getElementById('nm-save');if(!m||!b)return;
+    m.textContent=!v?'Type your name.':u?(nameUsedBy(v)?u+' is already in your family.':u+' used that name before.')+' Pick another name.':'Also changes it on everything you logged and on your other phones.';
     m.classList.toggle('err',!v||!!u);b.classList.toggle('off',!v||!!u)};
   el.addEventListener('input',chk);chk();setTimeout(()=>{try{el.focus();el.select()}catch(e){}},80);
 }
@@ -4410,6 +4450,7 @@ async function renameMe(o,n,undo){
   RN_META.forEach(([m,k])=>{const obj=store[k]||{};Object.keys(obj).forEach(id=>{const it=obj[id];if(!it||typeof it!=='object')return;
     const hasL=it.love&&it.love[o];if(it.by!==o&&!hasL)return;const u=Object.assign({},it);if(u.by===o)u.by=n;
     if(hasL)u.love=Object.assign({},it.love,{[o]:false,[n]:true});safe(api.mergeMeta(m,{[id]:u}))})});
+  if((store.moments||[]).some(m=>m&&m.by===o))safe(api.setMeta('moments',{items:store.moments.map(m=>m&&m.by===o?Object.assign({},m,{by:n}):m)}));
   try{if(window.__mem)window.__mem.name(n)}catch(e){}try{if(pushDB)pushSave()}catch(e){}
   toast('Now '+n+(cnt?' · '+cnt+' entr'+(cnt===1?'y':'ies')+' updated':''),undo?null:()=>renameMe(n,o,true));render();
 }
@@ -5265,7 +5306,7 @@ const ACT={
   who(){if(S.me)return ACT.nameOpen();go('who')},
   nameOpen(){nameSheet()},
   nameNo(){sheetEl.hidden=true;sheetEl.innerHTML=''},
-  nameYes(){const el=document.getElementById('nm-in'),n=(el&&el.value||'').trim().slice(0,24);if(!n||nameUsedBy(n))return;ACT.nameNo();if(n!==S.me)renameMe(S.me,n)},
+  nameYes(){const el=document.getElementById('nm-in'),n=(el&&el.value||'').trim().slice(0,24);if(!n||nameUsedBy(n)||oldNameOf(n))return;ACT.nameNo();if(n!==S.me)renameMe(S.me,n)},
   pplRemove(v){const G=famGroups()||[],g=G.find(x=>x.k===v);if(!g||!window.__mem)return;if(S.memRm!==v){S.memRm=v;render();setTimeout(()=>{if(S.memRm===v){S.memRm=null;render()}},4000);return}
     S.memRm=null;g.ids.forEach(id=>window.__mem.remove(id));toast('Removed '+(g.name||'that phone')+' from the family')},
   noop(){},
@@ -5836,7 +5877,7 @@ const ACT={
 };
 function setMe(name){
   name=(name||'').trim().slice(0,24);if(!name)return;
-  const same=(store.people||[]).concat(namesTaken()).find(x=>nameKey(x)===nameKey(name));if(same)name=same;   // typed an existing name: that person, not a second one
+  const same=(store.people||[]).concat(namesTaken()).find(x=>nameKey(x)===nameKey(name));if(same)name=same;else{const o=oldNameOf(name);if(o)name=o}   // typed an existing name: that person, not a second one
   S.me=name;lsSet('bl.me',name);lsSet('bl.meAt',String(Date.now()));
   try{if(window.__mem)window.__mem.name(name)}catch(e){}try{if(pushDB)pushSave()}catch(e){}
   if(store.api&&store.people.indexOf(name)<0)safe(store.api.setMeta('people',{names:store.people.concat(name)}));
@@ -7986,14 +8027,16 @@ async function startFirebase(){
      - a live connection covers only the last 3 days: new entries and recent edits arrive within a second
      - once a week (and the first time on a phone) the full history is checked once, to catch rare edits or
        deletions of old entries made on another phone */
-  const evSync=liveCol(F,col,2000,list=>{store.events=list;changed();if(list.length)setTimeout(dataReady,60)},s=>{setTimeout(dataReady,60);clearTimeout(timer);store.stale=false;if(!store.synced)store.synced=Date.now();autoBackup();catchDone()},
+  const evSync=liveCol(F,col,2000,list=>{store.events=fixBy(list);changed();if(list.length)setTimeout(dataReady,60)},s=>{setTimeout(dataReady,60);clearTimeout(timer);store.stale=false;if(!store.synced)store.synced=Date.now();autoBackup();catchDone()},
     e=>{console.error(e);clearTimeout(timer);store.error=e.code||'error';changed()},'ev');
   /* NAME-A: every entry logged under the old name (also ones older than this phone's copy) and every heart */
   store.api.renameBy=async(o,n)=>{
     const by=await F.getDocs(F.query(col,F.where('by','==',o))),lv=await F.getDocs(F.query(col,F.where('loves','array-contains',o)));
     const ops=[];by.docs.forEach(d=>ops.push([d.id,{by:n}]));
     lv.docs.forEach(d=>{const L=(d.data().loves||[]).map(x=>x===o?n:x).filter((x,i,a)=>a.indexOf(x)===i);const e=ops.find(x=>x[0]===d.id);if(e)e[1].loves=L;else ops.push([d.id,{loves:L}])});
-    for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(fs);ops.slice(i,i+400).forEach(([id,p])=>{b.update(F.doc(col,id),p);evSync.merge(id,p)});await b.commit()}
+    for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(fs);ops.slice(i,i+400).forEach(([id,p])=>{b.update(F.doc(col,id),p);evSync.merge(id,p)});bg(b.commit())}
+    for(const [c,sy] of [['photos',phSync],['growth',null]]){try{const C=F.collection(fs,base+'/'+c),q=await F.getDocs(F.query(C,F.where('by','==',o)));
+      for(let i=0;i<q.docs.length;i+=400){const b=F.writeBatch(fs);q.docs.slice(i,i+400).forEach(d=>{b.update(d.ref,{by:n});if(sy)sy.merge(d.id,{by:n})});bg(b.commit())}}catch(e){console.warn('renameBy '+c,e)}}
     return by.size};
   const evApi={set:(id,ev)=>{evSync.put(id,ev);return bg(F.setDoc(F.doc(col,id),ev))},
     update:(id,p)=>{evSync.merge(id,p);return bg(F.updateDoc(F.doc(col,id),p))},
@@ -8001,7 +8044,7 @@ async function startFirebase(){
   Object.assign(store.api,evApi);
   const meta=(n,fn)=>F.onSnapshot(F.doc(fs,base+'/meta/'+n),s=>{fn(s.exists()?s.data():null);changed()},e=>console.error(e));
   meta('people',d=>{store.people=(d&&d.names)||[]});
-  meta('renames',d=>{store.renames=d||{};followRename()});
+  meta('renames',d=>{store.renames=d||{};['events','photos','growth','moments'].forEach(k=>{store[k]=fixBy(store[k])});followRename()});
   // just started or joined a family: add this phone's name to the family's name buttons (added, never replacing others)
   if(lsGet('bl.addme')==='1'&&S.me)F.setDoc(F.doc(fs,base+'/meta/people'),{names:F.arrayUnion(S.me)},{merge:true}).then(()=>lsSet('bl.addme',''),e=>console.warn('addme',e));
   // just started a new family on a phone that was used on its own: everything logged here comes along (once; safe to repeat)
@@ -8030,10 +8073,10 @@ async function startFirebase(){
   meta('pumpamounts',d=>{store.pumpAmounts=(d&&d.ml)||[];store.pumpOrder=(d&&d.order)||null});
   meta('sos',d=>{store.sos=d||{}});
   meta('foods',d=>{store.foods=d||{}});
-  meta('moments',d=>{store.moments=(d&&d.items)||[]});
+  meta('moments',d=>{store.moments=fixBy((d&&d.items)||[])});
   meta('mfolders',d=>{store.mfolders=d||{}});
   let phPrune=null;   // set below: drops this phone's copies of photos deleted on another phone
-  const phSync=liveCol(F,F.collection(fs,base+'/photos'),500,list=>{store.photos=list.map(x=>Object.assign({},x,{pending:!!(x._pw||(S.uploading&&S.uploading[x.id]))}));changed();if(phPrune)phPrune()},null,e=>console.error(e),'ph');
+  const phSync=liveCol(F,F.collection(fs,base+'/photos'),500,list=>{store.photos=fixBy(list.map(x=>Object.assign({},x,{pending:!!(x._pw||(S.uploading&&S.uploading[x.id]))})));changed();if(phPrune)phPrune()},null,e=>console.error(e),'ph');
   const pAdd=store.api.photoAdd,pDel=store.api.photoDel;
   store.api.photoAdd=(id,meta,full)=>{phSync.put(id,Object.assign({_pw:1},meta));return pAdd(id,meta,full)};
   store.api.photoDel=(id)=>{phSync.drop(id);return pDel(id)};
@@ -8071,11 +8114,11 @@ async function startFirebase(){
   metaS('ttc',(d,srv)=>{store.ttc=d;if(srv)store.ttcIn=true});meta('tlog',d=>{store.t_log=d||{}});
   metaS('preg',(d,srv)=>{store.preg=d;if(srv)store.pregIn=true;if(d)store.pregListen()});
   metaS('baby',(d,srv)=>{store.baby=d;if(srv)store.babyIn=true;try{const j=JSON.stringify(d);if(j.length<4000)lsSet('bl.baby.'+FAMILY,j)}catch(e){}});
-  F.onSnapshot(F.collection(fs,base+'/growth'),s=>{store.growth=s.docs.map(d=>Object.assign({id:d.id},d.data()));changed()},e=>console.error(e));
+  F.onSnapshot(F.collection(fs,base+'/growth'),s=>{store.growth=fixBy(s.docs.map(d=>Object.assign({id:d.id},d.data())));changed()},e=>console.error(e));
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='352';
+const VERSION='353';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
@@ -8086,6 +8129,7 @@ async function checkUpdate(){
 checkUpdate();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();nudgeDone=false;setTimeout(nudgeCheck,900);setTimeout(()=>{try{achCheck()}catch(e){}achPop()},2600)}else{nudgeHide();clearTimeout(achPop.s)}});
 
+if(WEBOFF){webOff();return}
 render();
 (async()=>{
   track('open');
