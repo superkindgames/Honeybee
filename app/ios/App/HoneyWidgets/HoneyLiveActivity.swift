@@ -57,7 +57,7 @@ private struct Buttons: View {
 }
 
 // ---------- quick-add grid: Feed · Diaper · Pumping · Sleep ----------
-private let diaperGold = Color(red: 0xFF/255, green: 0xB7/255, blue: 0x40/255)   // Diaper amber
+private let diaperCoral = Color(red: 0xFF/255, green: 0x7A/255, blue: 0x57/255)   // Diaper coral (DIAPER-E)
 private let pumpPink = Color(red: 0x22/255, green: 0xCC/255, blue: 0xE8/255)   // Pumping aqua
 
 private struct Since: View {
@@ -129,7 +129,7 @@ private func brightGrad(_ k: String) -> LinearGradient {
     let c: [Color]
     switch k {
     case "feed", "breast": c = [hexC(0x9C4964), hexC(0x773D53)]
-    case "diaper": c = [hexC(0x9C7535), hexC(0x775D31)]
+    case "diaper": c = [hexC(0xA8503A), hexC(0x7E3E2F)]
     case "pump": c = [hexC(0x1C8297), hexC(0x1A6577)]
     default: c = [hexC(0x5E51A4), hexC(0x4A4281)]
     }
@@ -145,7 +145,7 @@ private let goldShade = Color(red: 0.31, green: 0.16, blue: 0).opacity(0.45)
 private func kindColor(_ k: String) -> Color {
     switch k {
     case "feed", "breast": return feedRose
-    case "diaper": return diaperGold
+    case "diaper": return diaperCoral
     case "pump": return pumpPink
     default: return sleepBlue
     }
@@ -665,7 +665,7 @@ struct GFSinceView: View {
             } else {
                 GFRow(symbol: "drop.fill", tint: feedRose, big: gfSince(s.feedAt, now), small: s.feedNote, fg: t.fg)
                 GFRow(symbol: "sun.max.fill", tint: sleepBlue, big: gfSince(s.wakeAt, now), small: "Awake", fg: t.fg)
-                GFRow(symbol: "sparkles", tint: diaperGold, big: gfSince(s.diaperAt, now), small: s.diaperNote, fg: t.fg)
+                GFRow(symbol: "sparkles", tint: diaperCoral, big: gfSince(s.diaperAt, now), small: s.diaperNote, fg: t.fg)
                 Spacer(minLength: 0)
             }
         }

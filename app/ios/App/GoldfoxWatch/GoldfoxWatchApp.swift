@@ -16,13 +16,13 @@ struct GoldfoxWatchApp: App {
 
 private let ink = Color(red: 0.10, green: 0.13, blue: 0.20)
 private let feedRose = Color(red: 0xFF/255, green: 0x6B/255, blue: 0x91/255)
-private let diaperGold = Color(red: 0xFF/255, green: 0xB7/255, blue: 0x40/255)
+private let diaperCoral = Color(red: 0xFF/255, green: 0x7A/255, blue: 0x57/255)
 private let pumpAqua = Color(red: 0x22/255, green: 0xCC/255, blue: 0xE8/255)
 private let sleepBlue = Color(red: 0x94/255, green: 0x78/255, blue: 0xFF/255)
 private let sleepDeep = Color(red: 0x5B/255, green: 0x3F/255, blue: 0xD9/255)
 private let goldGlow = Color(red: 1, green: 0xC9/255, blue: 0x3C/255)
 private let feedSoft = Color(red: 0x64/255, green: 0x36/255, blue: 0x4A/255)
-private let diaperSoft = Color(red: 0x64/255, green: 0x50/255, blue: 0x2F/255)
+private let diaperSoft = Color(red: 0x64/255, green: 0x34/255, blue: 0x2A/255)
 private let pumpSoft = Color(red: 0x18/255, green: 0x54/255, blue: 0x64/255)
 private let napSoft = Color(red: 0x45/255, green: 0x3E/255, blue: 0x78/255)
 private let contrCoral = Color(red: 0xFF/255, green: 0x7A/255, blue: 0x59/255)
@@ -241,7 +241,7 @@ struct GFWatchHome: View {
                     VStack(spacing: 6) {
                         HStack(spacing: 6) {
                             tile("feed", "Feed", "drop.fill", feedRose, feedSoft, since(store.date("feedAt"), now))
-                            tile("diaper", "Diaper", "sparkles", diaperGold, diaperSoft, since(store.date("diaperAt"), now))
+                            tile("diaper", "Diaper", "sparkles", diaperCoral, diaperSoft, since(store.date("diaperAt"), now))
                         }
                         HStack(spacing: 6) {
                             tile("pump", "Pump", "bolt.heart.fill", pumpAqua, pumpSoft, since(store.date("pumpAt"), now))
