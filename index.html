@@ -1320,6 +1320,19 @@ html:root .napwrap.sglog .wake{background:#fff!important;color:#7A4A00!important
 .napwrap.sglog::after{content:"";position:absolute;inset:-5px;border-radius:24px;box-shadow:0 0 26px 8px rgba(255,205,70,.75);pointer-events:none;opacity:.5;animation:halofade 2.8s ease-in-out infinite;will-change:opacity}
 .sg-now{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:999px;background:#fff;color:#B06D00;font-size:11px;font-weight:900;letter-spacing:.05em;vertical-align:2px;text-shadow:none}
 @media (prefers-reduced-motion:reduce){.napwrap.sglog::after{animation:none}}
+/* NAME-A: You card, Change name, people grouped with their phones, Who's this? */
+.you{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;background:var(--card);border:2px solid color-mix(in srgb,#FFC93C 70%,transparent);border-radius:20px;padding:14px}
+.you .jav{width:52px;height:52px;font-size:22px}
+.you .yt{flex:1;min-width:0}.you .yt b{display:block;font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.devs{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.you .devs{flex-basis:100%;margin:0}
+.dev{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent);border-radius:999px;padding:2px 8px}.dev svg{width:13px;height:13px}
+.rnbtn{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;font:inherit;font-weight:900;font-size:17px;color:var(--fg);background:color-mix(in srgb,#FFC93C 22%,var(--card));border:2px solid #FFC93C;border-radius:14px;cursor:pointer}.rnbtn svg{width:18px;height:18px}
+.nmin{font-size:22px!important;font-weight:900!important;min-height:60px}
+.nmmsg{margin:-6px 0 0;color:var(--muted);font-weight:700;font-size:14px}.nmmsg.err{color:var(--danger)}
+.bigsave{min-height:60px!important;font-size:19px!important}.btn.save.off{opacity:.45;pointer-events:none}
+.whov{text-align:left;align-items:stretch}.whov h1,.whov>p,.whov .jg{text-align:center;align-self:center}
+.pchips{display:flex;flex-direction:column;gap:10px}.pchip{display:flex;align-items:center;gap:12px;font:inherit;text-align:left;padding:12px 14px;border-radius:18px;background:var(--card);border:2px solid var(--line);color:var(--fg);cursor:pointer}
+.pchip b{font-size:17px;display:block}.pchip small{color:var(--muted);font-weight:700;font-size:12.5px}
 /* app in the background: freeze every animation until it's back */
 html.bg *,html.bg *::before,html.bg *::after{animation-play-state:paused!important}
 .held,.held *{animation-play-state:paused!important}
@@ -1937,8 +1950,8 @@ function famSec(link){
       else f+='<p class="fine" style="margin:-4px 0 0;text-align:center">Sends a join link that works for 24 hours.</p>';
     }else f+='<section class="setcard">'+link('famShare','Share family link','Send ›')+'</section>';
   }
-  f+=membersBox();
-  f+='<section class="setcard">'+link('who','Your name on this phone',esc(S.me||'')+' ›')+link('babyDetails','Baby’s name and birthday')+'</section>';
+  f+=youCard()+membersBox();
+  f+='<section class="setcard">'+link('babyDetails','Baby’s name and birthday')+'</section>';
   if(FIREBASE_CONFIG){
     const syncTxt=!FAMILY?'Not connected yet':store.mode==='local'?'Not connected · check internet':'Synced with your family';
     if(!FAMILY&&!S.famSw)f+='<section class="setcard">'+link('famNew','Start a new family')+'</section>';
@@ -2436,6 +2449,7 @@ function startLocal(){
     set:async(id,ev)=>{data.events[id]=Object.assign({},ev);save();emit()},
     update:async(id,p)=>{if(data.events[id]){Object.assign(data.events[id],p);save();emit()}},
     remove:async(id)=>{delete data.events[id];save();emit()},
+    renameBy:async(o,n)=>{let c=0;Object.values(data.events).forEach(e=>{if(e.by===o){e.by=n;c++}if(Array.isArray(e.loves)&&e.loves.indexOf(o)>=0)e.loves=e.loves.map(x=>x===o?n:x).filter((x,i,a)=>a.indexOf(x)===i)});save();emit();return c},
     setMeta:async(n,v)=>{if(n==='babyphoto'){lsSet('bl.bphoto.local',(v&&v.img)||'');emit();return}data.meta[n]=v;save();emit()},
     mergeMeta:async(n,v)=>{data.meta[n]=Object.assign({},data.meta[n]||{},v);save();emit()},
     gset:async(id,v)=>{data.growth[id]=v;save();emit()},
@@ -3213,19 +3227,14 @@ const VIEWS={
   },
   hello(){return helloView()},
   who(){
-    const names=store.people;
-    return header()+'<div class="cathead">'+(S.me?'<button class="back" data-a="go" data-v="home" aria-label="Back">'+BACK+'</button>':'')+'<h1>Who’s logging?</h1></div>'+
-      '<p style="margin:0;color:var(--muted)">Each phone remembers its own name. Tap yours, or add a new one.</p>'+
-      (names.length?'<div class="chips">'+names.map(n=>'<button class="opt'+(n===S.me?' on':'')+'" data-a="pick" data-v="'+esc(n)+'" data-hold="nameEdit">'+esc(n)+'</button>').join('')+'</div>'+
-        (S.nameEdit?'':'<p class="fine" style="margin:-4px 0 0">Press and hold a name to edit or delete it.</p>'):'')+
-      (S.nameEdit?'<div class="namedit"><b>Edit “'+esc(S.nameEdit)+'”</b><input class="txt" id="name-edit" type="text" maxlength="24" value="'+esc(S.nameEdit)+'" autocomplete="off">'+
-        '<div class="actions"><button class="btn" data-a="nameCancel">Cancel</button><button class="btn save" data-a="nameSave">Save</button></div>'+
-        '<button class="btn danger" data-a="nameDel">'+(S.nameDelAsk?'Tap again to delete “'+esc(S.nameEdit)+'”':'Delete this name')+'</button>'+
-        '<small style="color:var(--muted);font-weight:700">Renaming also updates everything logged under this name. Deleting only removes the button; the log is kept.</small></div>':'')+
-      '<div class="lbl">'+(names.length?'Or add a new name':'Your name')+'</div>'+
-      '<input class="txt" id="who-name" type="text" maxlength="24" placeholder="e.g. Stefan" autocomplete="off">'+
-      '<button class="addnow c-feeding" data-a="pickNew">Continue</button>'+
-      (S.me?'<section class="setcard" style="margin-top:8px"><h2>Family</h2>'+familyInner(false)+'</section>':'');
+    if(S.me){S.view='home';return VIEWS.home()}   // NAME-A: a phone with a name changes it in Settings, never adds another
+    const G=famGroups(),P=G&&G.length?G.filter(g=>g.name).map(g=>({n:g.name,d:g.devs.map(x=>devName(x.p)).join(' · ')})):store.people.map(n=>({n,d:''}));
+    const bn=((store.baby&&store.baby.name)||'').trim().split(/\s+/)[0];
+    return '<div class="joinv whov"><img class="jg" src="goldie-awake.webp" alt=""><h1>'+(P.length?'Who’s this?':'What’s your name?')+'</h1>'+
+      '<p>'+(P.length?(bn?'You’re in '+esc(bn)+'’s family. ':'')+'Pick your name to keep your history together.':'It shows on everything you log.')+'</p>'+
+      (P.length?'<div class="pchips">'+P.map((x,i)=>'<button class="pchip" data-a="pick" data-v="'+esc(x.n)+'">'+avatar(x.n,i)+'<span><b>'+esc(x.n)+'</b>'+(x.d?'<small>Also on: '+esc(x.d)+'</small>':'')+'</span></button>').join('')+'</div><div class="lbl" style="margin-top:6px">Someone new?</div>':'')+
+      '<input class="txt" id="who-name" type="text" maxlength="24" placeholder="Your name" autocomplete="off" autocapitalize="words">'+
+      '<button class="btn save bigsave" data-a="pickNew">Continue</button></div>';
   },
   home(){
     if(pregOn())return pregHome();
@@ -4337,14 +4346,78 @@ function joinReqs(){
     '<div class="jb"><button class="btn" data-a="memDecline" data-v="'+esc(m.id)+'">Decline</button><button class="btn save" data-a="memAllow" data-v="'+esc(m.id)+'">Allow</button></div>'+
     '<small class="jn">Only allow people you know. You can remove them any time in Settings.</small></div>').join('');
 }
+/* NAME-A: one name per person. "You" sits on top with a big Change name button; other people are grouped by name
+   (all their phones on one row). Changing your name renames you everywhere (renameMe), never adds a second person. */
+const MEM_COLS=['#7C5CFF','#FF4F7B','#06B6D4','#22C55E','#FFAA1F','#EC4899'];
+const nameKey=n=>String(n||'').trim().toLowerCase();
+const devName=p=>p==='iPhone'?'iPhone app':p==='Android'?'Android app':p||'Phone';
+const NM_PHONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+const NM_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+function famGroups(){
+  if(!window.__mem)return null;const me=window.__mem.uid,G={};
+  store.members.filter(m=>m.status==='ok').forEach(m=>{
+    const nm=m.id===me?S.me:m.name,k=nameKey(nm)||m.id;
+    const g=G[k]||(G[k]={k,name:nm||'',ids:[],devs:[],last:0,me:false});
+    g.ids.push(m.id);g.devs.push({p:m.platform,last:m.id===me?Date.now():(m.last||m.at||0),self:m.id===me});g.last=Math.max(g.last,m.id===me?Date.now():(m.last||m.at||0));if(m.id===me)g.me=true;
+  });
+  return Object.values(G).sort((a,b)=>(b.me-a.me)||(b.last-a.last));
+}
+const avatar=(n,i)=>'<span class="jav" style="background:'+MEM_COLS[i%MEM_COLS.length]+'">'+esc((String(n||'?').trim()||'?').slice(0,1).toUpperCase())+'</span>';
+function youCard(){
+  if(!S.me)return '';const G=famGroups(),g=G&&G.find(x=>x.me);
+  const devs=g?g.devs.map(d=>'<span class="dev">'+NM_PHONE+(d.self?'This phone · ':'')+esc(devName(d.p))+(d.self?'':' · '+ago(d.last))+'</span>').join(''):'<span class="dev">'+NM_PHONE+'This phone</span>';
+  return '<div class="lbl" style="margin:2px 0 -4px">You</div><div class="you">'+avatar(S.me,0)+'<span class="yt"><b>'+esc(S.me)+'</b></span><span class="devs">'+devs+'</span>'+
+    '<button class="rnbtn" data-a="nameOpen">'+NM_PEN+'Change name</button></div>';
+}
 function membersBox(){
-  if(!window.__mem)return '';
-  const me=window.__mem.uid,ok=store.members.filter(m=>m.status==='ok').sort((a,b)=>(b.id===me)-(a.id===me)||(b.last||0)-(a.last||0));
-  const cols=['#7C5CFF','#FF4F7B','#06B6D4','#22C55E','#FFAA1F','#EC4899'];
-  return joinReqs()+'<div class="lbl" style="margin:2px 0 -2px">In this family</div><div class="mems">'+ok.map((m,i)=>'<div class="mem"><span class="jav" style="background:'+cols[i%cols.length]+'">'+esc((m.name||'?').slice(0,1).toUpperCase())+'</span>'+
-    '<span class="mt"><b>'+esc(m.name||'Unnamed phone')+(m.id===me?'<em>This phone</em>':'')+'</b><small>'+esc(m.platform||'')+' · '+(m.id===me?'active now':'active '+ago(m.last||m.at||Date.now()))+'</small></span>'+
-    (m.id===me?'':'<button class="memrm'+(S.memRm===m.id?' armed':'')+'" data-a="memRemove" data-v="'+esc(m.id)+'">'+(S.memRm===m.id?'Tap again':'Remove')+'</button>')+'</div>').join('')+'</div>'+
+  const G=famGroups();if(!G)return '';
+  const others=G.filter(g=>!g.me);
+  return joinReqs()+(others.length?'<div class="lbl" style="margin:6px 0 -4px">Family</div><section class="setcard"><div class="mems">'+others.map((g,i)=>'<div class="mem">'+avatar(g.name,i+1)+
+    '<span class="mt"><b>'+esc(g.name||'Unnamed phone')+'</b><span class="devs">'+g.devs.map(d=>'<span class="dev">'+NM_PHONE+esc(devName(d.p))+' · '+ago(d.last)+'</span>').join('')+'</span></span>'+
+    '<button class="memrm'+(S.memRm===g.k?' armed':'')+'" data-a="pplRemove" data-v="'+esc(g.k)+'">'+(S.memRm===g.k?'Tap again':'Remove')+'</button></div>').join('')+'</div></section>':'')+
     '<small style="color:var(--muted);font-weight:700">New phones need approval from someone already in the family.</small>';
+}
+/* names already used by someone else in the family (case doesn't matter) */
+function namesTaken(){
+  const G=famGroups();
+  const L=G&&G.length?G.filter(g=>!g.me).map(g=>g.name):store.people.filter(n=>n!==S.me);
+  return L.filter(Boolean);
+}
+const nameUsedBy=n=>namesTaken().find(x=>nameKey(x)===nameKey(n));
+/* the Change name sheet: checks as you type (no flashing), Save renames you everywhere */
+function nameSheet(){
+  sheetEl.innerHTML='<div class="sheet-bg" data-a="nameNo"></div><div class="sheet anim" role="dialog" aria-label="Your name"><div class="hhead"><h2>Your name</h2><button class="hx" data-a="nameNo" aria-label="Close">✕</button></div>'+
+    '<input class="txt nmin" id="nm-in" type="text" maxlength="24" value="'+esc(S.me||'')+'" autocomplete="off" autocapitalize="words" aria-label="Your name">'+
+    '<p class="nmmsg" id="nm-msg"></p><button class="btn save bigsave" id="nm-save" data-a="nameYes">Save</button></div>';
+  sheetEl.hidden=false;const el=document.getElementById('nm-in');if(!el)return;
+  const chk=()=>{const v=el.value.trim(),u=v&&nameUsedBy(v),m=document.getElementById('nm-msg'),b=document.getElementById('nm-save');if(!m||!b)return;
+    m.textContent=!v?'Type your name.':u?u+' is already in your family. Pick another name.':'Also changes it on everything you logged and on your other phones.';
+    m.classList.toggle('err',!v||!!u);b.classList.toggle('off',!v||!!u)};
+  el.addEventListener('input',chk);chk();setTimeout(()=>{try{el.focus();el.select()}catch(e){}},80);
+}
+/* NAME-A: rename this person everywhere: the name buttons, every entry (old ones too, straight from the database),
+   hearts, pregnancy names/kicks, this phone's family entry, and the person's other phones (they follow via meta/renames) */
+const RN_META=[['pkicks','p_kicks'],['pappts','p_appts'],['pnames','p_names'],['pcontr','p_contr'],['pwaters','p_waters'],['tlog','t_log']];
+async function renameMe(o,n,undo){
+  if(!o||!n||o===n||!store.api)return;
+  S.me=n;lsSet('bl.me',n);lsSet('bl.meAt',String(Date.now()));render();
+  toast('Renaming…');
+  const api=store.api,names=Array.from(new Set(store.people.map(x=>x===o?n:x).concat(n)));
+  await safe(api.setMeta('people',{names}));
+  const R=Object.assign({},store.renames||{});delete R[n];R[o]={to:n,at:Date.now()};
+  if(FAMILY)await safe(api.setMeta('renames',R));store.renames=R;
+  let cnt=0;try{cnt=api.renameBy?await api.renameBy(o,n):0}catch(e){console.warn('renameBy',e)}
+  RN_META.forEach(([m,k])=>{const obj=store[k]||{};Object.keys(obj).forEach(id=>{const it=obj[id];if(!it||typeof it!=='object')return;
+    const hasL=it.love&&it.love[o];if(it.by!==o&&!hasL)return;const u=Object.assign({},it);if(u.by===o)u.by=n;
+    if(hasL)u.love=Object.assign({},it.love,{[o]:false,[n]:true});safe(api.mergeMeta(m,{[id]:u}))})});
+  try{if(window.__mem)window.__mem.name(n)}catch(e){}try{if(pushDB)pushSave()}catch(e){}
+  toast('Now '+n+(cnt?' · '+cnt+' entr'+(cnt===1?'y':'ies')+' updated':''),undo?null:()=>renameMe(n,o,true));render();
+}
+/* another phone of the same person changed the name: follow it (newest change wins, so Undo can't loop) */
+function followRename(){
+  let r=store.renames||{},at=+lsGet('bl.meAt')||0,hop=0;
+  while(S.me&&r[S.me]&&r[S.me].to&&(+r[S.me].at||0)>at&&hop++<5){const x=r[S.me];S.me=x.to;lsSet('bl.me',x.to);at=+x.at;lsSet('bl.meAt',String(at))}
+  if(hop){try{if(window.__mem)window.__mem.name(S.me)}catch(e){}toast('Your name is now '+S.me);render()}
 }
 function render(){
   pregRoute();
@@ -5189,7 +5262,12 @@ async function saveLabel(label){
 }
 const ACT={
   go,
-  who(){go('who')},
+  who(){if(S.me)return ACT.nameOpen();go('who')},
+  nameOpen(){nameSheet()},
+  nameNo(){sheetEl.hidden=true;sheetEl.innerHTML=''},
+  nameYes(){const el=document.getElementById('nm-in'),n=(el&&el.value||'').trim().slice(0,24);if(!n||nameUsedBy(n))return;ACT.nameNo();if(n!==S.me)renameMe(S.me,n)},
+  pplRemove(v){const G=famGroups()||[],g=G.find(x=>x.k===v);if(!g||!window.__mem)return;if(S.memRm!==v){S.memRm=v;render();setTimeout(()=>{if(S.memRm===v){S.memRm=null;render()}},4000);return}
+    S.memRm=null;g.ids.forEach(id=>window.__mem.remove(id));toast('Removed '+(g.name||'that phone')+' from the family')},
   noop(){},
   pick(v){setMe(v)},
   nameEdit(v){S.nameEdit=v;S.nameDelAsk=false;render();setTimeout(()=>{const e=document.getElementById('name-edit');if(e)e.focus()},60)},
@@ -5758,7 +5836,9 @@ const ACT={
 };
 function setMe(name){
   name=(name||'').trim().slice(0,24);if(!name)return;
-  S.me=name;lsSet('bl.me',name);
+  const same=(store.people||[]).concat(namesTaken()).find(x=>nameKey(x)===nameKey(name));if(same)name=same;   // typed an existing name: that person, not a second one
+  S.me=name;lsSet('bl.me',name);lsSet('bl.meAt',String(Date.now()));
+  try{if(window.__mem)window.__mem.name(name)}catch(e){}try{if(pushDB)pushSave()}catch(e){}
   if(store.api&&store.people.indexOf(name)<0)safe(store.api.setMeta('people',{names:store.people.concat(name)}));
   go('home');
 }
@@ -7908,12 +7988,20 @@ async function startFirebase(){
        deletions of old entries made on another phone */
   const evSync=liveCol(F,col,2000,list=>{store.events=list;changed();if(list.length)setTimeout(dataReady,60)},s=>{setTimeout(dataReady,60);clearTimeout(timer);store.stale=false;if(!store.synced)store.synced=Date.now();autoBackup();catchDone()},
     e=>{console.error(e);clearTimeout(timer);store.error=e.code||'error';changed()},'ev');
+  /* NAME-A: every entry logged under the old name (also ones older than this phone's copy) and every heart */
+  store.api.renameBy=async(o,n)=>{
+    const by=await F.getDocs(F.query(col,F.where('by','==',o))),lv=await F.getDocs(F.query(col,F.where('loves','array-contains',o)));
+    const ops=[];by.docs.forEach(d=>ops.push([d.id,{by:n}]));
+    lv.docs.forEach(d=>{const L=(d.data().loves||[]).map(x=>x===o?n:x).filter((x,i,a)=>a.indexOf(x)===i);const e=ops.find(x=>x[0]===d.id);if(e)e[1].loves=L;else ops.push([d.id,{loves:L}])});
+    for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(fs);ops.slice(i,i+400).forEach(([id,p])=>{b.update(F.doc(col,id),p);evSync.merge(id,p)});await b.commit()}
+    return by.size};
   const evApi={set:(id,ev)=>{evSync.put(id,ev);return bg(F.setDoc(F.doc(col,id),ev))},
     update:(id,p)=>{evSync.merge(id,p);return bg(F.updateDoc(F.doc(col,id),p))},
     remove:(id)=>{evSync.drop(id);return bg(F.deleteDoc(F.doc(col,id)))}};
   Object.assign(store.api,evApi);
   const meta=(n,fn)=>F.onSnapshot(F.doc(fs,base+'/meta/'+n),s=>{fn(s.exists()?s.data():null);changed()},e=>console.error(e));
   meta('people',d=>{store.people=(d&&d.names)||[]});
+  meta('renames',d=>{store.renames=d||{};followRename()});
   // just started or joined a family: add this phone's name to the family's name buttons (added, never replacing others)
   if(lsGet('bl.addme')==='1'&&S.me)F.setDoc(F.doc(fs,base+'/meta/people'),{names:F.arrayUnion(S.me)},{merge:true}).then(()=>lsSet('bl.addme',''),e=>console.warn('addme',e));
   // just started a new family on a phone that was used on its own: everything logged here comes along (once; safe to repeat)
@@ -7987,7 +8075,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='351';
+const VERSION='352';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
