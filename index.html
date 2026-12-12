@@ -2120,6 +2120,38 @@ function goFamily(code,name,carry){
 }
 function connectBox(sw){return '<div class="setcard" style="gap:10px"><h2>'+(sw?'Switch to another family':'Connect to your family')+'</h2><small style="color:var(--muted);font-weight:700;line-height:1.4">On a phone that already shows your family’s log, open Settings → Family &amp; New Members → <b>Invite someone</b>, then enter the code or link here.</small>'+
   '<input class="txt" id="fam-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Invite code or link"><button class="btn save" data-a="famJoin">Connect</button></div>'}
+/* KEEP-A: iPhone can clear the app's web storage (for example when space runs low), which made a phone forget its family and name.
+   A protected copy of who this phone is lives in the app's own settings (HoneyNative keepSet/keepGet) and is put back at start-up.
+   Only missing values come back, nothing is overwritten; the name only for the same family. "Delete our family's data" and
+   leaving a family clear it (keepDrop). */
+const KEEP_K=['bl.fam','bl.me','bl.devId','bl.owner','bl.set','bl.push'];
+const keepHN=(()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin?Capacitor.registerPlugin('HoneyNative'):null}catch(e){return null}})();
+const keepAuthKey=()=>'firebase:authUser:'+((typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey)||'')+':[DEFAULT]';
+function keepLocal(){const o={};KEEP_K.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}});return o}
+const keepAt0=keepLocal();   // before anything below makes new values (a new phone ID)
+let keepAuth='',keepAuthSig='',keepT=0;
+function keepSave(){if(!keepHN)return;const o=keepLocal();if(!o['bl.fam']&&!o['bl.me'])return;if(keepAuth)o.auth=keepAuth;keepHN.keepSet({v:o}).catch(()=>{})}
+function keepSoon(){if(!keepHN)return;clearTimeout(keepT);keepT=setTimeout(()=>keepReady.then(keepSave),300)}
+function keepUser(u){try{if(!u||!u.uid)return;const sig=u.uid+'|'+(u.refreshToken||'');if(sig===keepAuthSig)return;keepAuthSig=sig;keepAuth=JSON.stringify(u.toJSON());keepSoon()}catch(e){}}
+function keepDrop(){try{sessionStorage.setItem('bl.keepTried','1')}catch(e){}keepAuth='';keepAuthSig='';clearTimeout(keepT);return keepHN?keepHN.keepClear().catch(()=>{}):Promise.resolve()}
+const keepReady=!keepHN?Promise.resolve():keepHN.keepGet().then(r=>{
+  const v=(r&&r.v)||{};let tried=false;try{tried=sessionStorage.getItem('bl.keepTried')==='1'}catch(e){}
+  if(v.auth&&!keepAuth){keepAuth=v.auth;try{const a=JSON.parse(v.auth);keepAuthSig=a.uid+'|'+((a.stsTokenManager||{}).refreshToken||'')}catch(e){}}
+  let lf=null;try{lf=localStorage.getItem('bl.fam')}catch(e){}
+  const back=[];
+  if(!tried)KEEP_K.forEach(k=>{
+    if(v[k]==null||keepAt0[k]!=null)return;
+    if(k!=='bl.devId'&&localStorage.getItem(k)!=null)return;
+    if(k!=='bl.fam'&&lf!=null&&lf!==v['bl.fam'])return;   // a different family now: its own name and settings stay
+    try{localStorage.setItem(k,v[k]);back.push(k)}catch(e){}
+  });
+  if(back.indexOf('bl.fam')>=0||back.indexOf('bl.me')>=0){
+    try{if(v.auth&&localStorage.getItem(keepAuthKey())==null)localStorage.setItem(keepAuthKey(),v.auth)}catch(e){}   // the phone's sign-in too, so it stays the same member
+    try{sessionStorage.setItem('bl.keepTried','1');sessionStorage.setItem('bl.quick','1')}catch(e){}
+    console.warn('KEEP-A: restored',back.join(','));location.reload();return new Promise(()=>{});
+  }
+  keepSave();
+}).catch(()=>{});
 /* The family code keeps your log separate. It comes from the link (?f=...) and is remembered on this phone. */
 const FAMILY=(function(){
   let f=null;try{f=new URLSearchParams(location.search).get('f')}catch(e){}
@@ -2338,7 +2370,7 @@ const DSIZE={s:'Small',m:'Normal',l:'Large'};
 // in a practice copy every key lives under bl.sbx.<kind>.…; only a few harmless preferences are read from the real phone
 const SBX_READ=['bl.me','bl.order','bl.hubOrder','bl.hide','bl.histN','bl.dw','bl.feedType','bl.pumpSide','bl.amtTip','bl.loveTip'];
 function lsGet(k){try{if(SBX&&k!=='bl.sbx'){const v=localStorage.getItem('bl.sbx.'+SBX+'.'+k);return v!=null||SBX_READ.indexOf(k)<0?v:localStorage.getItem(k)}return localStorage.getItem(k)}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(SBX&&k!=='bl.sbx'?'bl.sbx.'+SBX+'.'+k:k,v)}catch(e){}}
+function lsSet(k,v){try{localStorage.setItem(SBX&&k!=='bl.sbx'?'bl.sbx.'+SBX+'.'+k:k,v)}catch(e){}try{if(!SBX&&KEEP_K.indexOf(k)>=0)keepSoon()}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 const S={
@@ -2514,7 +2546,7 @@ async function saveBackupFile(){
 /* ---------- PRIVACY: the policy, exporting, deleting, and a new family link ----------
    The policy text below is also the public page site/privacy.html (made from this block by tools/privacy-page.js).
    Change both together whenever what Goldfox stores, or where, changes. */
-const PRIVACY_DATE='10 December 2026';
+const PRIVACY_DATE='12 December 2026';
 const PRIVACY_HTML=
 '<p class="pdate">Last updated '+PRIVACY_DATE+'</p>'+
 '<h2>The short version</h2><p>Goldfox keeps your family’s log so your phones can share it. We never sell it, never show ads, and never add tracking code. You can save a copy or delete everything at any time.</p>'+
@@ -2526,7 +2558,7 @@ const PRIVACY_HTML=
 '<li>Feedback you send us, with a screenshot if you add one.</li>'+
 '<li>Anonymous counts, such as “Photos opened 12 times”, unless you switch them off in Settings. Never names, photos or what you log.</li>'+
 '<li>Village posts and replies, if you write any.</li></ul>'+
-'<h2>Where it lives</h2><p>In Google Firebase (part of Google Cloud): the log in its database, and full-size photos as private files in its file storage. Plus a copy on each of your family’s phones so the app works without internet. Photos kept on a phone stay inside the app, never in the phone’s own photo library. '+
+'<h2>Where it lives</h2><p>In Google Firebase (part of Google Cloud): the log in its database, and full-size photos as private files in its file storage. Plus a copy on each of your family’s phones so the app works without internet. Photos kept on a phone stay inside the app, never in the phone’s own photo library. Each phone also keeps a small protected note of its family link, your name and its sign-in inside the app’s own settings, so it doesn’t forget your family if the phone clears space. Goldfox doesn’t send it anywhere. '+
 'Partner notifications and lock-screen updates go through Apple’s (or Google’s) notification service and carry only the short note, such as “Formula · 90 ml”, and the times of the latest feed, diaper, pump and sleep. The app’s lettering comes from Google Fonts, which, like any website, sees your phone’s internet address.</p>'+
 '<h2>Who can see it</h2><ul><li><b>Your family’s phones.</b> Someone already in the family taps Allow before a new phone gets in, and you can remove a phone any time.</li>'+
 '<li><b>Your family link and invite codes are the key.</b> Send invites only to people you know. Stop an invite any time (Settings, Family and New Members). If your link gets out, make a new one: Settings, Privacy and Data, New family link.</li>'+
@@ -2563,6 +2595,7 @@ function logCsv(){
 }
 /* clear this phone: the saved copies, the lock-screen / widget / watch settings and the database's offline copy */
 async function wipePhone(){
+  await keepDrop();
   try{if(HN)await HN.widgetSync({quick:{family:'',refresh:'',me:''},hub:{gone:1},baby:''})}catch(e){}
   try{if(window.__fam)await window.__fam.dropCache()}catch(e){}
   try{Object.keys(localStorage).filter(k=>k.indexOf('bl.')===0&&k!=='bl.set').forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -3975,7 +4008,7 @@ setInterval(()=>{if(!document.hidden)tickSleepBar()},10000);
 let HN=null,liveSig='',pendingNA=null,hubFail=false;
 const IS_ANDROID=!!(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android');
 const PHONE=IS_ANDROID?'Android':'iPhone';
-try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin)HN=Capacitor.registerPlugin('HoneyNative')}catch(e){}
+HN=keepHN;
 if(SBX)HN=null;   // practice copy: the lock screen, widgets and reminders keep showing the real family
 /* ---------- lock-screen quick add: Feed · Diaper · Pump · Sleep, one tap logs a copy of the last one ---------- */
 const lastOf=f=>store.events.find(f);
@@ -5259,7 +5292,7 @@ const ACT={
   memDecline(v){if(window.__mem)window.__mem.decline(v)},
   memRemove(v){if(!window.__mem)return;if(S.memRm!==v){S.memRm=v;render();setTimeout(()=>{if(S.memRm===v){S.memRm=null;render()}},4000);return}S.memRm=null;window.__mem.remove(v);toast('Removed from the family')},
   joinName(){const el=document.getElementById('join-name'),n=(el&&el.value||'').trim().slice(0,30);if(!n)return;S.joinName=n;if(window.__mem)window.__mem.name(n);toast('Request sent. They’ll see your name.')},
-  joinCancel(){if(window.__mem)window.__mem.cancel();else{try{localStorage.removeItem('bl.fam')}catch(e){}location.reload()}},
+  joinCancel(){if(window.__mem)window.__mem.cancel();else{try{localStorage.removeItem('bl.fam')}catch(e){}keepDrop().then(()=>location.reload())}},
   joinAgain(){if(window.__mem)window.__mem.ask()},
   privOpen(){S.privFrom=S.view==='privacy'?S.privFrom:S.view;go('privacy')},
   privCsv(){if(!store.events.length)return toast('Nothing logged yet.');saveFile(logCsv(),'goldfox-log-'+dayStr(Date.now())+'.csv','text/csv','Goldfox log').catch(()=>toast('Couldn’t save the file.',null,true))},
@@ -7610,6 +7643,7 @@ async function famGate(F,fs,base,app,FB){
   let user=null;
   try{user=auth.currentUser||await timeout(new Promise(r=>{const u=AU.onAuthStateChanged(auth,x=>{u();r(x)})}),6000)}catch(e){}
   if(!user){try{user=(await timeout(AU.signInAnonymously(auth),10000)).user}catch(e){console.warn('anonymous sign-in not available yet',e&&e.code);return null}}
+  keepUser(user);
   const uid=user.uid,memCol=F.collection(fs,base+'/members'),memRef=F.doc(memCol,uid),secRef=F.doc(fs,base+'/meta/security');
   const mine=()=>({name:S.me||S.joinName||'',platform:platformName(),last:Date.now()});
   window.__mem={uid,user,
@@ -7618,7 +7652,7 @@ async function famGate(F,fs,base,app,FB){
     remove:id=>F.updateDoc(F.doc(memCol,id),{status:'removed',by:uid,rmAt:Date.now()}).catch(e=>{console.error(e);toast('Couldn’t remove. Check your internet.',null,true)}),
     name:n=>F.updateDoc(memRef,{name:n}).catch(()=>{}),
     ask:async()=>{try{await F.deleteDoc(memRef)}catch(e){}await F.setDoc(memRef,Object.assign(mine(),{status:'pending',at:Date.now()}));S.join='wait';render()},
-    cancel:async()=>{try{await F.deleteDoc(memRef)}catch(e){}try{localStorage.removeItem('bl.fam')}catch(e){}location.reload()}
+    cancel:async()=>{try{await F.deleteDoc(memRef)}catch(e){}try{localStorage.removeItem('bl.fam')}catch(e){}await keepDrop();location.reload()}
   };
   // already allowed before on this phone: open the log at once from the saved copy and check with the server alongside
   // (if this phone was removed, the family list below shows that; if anything else changed, the app reopens and asks)
@@ -7927,7 +7961,7 @@ async function startFirebase(){
 }
 
 /* Load the newest version right away: if the website has a newer version than this saved copy, switch to it. */
-const VERSION='349';
+const VERSION='350';
 async function checkUpdate(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;

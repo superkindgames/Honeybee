@@ -16,7 +16,10 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "liveSync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widgetSync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "takeAction", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keepSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keepGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keepClear", returnType: CAPPluginReturnPromise)
     ]
 
     /// Set when a lock-screen button (honeybee://wake etc.) opened the app before the web page was ready.
@@ -44,6 +47,37 @@ public class HoneyNativePlugin: CAPPlugin, CAPBridgedPlugin {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             call.resolve()
         }
+    }
+
+    /// KEEP-A: a protected copy of who this phone is (family link, name, phone ID, sign-in). iPhone can clear the web page's
+    /// own storage (for example when space runs low); this copy lives in the app's private settings and puts it back.
+    /// Cleared by "Delete our family's data".
+    static let keepKey = "hb.keep"
+    @objc func keepSet(_ call: CAPPluginCall) {
+        var v: [String: String] = [:]
+        for (k, x) in (call.getObject("v") ?? [:]) { if let s = x as? String { v[k] = s } }
+        UserDefaults.standard.set(v, forKey: HoneyNativePlugin.keepKey)
+        call.resolve()
+    }
+    @objc func keepGet(_ call: CAPPluginCall) {
+        var v = (UserDefaults.standard.dictionary(forKey: HoneyNativePlugin.keepKey) as? [String: String]) ?? [:]
+        var old = false
+        #if canImport(ActivityKit)
+        if UserDefaults.standard.object(forKey: HoneyNativePlugin.keepKey) == nil, #available(iOS 16.2, *) {
+            // phones from before this existed: the lock-screen card's saved settings know the family, name and phone ID
+            let q = HoneyQuick.config()
+            if let f = q["family"] as? String, !f.isEmpty {
+                v["bl.fam"] = f; old = true
+                if let m = q["me"] as? String, !m.isEmpty { v["bl.me"] = m }
+                if let d = q["dev"] as? String, !d.isEmpty { v["bl.devId"] = d }
+            }
+        }
+        #endif
+        call.resolve(["v": v, "old": old])
+    }
+    @objc func keepClear(_ call: CAPPluginCall) {
+        UserDefaults.standard.set([String: String](), forKey: HoneyNativePlugin.keepKey)   // empty, not missing: the old lock-screen copy isn't used either
+        call.resolve()
     }
 
     /// WIDGET-A/B: {quick, hub, baby} from the web app, the same data as the lock-screen card. Kept for the

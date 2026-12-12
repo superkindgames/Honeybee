@@ -115,4 +115,39 @@ public class HoneyNativePlugin extends Plugin {
         } catch (Exception e) { /* nothing to open */ }
         call.resolve();
     }
+
+    /* KEEP-A: a protected copy of who this phone is (family link, name, phone ID, sign-in). The web page's own storage can be
+       cleared by the system; this copy lives in the app's private settings and puts it back. Cleared by "Delete our family's data". */
+    static final String KEEP_PREFS = "hb_keep";
+    @PluginMethod
+    public void keepSet(PluginCall call) {
+        JSObject v = call.getObject("v", new JSObject());
+        getContext().getSharedPreferences(KEEP_PREFS, 0).edit().putString("v", v.toString()).commit();
+        call.resolve();
+    }
+    @PluginMethod
+    public void keepGet(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            android.content.SharedPreferences sp = getContext().getSharedPreferences(KEEP_PREFS, 0);
+            JSObject v = new JSObject(sp.getString("v", "{}"));
+            if (!sp.contains("v")) {
+                // phones from before this existed: the lock-screen card's saved settings know the family, name and phone ID
+                JSONObject q = HoneyLive.config(getContext());
+                if (!q.optString("family", "").isEmpty()) {
+                    v.put("bl.fam", q.optString("family", ""));
+                    if (!q.optString("me", "").isEmpty()) v.put("bl.me", q.optString("me", ""));
+                    if (!q.optString("dev", "").isEmpty()) v.put("bl.devId", q.optString("dev", ""));
+                    r.put("old", true);
+                }
+            }
+            r.put("v", v);
+        } catch (Exception e) { r.put("v", new JSObject()); }
+        call.resolve(r);
+    }
+    @PluginMethod
+    public void keepClear(PluginCall call) {
+        getContext().getSharedPreferences(KEEP_PREFS, 0).edit().putString("v", "{}").commit();   // empty, not missing: the old lock-screen copy isn't used either
+        call.resolve();
+    }
 }
